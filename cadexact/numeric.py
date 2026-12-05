@@ -56,6 +56,8 @@ def compile_node(n):
         return ("diff", compile_node(n[1]), compile_node(n[2]))
     if k == "pose":
         return ("pose", tuple(_f(r) for r in S.transpose(n[1])), _f(n[2]), compile_node(n[3]))
+    if k == "scale":
+        return ("scale", _f(n[1]), compile_node(n[2]))
     raise ValueError(k)
 
 
@@ -189,6 +191,9 @@ def chord(n, o, d):
     if k == "diff":
         a = chord(n[1], o, d)
         return _diff(a, chord(n[2], o, d)) if a else []
+    if k == "scale":
+        s = n[1]
+        return chord(n[2], (o[0] / s[0], o[1] / s[1], o[2] / s[2]), (d[0] / s[0], d[1] / s[1], d[2] / s[2]))
     if k == "pose":
         Mt, t = n[1], n[2]
         p = (o[0] - t[0], o[1] - t[1], o[2] - t[2])
@@ -196,6 +201,40 @@ def chord(n, o, d):
         d2 = tuple(Mt[i][0] * d[0] + Mt[i][1] * d[1] + Mt[i][2] * d[2] for i in range(3))
         return chord(n[3], o2, d2)
     raise ValueError(k)
+
+
+def moments(node, n=320, root=None):
+    """(volume, centre of mass, second moments about it) of a reference solid, by lines
+    along Z through the middles of an n x n grid (floats)."""
+    b = root or S.bbox(node)
+    c = compile_node(node)
+    lo, hi = _f(b[0]), _f(b[1])
+    dx, dy = (hi[0] - lo[0]) / n, (hi[1] - lo[1]) / n
+    m = [0.0] * 10                      # 1, x, y, z, xx, yy, zz, xy, yz, zx
+    for i in range(n):
+        x = lo[0] + (i + 0.5) * dx
+        for j in range(n):
+            y = lo[1] + (j + 0.5) * dy
+            for a, b2 in chord(c, (x, y, 0.0), (0.0, 0.0, 1.0)):
+                a, b2 = max(a, lo[2]), min(b2, hi[2])
+                if b2 <= a:
+                    continue
+                l, z1, z2 = b2 - a, (b2 * b2 - a * a) / 2, (b2 ** 3 - a ** 3) / 3
+                m[0] += l
+                m[1] += x * l
+                m[2] += y * l
+                m[3] += z1
+                m[4] += (x * x + dx * dx / 12) * l
+                m[5] += (y * y + dy * dy / 12) * l
+                m[6] += z2
+                m[7] += x * y * l
+                m[8] += y * z1
+                m[9] += x * z1
+    m = [v * dx * dy for v in m]
+    vol = m[0]
+    cen = [m[1] / vol, m[2] / vol, m[3] / vol]
+    so = [[m[4], m[7], m[9]], [m[7], m[5], m[8]], [m[9], m[8], m[6]]]
+    return vol, cen, [[so[i][j] - vol * cen[i] * cen[j] for j in range(3)] for i in range(3)]
 
 
 def volume(node, base=24, depth=6, root=None):

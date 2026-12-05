@@ -17,6 +17,7 @@ Primitives, all in their own frame:
 Operations:
   ("union", [a, b, ...]), ("inter", [a, b, ...]), ("diff", a, b)
   ("pose", M, t, a)            the image of a under p -> M p + t (M a rotation)
+  ("scale", f, a)              the image of a under p -> (f0 x, f1 y, f2 z), each factor > 0
 """
 from fractions import Fraction as Q
 from math import isqrt
@@ -109,6 +110,14 @@ def half(n, d):
     return ("half", V(*n), Q(d))
 
 
+def scale(node, factors):
+    """The solid stretched by a positive factor along each coordinate axis, about the origin."""
+    f = V(*factors)
+    if not all(x > 0 for x in f):
+        raise ValueError("scale factors must be positive")
+    return node if f == (1, 1, 1) else ("scale", f, node)
+
+
 def rbox(lo, hi, r):
     return ("rbox", V(*lo), V(*hi), Q(r))
 
@@ -163,6 +172,11 @@ def bbox(n):
                 tuple(min(b[1][i] for b in bs) for i in range(3)))
     if k == "diff":
         return bbox(n[1])
+    if k == "scale":
+        b = bbox(n[2])
+        if b is None:
+            return None
+        return (tuple(b[0][i] * n[1][i] for i in range(3)), tuple(b[1][i] * n[1][i] for i in range(3)))
     if k == "pose":
         b = bbox(n[3])
         if b is None:
@@ -284,6 +298,8 @@ def classify(n, c):
         if b == IN:
             return OUT
         return IN if (a == IN and b == OUT) else MIX
+    if k == "scale":
+        return classify(n[2], (tuple(lo[i] / n[1][i] for i in range(3)), tuple(hi[i] / n[1][i] for i in range(3))))
     if k == "pose":
         # the cell in the child's frame: q = M^T (p - t), bounded coordinate by coordinate
         Mt = transpose(n[1])
@@ -395,4 +411,6 @@ def from_json(j):
         return ("diff", from_json(j[1]), from_json(j[2]))
     if k == "pose":
         return ("pose", tuple(fv(r) for r in j[1]), fv(j[2]), from_json(j[3]))
+    if k == "scale":
+        return ("scale", fv(j[1]), from_json(j[2]))
     raise ValueError(k)

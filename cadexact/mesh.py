@@ -8,6 +8,7 @@ other way round, is a finding either way.
 Reads OBJ (text, any precision) and STL (binary or ASCII). STL stores 32-bit numbers,
 so far from the origin an STL cannot hold a small part: use OBJ there.
 """
+import math
 import struct
 from fractions import Fraction as Q
 
@@ -64,14 +65,22 @@ def measure(path):
     verts, tris = read_stl(path) if path.lower().endswith(".stl") else read_obj(path)
     if not tris:
         return {"triangles": 0, "volume": None, "watertight": False}
+    # Every coordinate times one common denominator is an integer, so the sum below is
+    # exact integer arithmetic (a hundred times faster than fractions on a fine mesh).
+    den = 1
+    for v in verts:
+        den = math.lcm(den, v[0].denominator, v[1].denominator, v[2].denominator)
     # sum of det(a - o, b - o, c - o) / 6, with o a mesh vertex so that far placement costs nothing
     o = verts[tris[0][0]]
-    six = Q(0)
+    ox, oy, oz = (x.numerator * (den // x.denominator) for x in o)
+    whole = [(x.numerator * (den // x.denominator) - ox, y.numerator * (den // y.denominator) - oy,
+              z.numerator * (den // z.denominator) - oz) for x, y, z in verts]
+    six = 0
     edges = {}
     for a, b, c in tris:
-        ax, ay, az = (verts[a][i] - o[i] for i in range(3))
-        bx, by, bz = (verts[b][i] - o[i] for i in range(3))
-        cx, cy, cz = (verts[c][i] - o[i] for i in range(3))
+        ax, ay, az = whole[a]
+        bx, by, bz = whole[b]
+        cx, cy, cz = whole[c]
         six += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)
         for u, v in ((a, b), (b, c), (c, a)):
             if u != v:
@@ -81,5 +90,12 @@ def measure(path):
     closed = all(n == 1 and edges.get((v, u)) == 1 for (u, v), n in edges.items())
     lo = [min(v[i] for v in verts) for i in range(3)]
     hi = [max(v[i] for v in verts) for i in range(3)]
-    return {"triangles": len(tris), "volume": float(six / 6), "watertight": closed,
+    return {"triangles": len(tris), "volume": float(Q(six, 6 * den ** 3)), "watertight": closed,
             "bbox": {"min": [float(x) for x in lo], "max": [float(x) for x in hi]}}
+
+
+if __name__ == "__main__":
+    import json
+    import sys
+
+    print(json.dumps(measure(sys.argv[1])))

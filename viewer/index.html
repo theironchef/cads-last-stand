@@ -104,6 +104,7 @@ function bounds(n, R, t) {
   if (k === "rbox") { const r = num(n[3]); return hull(vec(n[1]).map(x => x - r), vec(n[2]).map(x => x + r)); }
   if (k === "half") return null;
   if (k === "pose") { const M = n[1].map(vec); return bounds(n[3], mul(R, M), add(mv(R, vec(n[2])), t)); }
+  if (k === "scale") { const s = vec(n[1]); return bounds(n[2], mul(R, [[s[0], 0, 0], [0, s[1], 0], [0, 0, s[2]]]), t); }
   if (k === "diff") return bounds(n[1], R, t);
   const bs = n[1].map(c => bounds(c, R, t)).filter(b => b);
   if (!bs.length) return null;
@@ -122,7 +123,8 @@ const f = x => { let s = (Math.abs(x) < 1e-30 ? 0 : x).toPrecision(9); return /[
 const v3 = v => "vec3(" + v.map(f).join(",") + ")";
 function compile(root, centre, scale) {
   const lines = []; let id = 0;
-  // local = A * p + b, with p the shader point; A a rotation, b already divided by scale
+  // local = A * p + b, with p the shader point; A a rotation (times a stretch, under a
+  // "scale" node), b already divided by scale
   function point(A, b) {
     const name = "q" + (id++);
     const ident = A.every((r, i) => r.every((x, j) => Math.abs(x - (i === j ? 1 : 0)) < 1e-15));
@@ -136,6 +138,13 @@ function compile(root, centre, scale) {
     if (k === "pose") {
       const Mt = tr(n[1].map(vec)), t = vec(n[2]).map(x => x / S);
       return go(n[3], mul(Mt, A), mv(Mt, sub(b, t)));
+    }
+    if (k === "scale") {
+      // a stretched solid: its distance in its own frame, times the smallest factor, is
+      // never more than the true distance, which is all the ray march needs
+      const s = vec(n[1]);
+      const c = go(n[2], mul([[1 / s[0], 0, 0], [0, 1 / s[1], 0], [0, 0, 1 / s[2]]], A), b.map((x, i) => x / s[i]));
+      return prim(f(Math.min(...s)) + " * " + c);
     }
     if (k === "box" || k === "rbox") {
       const lo = vec(n[1]).map(x => x / S), hi = vec(n[2]).map(x => x / S);
@@ -154,8 +163,8 @@ function compile(root, centre, scale) {
     if (k === "sphere") return prim("length(" + point(A, b) + ") - " + f(num(n[1]) / S));
     if (k === "torus") return prim("sdTorus(" + point(A, b) + ", " + f(num(n[1]) / S) + ", " + f(num(n[2]) / S) + ")");
     if (k === "half") {
-      const nn = vec(n[1]), len = Math.hypot(...nn), d = num(n[2]) / S;
-      const g = mv(tr(A), nn).map(x => x / len);
+      const nn = vec(n[1]), d = num(n[2]) / S;
+      const g0 = mv(tr(A), nn), len = Math.hypot(...g0), g = g0.map(x => x / len);
       return prim("dot(p, " + v3(g) + ") + " + f((nn[0]*b[0] + nn[1]*b[1] + nn[2]*b[2] - d) / len));
     }
     if (k === "diff") { const a = go(n[1], A, b), c = go(n[2], A, b); // the removed solid is drawn a hair larger, so a tool that ends exactly on a face
@@ -273,6 +282,8 @@ function select(it) {
   if (vol) { row("volume", "<code>" + esc(vol.exact) + "</code>"); row("", "<code>" + esc(vol.lo) + " … " + esc(vol.hi) + "</code>"); }
   if (e.area) row("area", "<code>" + esc(e.area.exact) + "</code>");
   if (e.bodies !== undefined) row("bodies", esc(e.bodies));
+  for (const k of Object.keys(e.measures || {})) row(esc(k), "<code>" + esc(e.measures[k].exact) + "</code>");
+  if (it.overlap) row("", "the two bodies overlap: the picture is their union, the volume is their sum");
   row("build", (it.build || []).map(s => "<code>" + esc(stepText(s)) + "</code>").join("<br>"));
   $("info").innerHTML = "<h2>" + esc(it.id) + "</h2><div><span class='tag'>" + esc(it.subsystem) + "</span><span class='tag'>" + esc(it["class"]) +
     "</span><span class='tag'>size " + esc(it.axes.scale) + "</span><span class='tag'>" + esc(it.axes.pose) + "</span></div><p class='brief'>" + esc(it.brief) + "</p><table>" + rows + "</table>";

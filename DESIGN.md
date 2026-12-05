@@ -90,6 +90,21 @@ with the boundary. Area does not (a hole that overlaps its neighbour by 1e-5 mm 
 that just touches it differ by a slot's worth of wall), which is why area is a secondary
 measure and is not compared at all inside tolerance.
 
+Some items ask for a number besides the volume (`expected.measures`), and each has a band
+from the same argument:
+
+- a **moment or product of inertia** about the centre of mass: τ × area × reach², where
+  the reach is a radius about the centre of mass that holds the body (every face moved by
+  τ moves at most τ × area of volume, no farther out than the reach), plus a millionth of
+  the sum of the three moments for the integration;
+- the **volume two bodies share**: τ × (the area of both) + 1e-9 × that volume, because
+  the shared part is bounded by pieces of both bodies' faces;
+- the **shortest distance between two bodies**: 2 τ, one for each surface, plus 1e-9 of
+  the pair's size.
+
+A volume inside its band with one of these outside its own is `mismeasured`: the body is
+right and a number reported for it is not.
+
 ## 5. What should be rejected, what may be, and what must not be
 
 Each item has a class. The class is decided by mathematics, never by what programs do.
@@ -114,13 +129,14 @@ And every observation gets a verdict:
 | `empty` | no body |
 | `refused` | a deliberate error, nothing built |
 | `wrong` | a body that is none of the above |
+| `mismeasured` | the right body, with a requested measure (inertia, shared volume, distance) missing or outside its band |
 | `invalid-body` | the program's own check rejects what it built |
 | `crash`, `hang` | |
-| `skipped` | the adapter cannot express the item |
+| `skipped` | the adapter cannot express the item, or did not ask for its measures |
 
 Three rules carry most of the weight:
 
-1. **`wrong`, `invalid-body`, `crash` and `hang` are never accepted, in any class.** A
+1. **`wrong`, `mismeasured`, `invalid-body`, `crash` and `hang` are never accepted, in any class.** A
    program may decline. It may not hand over a bad body and call it good.
 2. **Declining an `invalid` request is the only pass.** "Success, nothing changed" is
    `wrong`: the caller believes the fillet exists.
@@ -154,8 +170,8 @@ kernels break.
   ±5e-5, ±5e-6, ±3e-6) and two more placements, `skew` and `skew+far`, a rotation that
   leaves no axis in a coordinate plane. Depth follows the mathematics: a family is deep
   when its swept number passes through a self-crossing or pinching intersection curve, a
-  tangency along a whole curve, a vanishing face or wall, or two features meeting. Three
-  fifths of the corpus is in families at depth 2 or 3. Depth never changes an expected
+  tangency along a whole curve, a vanishing face or wall, or two features meeting. Half
+  of the corpus is in families at depth 2 or 3. Depth never changes an expected
   value or a class.
 
 ## 7. Can the measurement see the fault?
@@ -185,6 +201,13 @@ when a class or a band is corrected, and an adapter cannot be tuned to the answe
 Selection is by a point exactly on the edge or face, with a stated margin to every other
 candidate. No names, no indices, no "the third edge": those are the program's business.
 
+Two kinds of step come after the placement, because they act on the bodies where they
+finally are. `roundtrip` writes every body to one STEP file, discards the model and reads
+the file back: the expected values do not change, so the body that comes back must be the
+body that went in, and a turned or far placement makes it a different file. `measure`
+asks for the item's extra numbers: the moments of inertia of the one body, or the shared
+volume and the shortest distance of the two.
+
 ## 9. When the corpus is the suspect
 
 Given two or more results files, the judge lists **corpus disputes**: items where
@@ -213,6 +236,15 @@ is shown to be wrong, never to match a program.
 | interaction | combo.fillet_shell | two features in both orders: an offset of a blended skin, a blend beside a cavity |
 | interaction | combo.hole_shell, draft_hole, fillet_hole | a hole and a hollowing, a draft or a round, in both orders, moved until they touch and then overlap; where the order matters the other order's volume is a trap |
 | interaction | combo.cross_holes | two holes at right angles: radius ratio through 1, axes missing by a hair, walls touching at a point and then opening a window |
+| sketch | extrude, extrude_on, pocket_floor | profiles in a plane and their extrusion, one- and two-sided, on a face of a block; a pocket whose floor thins to nothing |
+| sketch | taper, revolve, revolve_axis | a tapered extrusion closing to an apex, a ridge or a tip; a revolve whose slit or wedge shrinks under the tolerance; a profile moved onto the axis of revolution and across it |
+| sketch | sweep, sweep_bend, loft, loft_top | a section along lines and arcs, a closed path, a tube; a bend as tight as the section, where the inner wall closes to a point; lofts to a smaller section, a shifted one, a point |
+| feature | hole, hole_limit | the hole command: through, blind, drilled point, counterbore, countersink; the limits where the floor, the cone or the narrow part has no length left |
+| edit | scale, vertex_chamfer, delete_face, move_face | edits with no history: a stretch that turns a sphere, a cone and a torus into more general surfaces; a corner cut to its limit; a feature's faces deleted and the gap healed; a hole moved by its wall to and through a face |
+| exchange | io.step | 38 of the hardest bodies above written to STEP and read back, at three sizes and in turned and far placements: seams, poles, an apex, tangent faces, intersection curves with no simple form, a void, two bodies, stretched surfaces |
+| mass | mass.inertia | the six second moments of 16 bodies, in four placements: the tensor seen along other axes, and far from the origin, where a sum about the origin loses its digits |
+| assembly | asm.balls, pin, rods, plates, ball_plate, rod_plate | two bodies that are never joined, moved from a gap through contact (a point, a line, a face, a cylinder) to an overlap: the volume they share and the shortest distance between them |
+| assembly | asm.socket, links | pairs whose shortest distance is reached on a whole sphere or along a whole closed curve at once |
 | validation | refuse.input | input checking: the program must say no |
 
 The corpus should grow by new axes, not by repeats. Within a family every item differs
@@ -223,12 +255,11 @@ Pairs of features are where order effects live, and many pairs keep a closed for
 inward offset of a rounded block is a rounded block; a hole through a drafted block is a
 cylinder less a part of a wedge). The interaction families are the place to add more.
 
-Not yet covered, with the exact answer each would use: sketched profiles and extrusions (areas
-by Green's theorem: rational for polygons and Bézier curves); revolves and sweeps
-(Pappus); helices and threads; variable-radius blends (no closed form in general: orbit
-and symmetry relations only); moments of inertia (closed forms exist for every family
-here); file round-trips (measure, export, import, measure again: an orbit); history
-rebuilds (change a parameter and return: an orbit); assemblies.
+Not yet covered, with the exact answer each would use: profiles with spline edges (areas
+by Green's theorem: rational for Bézier curves); helices and threads; variable-radius
+blends (no closed form in general: orbit and symmetry relations only); file formats other
+than STEP (the same items, another format); history rebuilds (change a parameter and
+return: an orbit); mates and degrees of freedom in an assembly (integers, by counting).
 
 ## 11. What is verified, and what is not
 
@@ -241,6 +272,9 @@ rebuilds (change a parameter and return: an orbit); assemblies.
 | the rules for join, cut, contact, move, turn, scale; the volumes of a ball and a block | Lean 4 with Mathlib | machine-checked |
 | each volume closed form is the volume of its reference solid | proven subdivision brackets (wide) and numerical integration (0.4%) | numerical: catches a wrong formula, not a wrong 6th digit |
 | the same, formally | not done | open |
+| each moment and product of inertia is that of its reference solid | numerical integration of the second moments, turned to the item's placement (1% of the sum of the moments) | numerical: catches a wrong formula or a wrong sign |
+| the volume two overlapping bodies share | the shared part as a solid of its own, where it is at least 1 mm thick; the thinner steps use the same formula | numerical, for the thick steps |
+| the shortest distance between two bodies | hand derivation only | unverified here |
 | area and centre-of-mass closed forms | hand derivation only | unverified here; secondary measures |
 | the recipe denotes the reference solid | reading; then every program that builds it | by agreement |
 
@@ -258,6 +292,6 @@ volume digits     how many digits of the expected volume were reproduced
 failures          one line each, with the program's own message
 ```
 
-A pass rate is the least useful line. Read the defects first (`wrong`, `invalid-body`,
-`crash`, `hang`), then the refusals of `regular` and `degenerate` items, then the
+A pass rate is the least useful line. Read the defects first (`wrong`, `mismeasured`,
+`invalid-body`, `crash`, `hang`), then the refusals of `regular` and `degenerate` items, then the
 secondary disagreements.

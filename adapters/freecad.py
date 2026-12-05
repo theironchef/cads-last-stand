@@ -17,7 +17,6 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKER = os.path.join(ROOT, "adapters", "freecad_worker.py")
 sys.path.insert(0, ROOT)
-from cadexact import mesh  # noqa: E402
 import _run  # noqa: E402
 
 
@@ -49,7 +48,7 @@ def observe(cmd, version, item, timeout, workdir, want_mesh=False):
     if obs.get("mesh_error"):
         obs["mesh"] = {"error": obs.pop("mesh_error")}
     elif chord is not None and os.path.exists(obj):
-        obs["mesh"] = mesh.measure(obj)
+        obs["mesh"] = _run.measure_mesh(obj)
         obs["mesh"]["chord"] = chord
     obs.update(adapter="freecad", version=version)
     shutil.rmtree(tmp, ignore_errors=True)

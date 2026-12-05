@@ -5,8 +5,21 @@ loses nothing: start it again with --missing and it picks up where it stopped.
 """
 import json
 import os
+import subprocess
+import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def measure_mesh(path):
+    """cadexact.mesh.measure(path), in a process of its own: the items run on threads, and
+    measuring a fine mesh in this process would make them wait for one another."""
+    p = subprocess.run([sys.executable, "-m", "cadexact.mesh", path], capture_output=True, text=True, cwd=ROOT)
+    if p.returncode != 0:
+        return {"error": "the mesh could not be measured: " + p.stderr.strip()[-200:]}
+    return json.loads(p.stdout)
 
 
 def load(path):

@@ -42,7 +42,40 @@ Steps that make a shape take `name`, and `mode`: `new` (a new body called `name`
 | `pattern_circular` | `feature`, `axis` {`point`, `dir`}, `count` | `count` copies in all, evenly around the axis |
 | `mirror` | `body`, `plane` {`point`, `normal`}, `join` | mirror the body; `join` says whether to unite the copy with the original |
 | `split` | `body`, `plane` | cut the body in two along the plane, keeping both pieces |
-| `move` | `rotation` (3 rows), `translation` | apply `x -> R x + t` to every body; always the last step |
+| `extrude` | `plane`, `profile`, `d1`, `d2`, `taper` | push the profile `d1` along the plane's normal and `d2` against it; `taper` (optional) is how far each wall moves outward per unit of distance, negative for inward |
+| `revolve` | `plane`, `profile`, `axis` {`point`, `dir`}, `angle` | turn the profile about the axis by the right-hand rule, starting in its plane; degrees, 360 a full turn |
+| `sweep` | `section`, `path` {`plane`, `start`, `segments`} | carry the section along the path, centred on it and square to it all the way |
+| `loft` | `sections` | join each section to the next by straight lines; a section is {`plane`, `profile`} or {`apex`: {`point`}} |
+| `hole` | `body`, `at` {`point`}, `dir`, `d`, `depth`, `kind`, `tip`, `cb_d`, `cb_depth`, `cs_d` | a hole of diameter `d` from a point on a face along `dir`; `depth` null is through the body; `tip` `cone` adds a 90° drill point below the depth; `kind` `counterbore` widens it to `cb_d` for `cb_depth`, `countersink` opens it with a 90° cone from diameter `cs_d` |
+| `scale` | `bodies`, `factors` [x,y,z], `about` {`point`} | stretch the bodies by a factor along each axis |
+| `vertex_chamfer` | `body`, `vertex`, `d` [x,y,z] | cut the picked corner off by the plane through the points `d` along its three edges (the edge along x, y, z) |
+| `delete_face` | `body`, `faces` | delete the picked faces and close the gap by extending the faces around it |
+| `move_face` | `body`, `faces`, `by` [x,y,z] | move the picked faces by a vector, their neighbours following |
+| `move` | `rotation` (3 rows), `translation` | apply `x -> R x + t` to every body; the last step that builds anything |
+| `roundtrip` | `format` (`step`) | write every body to one file in that format, discard the model, read the file back; every later measure is of what came back |
+| `measure` | `what`, `body` | report the numbers named in `what` (below) |
+
+A sketch **plane** is `{"point", "x", "normal"}`: sketch coordinates (u, v) are the point
+`point + u x + v y`, with `y = normal × x`. A **profile** is `{"kind": "polygon", "points"}`
+(counter-clockwise seen from the normal's side), `{"kind": "circle", "center", "r"}`, or
+`{"kind": "halfdisc", "center", "r"}`: the half of that disc on the +u side of its
+diameter parallel to v. A sweep's **path** starts at `start` in its plane and is a list of
+`{"kind": "line", "to"}` and `{"kind": "arc", "center", "to", "turn"}` (`left` is
+counter-clockwise seen from the normal's side); consecutive pieces meet tangent. Its
+**section** is `{"kind": "disc", "r"}`, `{"kind": "ring", "r", "t"}` (outer radius and
+wall) or `{"kind": "rect", "w", "h"}` (`w` in the path's plane, `h` along its normal).
+
+`roundtrip` and `measure` come after `move`: they act on the bodies where they finally
+are. `measure` asks for:
+
+- `inertia` of the body named: `ixx`, `iyy`, `izz`, the moments about the axes through its
+  centre of mass parallel to the world axes, and `pxy`, `pyz`, `pzx`, the integrals of
+  xy, yz and zx about that centre. Density is 1, so the unit is mm⁵. Most programs give
+  an inertia tensor whose off-diagonal entries are the **negatives** of these, and many
+  give it for a density other than 1: the adapter converts, and says how in its notes.
+- `interference`: the volume the two bodies share (0 when they do not overlap).
+- `clearance`: the shortest distance between the two bodies (0 when they touch or
+  overlap).
 
 An edge or face is picked by a **point that lies exactly on it**: `{"point": [x,y,z],
 "margin": m}`. `margin` is a lower bound on the distance from that point to every other
@@ -51,7 +84,9 @@ one, and a program that selects by name or index can use the point to find which
 
 If a program has no command for a step, the adapter reports the item as `unsupported`.
 It must not build the shape some other way: a fillet made by sweeping a profile tests the
-sweep, not the fillet.
+sweep, not the fillet. Where an adapter does compose a step from other commands because
+the program's interface offers nothing closer, the results' notes must say so, row by
+row, so that a reader knows which command those rows tested.
 
 ## The observation
 
@@ -71,6 +106,7 @@ One JSON object per item:
 | `valid` | the result of the program's own body check, if it has one |
 | `stage_volumes` | total volume after each step (optional, but it is what locates a fault) |
 | `mesh` | `{"volume", "watertight", "triangles", "chord"}` of an exported mesh, measured by `cadexact.mesh` (optional) |
+| `measures` | the numbers a `measure` step asked for, by name: `{"ixx": …, "pxy": …}` or `{"interference": …, "clearance": …}` |
 
 `status` rules:
 
@@ -83,7 +119,8 @@ One JSON object per item:
 - `unsupported`: the adapter cannot express the item. Not a result of the program.
 
 Report numbers exactly as the program gives them. Do not round, and do not replace a
-missing measure with zero: leave the field out.
+missing measure with zero: leave the field out. If the program is asked for a measure and
+answers that it could not compute it, that is `refused`, with the program's own reason.
 
 ## Running
 

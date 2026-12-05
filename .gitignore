@@ -4,3 +4,4 @@ __pycache__/
 lean/.lake/
 results/_*
 *.tmp
+*.partial

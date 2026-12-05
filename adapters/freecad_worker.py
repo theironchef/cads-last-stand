@@ -10,7 +10,14 @@ Where the Part workbench has no command for a step:
                                      copies of its tool
   split                              the body is intersected with each half-space
   shell with no face removed         the body less its inward offset
-  offset_face                        unsupported
+  hole                               cuts with a cylinder, and a cone or a wider cylinder
+  sweep of a tube                    the outer sweep less the inner one
+  scale by unequal factors           transformGeometry, which rewrites every surface
+  delete_face                        the kernel's defeaturing
+  measure                            MatrixOfInertia of the solid; the volume of common() of the two
+                                     solids; distToShape between them
+  roundtrip                          Part's exportStep of all bodies as one compound, then Part.read
+  offset_face, vertex_chamfer, move_face   unsupported
 """
 import json
 import math
@@ -205,15 +212,213 @@ def split(shape, plane):
     return Part.makeCompound(sols)
 
 
+def frame(pl):
+    """A sketch plane's origin, x, y and normal: y is normal x x."""
+    o, x, n = P(pl["point"]), P(pl["x"]), P(pl["normal"])
+    return o, x, n.cross(x), n
+
+
+def on(fr, uv):
+    return fr[0] + fr[1] * F(uv[0]) + fr[2] * F(uv[1])
+
+
+def profile(pl, prof):
+    """The closed wire of a sketched profile."""
+    fr = frame(pl)
+    kind = prof["kind"]
+    if kind == "polygon":
+        pts = [on(fr, p) for p in prof["points"]]
+        return Part.makePolygon(pts + [pts[0]])
+    c, r = on(fr, prof["center"]), F(prof["r"])
+    if kind == "circle":
+        return Part.Wire([Part.Circle(c, fr[3], r).toShape()])
+    if kind == "halfdisc":       # the half on the +x side of its diameter
+        a, m, b = c - fr[2] * r, c + fr[1] * r, c + fr[2] * r
+        return Part.Wire([Part.Arc(a, m, b).toShape(), Part.makeLine(b, a)])
+    raise Unsupported("a %s profile" % kind)
+
+
+def solid_of(shape, what):
+    """The solid a sketched feature made. Which way round the sketch's face is turned is
+    this file's choice, not the recipe's: a solid that comes out inside out is turned."""
+    checked(shape, what)
+    if len(shape.Solids) != 1:
+        raise Refused("%s made %d solids" % (what, len(shape.Solids)))
+    s = shape.Solids[0]
+    if s.Volume < 0:
+        s = s.reversed()
+    if not s.isValid() or s.Volume <= 0:
+        raise Refused("%s is not a solid" % what)
+    return s
+
+
+def extrude(st):
+    fr = frame(st["plane"])
+    d1, d2 = F(st["d1"]), F(st["d2"])
+    face = Part.Face(profile(st["plane"], st["profile"]))
+    if "taper" not in st:
+        face.translate(fr[3] * -d2)
+        return solid_of(face.extrude(fr[3] * (d1 + d2)), "the extrusion")
+    doc = App.newDocument("extrude")
+    try:
+        base = doc.addObject("Part::Feature", "Base")
+        base.Shape = face
+        e = doc.addObject("Part::Extrusion", "Extrude")
+        e.Base, e.DirMode, e.Dir, e.Solid = base, "Custom", fr[3], True
+        e.LengthFwd, e.LengthRev = d1, d2
+        e.TaperAngle = e.TaperAngleRev = math.degrees(math.atan(F(st["taper"])))   # outward is positive
+        doc.recompute()
+        if not e.isValid() or e.Shape.isNull():
+            raise Refused("the tapered extrusion did not build: %s" % e.getStatusString())
+        return solid_of(e.Shape.copy(), "the tapered extrusion")
+    finally:
+        App.closeDocument(doc.Name)
+
+
+def revolve(st):
+    face = Part.Face(profile(st["plane"], st["profile"]))
+    ax = st["axis"]
+    return solid_of(face.revolve(P(ax["point"]), P(ax["dir"]), F(st["angle"])), "the revolve")
+
+
+def sweep(st):
+    path, sec = st["path"], st["section"]
+    fr = frame(path["plane"])
+    at = [F(c) for c in path["start"]]
+    edges, first = [], None
+    for seg in path["segments"]:
+        to = [F(c) for c in seg["to"]]
+        if seg["kind"] == "line":
+            edges.append(Part.makeLine(on(fr, at), on(fr, to)))
+            tangent = [to[0] - at[0], to[1] - at[1]]
+        else:
+            c = [F(x) for x in seg["center"]]
+            right = seg["turn"] == "right"
+            r = math.hypot(at[0] - c[0], at[1] - c[1])
+            a0 = math.atan2(at[1] - c[1], at[0] - c[0])
+            a1 = math.atan2(to[1] - c[1], to[0] - c[0])
+            if right and a1 >= a0:
+                a1 -= 2 * math.pi
+            if not right and a1 <= a0:
+                a1 += 2 * math.pi
+            if abs(to[0] - at[0]) + abs(to[1] - at[1]) < 1e-12 * max(r, 1e-300):      # a whole circle
+                edges.append(Part.Circle(on(fr, c), fr[3] * (-1 if right else 1), r).toShape())
+            else:
+                am = (a0 + a1) / 2
+                mid = [c[0] + r * math.cos(am), c[1] + r * math.sin(am)]
+                edges.append(Part.Arc(on(fr, at), on(fr, mid), on(fr, to)).toShape())
+            tangent = [at[1] - c[1], c[0] - at[0]] if right else [c[1] - at[1], at[0] - c[0]]
+        first = first or tangent
+        at = to
+    wire = Part.Wire(edges)
+    ln = math.hypot(*first)
+    t = fr[1] * (first[0] / ln) + fr[2] * (first[1] / ln)
+    across = fr[3].cross(t)                      # in the path's plane, left of the path
+    start = on(fr, path["start"])
+
+    def swept(w):
+        return solid_of(wire.makePipeShell([w], True, True), "the sweep")
+
+    if sec["kind"] == "disc":
+        return swept(Part.Wire([Part.Circle(start, t, F(sec["r"])).toShape()]))
+    if sec["kind"] == "ring":                    # Part sweeps one wire: the tube is the outer sweep less the inner
+        outer = swept(Part.Wire([Part.Circle(start, t, F(sec["r"])).toShape()]))
+        inner = swept(Part.Wire([Part.Circle(start, t, F(sec["r"]) - F(sec["t"])).toShape()]))
+        return solid_of(outer.cut(inner), "the tube")
+    if sec["kind"] == "rect":
+        w, h = F(sec["w"]) / 2, F(sec["h"]) / 2
+        pts = [start + across * a + fr[3] * b for a, b in ((-w, -h), (w, -h), (w, h), (-w, h))]
+        return swept(Part.makePolygon(pts + [pts[0]]))
+    raise Unsupported("a %s section" % sec["kind"])
+
+
+def loft(st):
+    secs = [Part.Vertex(P(s["apex"]["point"])) if "apex" in s else profile(s["plane"], s["profile"])
+            for s in st["sections"]]
+    return solid_of(Part.makeLoft(secs, True, True), "the loft")
+
+
+def hole(shape, st):
+    """Part has no hole command: the hole is cut with a cylinder, and a cone or a wider
+    cylinder where the recipe asks for a point, a countersink or a counterbore."""
+    p, d = P(st["at"]["point"]), P(st["dir"])
+    d.normalize()
+    r = F(st["d"]) / 2
+    if r <= 0:
+        raise Refused("a hole of diameter %r" % (2 * r))
+    tools = []
+    if st["depth"] is None:
+        tools.append(Part.makeCylinder(r, 2 * shape.BoundBox.DiagonalLength + 1, p, d))
+    else:
+        depth = F(st["depth"])
+        if depth <= 0:
+            raise Refused("a hole of depth %r" % depth)
+        tools.append(Part.makeCylinder(r, depth, p, d))
+        if st["tip"] == "cone":                  # a 90 degree point below the shoulder
+            tools.append(Part.makeCone(r, 0, r, p + d * depth, d))
+    if st["kind"] == "counterbore" and F(st["cb_depth"]) > 0:
+        tools.append(Part.makeCylinder(F(st["cb_d"]) / 2, F(st["cb_depth"]), p, d))
+    if st["kind"] == "countersink" and F(st["cs_d"]) / 2 > r:      # 90 degrees: as deep as it is wider
+        R = F(st["cs_d"]) / 2
+        tools.append(Part.makeCone(R, r, R - r, p, d))
+    for t in tools:
+        shape = checked(shape.cut(t), "the hole")
+    return shape
+
+
+def scale(shape, st):
+    f = [F(x) for x in st["factors"]]
+    c = P(st["about"]["point"])
+    m = App.Matrix(f[0], 0, 0, c.x * (1 - f[0]), 0, f[1], 0, c.y * (1 - f[1]), 0, 0, f[2], c.z * (1 - f[2]), 0, 0, 0, 1)
+    if f[0] == f[1] == f[2]:
+        s = shape.copy()
+        s.transformShape(m)
+        return s
+    return checked(shape.transformGeometry(m), "the scale")
+
+
+def delete_faces(shape, st):
+    faces = [face_at(shape, pk) for pk in st["faces"]]
+    out = checked(shape.defeaturing(faces), "the face removal")
+    if len(out.Faces) == len(shape.Faces) and abs(out.Volume - shape.Volume) <= 1e-12 * abs(shape.Volume):
+        raise Refused("the faces were not removed")       # the kernel hands back the body unchanged
+    return out
+
+
+SKETCHED = {"extrude": extrude, "revolve": revolve, "sweep": sweep, "loft": loft}
+
+
+def measure(bodies, st):
+    """The measures a closing step asks for, from the Part module's own properties."""
+    sols = [s for b in bodies.values() for s in b.Solids]
+    got = {}
+    for what in st["what"]:
+        if what == "inertia":
+            if len(sols) != 1:
+                raise Refused("the inertia of %d solids" % len(sols))
+            m = sols[0].MatrixOfInertia          # about the centre of mass, along the world axes, density 1
+            got.update(ixx=m.A11, iyy=m.A22, izz=m.A33, pxy=-m.A12, pyz=-m.A23, pzx=-m.A31)
+        elif what in ("interference", "clearance"):
+            if len(sols) != 2:
+                raise Refused("%s between %d solids" % (what, len(sols)))
+            if what == "interference":
+                got[what] = sum(s.Volume for s in sols[0].common(sols[1]).Solids)
+            else:
+                got[what] = sols[0].distToShape(sols[1])[0]
+        else:
+            raise Unsupported("no measure of %r" % what)
+    return got
+
+
 def run(build):
-    bodies, feats, stages = {}, {}, []
+    bodies, feats, stages, asked = {}, {}, [], {}
 
     def total():
         return sum(s.Volume for b in bodies.values() for s in b.Solids)
 
     for st in build:
         op = st["op"]
-        tool = tool_of(st)
+        tool = SKETCHED[op](st) if op in SKETCHED else tool_of(st)
         if tool is not None:
             if not tool.isValid() or tool.Volume <= 0:
                 raise Refused("the %s is not a solid" % op)
@@ -256,6 +461,25 @@ def run(build):
                 bodies[st["body"] + "_mirror"] = m
         elif op == "split":
             bodies[st["body"]] = split(bodies[st["body"]], st["plane"])
+        elif op == "hole":
+            bodies[st["body"]] = hole(bodies[st["body"]], st)
+        elif op == "scale":
+            for k in st["bodies"]:
+                bodies[k] = scale(bodies[k], st)
+        elif op == "delete_face":
+            bodies[st["body"]] = delete_faces(bodies[st["body"]], st)
+        elif op == "measure":
+            asked.update(measure(bodies, st))
+        elif op == "roundtrip":
+            if st["format"] != "step":
+                raise Unsupported("a %s file" % st["format"])
+            path = os.path.join(os.path.dirname(os.environ["OC_OUT"]), "filed.step")
+            Part.makeCompound(list(bodies.values())).exportStep(path)
+            back = Part.read(path)
+            if back.isNull() or not back.Solids:
+                raise Refused("the STEP file read back holds no solid")
+            bodies.clear()
+            bodies["filed"] = back
         elif op == "move":
             r, t = st["rotation"], [F(x) for x in st["translation"]]
             m = App.Matrix(F(r[0][0]), F(r[0][1]), F(r[0][2]), t[0],
@@ -268,13 +492,15 @@ def run(build):
         else:
             raise Unsupported("no Part command for %r" % op)
         stages.append(total())
-    return bodies, stages
+    return bodies, stages, asked
 
 
 def observe(build):
-    bodies, stages = run(build)
+    bodies, stages, asked = run(build)
     sols = [s for b in bodies.values() for s in b.Solids]
     obs = {"status": "built", "bodies": len(sols), "stage_volumes": stages}
+    if asked:
+        obs["measures"] = asked
     if not sols:
         obs.update(volume=0.0, valid=True)
         return obs

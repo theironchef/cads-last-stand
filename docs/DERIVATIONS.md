@@ -322,6 +322,126 @@ and 270°, and swept through that direction. All of them are ordinary requests.
   section over c, so 2π r² g ≤ slab ≤ 2π r² g / (1 − g²/(R − r)²), and the kept part is
   half the torus plus or minus the slab.
 
+## Sketched features
+
+A profile lies in a plane given by a point, an x direction and a normal; its y direction
+is normal × x. The solids are the ones above, reached through a sketch.
+
+- **sketch.extrude, extrude_on, pocket_floor**: a prism is profile area × height, with
+  walls of perimeter × height. A boss or pocket whose wall lies in a side face of the
+  block adds no wall there (and a pocket open to a side removes that strip of the side
+  face). A pocket as deep as the block, or deeper, is a hole through.
+- **sketch.taper** (walls leaning in by a slope s): at height z an A × B rectangle has
+  shrunk to (A − 2sz)(B − 2sz), so
+  V = A B h − s (A + B) h² + 4 s² h³ / 3 and ∫ z dV = A B h² / 2 − 2 s (A + B) h³ / 3 + s² h⁴.
+  A disc gives a frustum. The height is a / 2s, where a profile of width a closes; the
+  profile is a + g wide, so the top is g wide. For g < 0 the walls cross below the top
+  and no solid has them.
+- **sketch.revolve** (Pappus): a profile of area A whose centre is ρ from the axis, turned
+  through θ, has volume θ ρ A; the swept faces are θ × (each edge's length × its
+  distance), plus the two flat ends when θ is short of a full turn. A turn of θ leaves a
+  wedge whose widest chord is at most r θ, and one of 360° − θ leaves a slit that wide:
+  that chord against the tolerance decides the class.
+- **sketch.revolve_axis** (inner edge g from the axis): rectangle w × h:
+  π ((g + w)² − g²) h. Right triangle: π w h (g + w/3), the centre of the triangle being
+  g + w/3 out. Half disc of radius w: π² w² g + 4/3 π w³, the half disc's centre being
+  g + 4w/3π out. At g = 0 these are the cylinder, the cone and the ball; the edge on the
+  axis sweeps no face.
+- **sketch.sweep, sweep_bend** (Pappus again): a section kept square to a path of lines
+  and tangent arcs sweeps area × path length, with a skin of perimeter × length, provided
+  no arc is tighter than the section's half-width. That holds for a disc and for a square
+  alike, because the section's centre is on the path. A closed path has no end faces. In
+  sweep_bend the inside of the bend has radius g: at g = 0 it is a point, and for g < 0
+  the section passes through material it has already swept.
+- **sketch.loft** (straight lines between two sections): a rectangle to a smaller one, e
+  in on each side, is the tapered block above with s = e/h; a rectangle to itself moved
+  sideways is a sheared block (same volume, by Cavalieri); circles give the frustum; a
+  circle to itself moved sideways is an oblique cylinder, volume π r² h by Cavalieri, with
+  a wall that has no closed-form area here (an upper bound 2π r √(h² + e²) is used for the
+  band); a section to a point is a pyramid or a cone, a third of base × height.
+- **sketch.loft_top**: the frustum with a top of side g.
+
+## Holes and direct edits
+
+- **feature.hole**: the removed tool is a cylinder π r² t, plus a 90° drill point
+  π r³ / 3 (a cone as deep as its radius), plus for a counterbore the ring
+  π (R² − r²) e, or for a 90° countersink the frustum from r to R, R − r deep, less the
+  cylinder it replaces: π k (R² + R r + r²) / 3 − π r² k with k = R − r.
+- **feature.hole_limit**: the same formulas where one length is g: a floor g thick (at 0
+  and below, a through hole), a countersink g wider than the hole in radius (at 0, a
+  plain hole), a counterbore that stops g above the bottom (at 0, a wider plain hole).
+- **edit.scale**: a stretch by (sx, sy, sz) multiplies every volume by sx sy sz and
+  carries the centre of mass with it. Area has a closed form only for some: a block; a
+  cylinder or cone stretched equally across its axis; a sphere stretched along one axis
+  to a prolate spheroid, 2π a² + 2π a c asin(e)/e with e = √(1 − a²/c²), when e is
+  rational. Otherwise the band uses the upper bound (original area) × (the two largest
+  factors).
+- **edit.vertex_chamfer**: the corner cut off is a tetrahedron with three edges d1, d2, d3
+  at right angles: d1 d2 d3 / 6. It removes three right triangles of the faces and adds
+  the triangle √(d1² d2² + d2² d3² + d3² d1²) / 2.
+- **edit.delete_face**: the faces of one feature are deleted and the neighbours extended
+  to close the gap; the result is the body before the feature. A side of a plain block
+  has no neighbours that can close it: there is no answer, and a refusal is right.
+- **edit.move_face**: a through hole moved by its wall is the same hole somewhere else;
+  the values are those of contact.wall at the same g.
+
+## File round trips
+
+**io.step** takes 38 bodies from the families above with their expected values unchanged.
+Writing a body to a file and reading it back is the identity, so nothing new is derived.
+
+## Moments of inertia
+
+For a body of density 1, S is the matrix of second moments about the centre of mass,
+S_ij = ∫ x_i x_j dV. The moments of inertia are ixx = S_yy + S_zz, iyy = S_zz + S_xx,
+izz = S_xx + S_yy, and the corpus gives the products as the integrals themselves,
+pxy = S_xy and so on (the off-diagonal entries of the usual inertia tensor are their
+negatives). Each body is a sum or difference of pieces:
+
+| piece | S about its own centre (diagonal unless stated) |
+|---|---|
+| block a × b × c | V a²/12, V b²/12, V c²/12 |
+| cylinder r, h along z | V r²/4, V r²/4, V h²/12 |
+| ball r | V r²/5 each |
+| ellipsoid a, b, c | V a²/5, V b²/5, V c²/5 |
+| half ball r, flat side down | V r²/5, V r²/5, 19 V r²/320, centre 3r/8 up |
+| torus R, r about z | V (4R² + 3r²)/8 twice, V r²/4 |
+| frustum r0, r1, h along z | across: π h (r0⁴ + r0³ r1 + r0² r1² + r0 r1³ + r1⁴)/20; along: π h³ (r0² + 3 r0 r1 + 6 r1²)/30 about the base, less V zc² |
+| prism on a right triangle with legs p, w, height h | V p²/18, V w²/18, V h²/12, and S_xy = −V p w/36 |
+
+Pieces are combined by the parallel-axis rule: about the origin a piece contributes
+±(S + V c cᵀ), with c its centre; the sum, less V c cᵀ for the whole body, is S about the
+body's own centre. A placement by a rotation M turns S into M S Mᵀ and a translation
+leaves it unchanged, so the trace ixx + iyy + izz is the same in every placement.
+`cadexact.verify` integrates the second moments of each reference solid numerically and
+compares all six numbers in every placement.
+
+## Two bodies
+
+Two bodies that are never joined, g apart. The expected volume is the sum of the two.
+For g > 0 they share nothing and the shortest distance between them is g; for g ≤ 0 the
+distance is 0 and the shared volume is:
+
+- **asm.balls**: the lens of two spheres (bool.lens).
+- **asm.pin** (a pin g smaller in radius than its hole): for g < 0 a sleeve,
+  π ((r − g)² − r²) × the block's height.
+- **asm.rods** (parallel cylinders, axes 2r + g apart): lens(r, 2r + g) × length.
+- **asm.plates**: a b |g|.
+- **asm.ball_plate**: the cap of height −g.
+- **asm.rod_plate**: the circular segment at distance r + g from the axis × length.
+- **asm.socket** (a ball of radius R − g in a spherical void of radius R, same centre):
+  the two spheres are g apart at every point; for g < 0 the ball overlaps the block in
+  the shell 4/3 π ((R − g)³ − R³).
+- **asm.links** (two rings of centre radius R and tube radius r, at right angles, each
+  through the other's centre): a point of the second centre circle is
+  (R + R cos t, 0, R sin t); it is R(1 + cos t) from the first ring's axis and R sin t
+  above its plane, so its distance to the first centre circle is
+  √(R² cos² t + R² sin² t) = R, for every t. The tubes are therefore R − 2r apart along a
+  whole closed curve. The family only has g = R − 2r ≥ 0.
+
+The shared volume is checked as a solid of its own on the deepest steps; the shortest
+distances are derived here by hand only.
+
 ## Proven bounds
 
 Some neighbours of a singular case have no elementary closed form. Their expected value
@@ -337,7 +457,7 @@ them (Tier P in DESIGN.md §3). Two kinds of argument are used:
    torus slab.
 
 A program passes when its volume is inside [lo − band, hi + band]. A volume enclosure is
-never more than 20 tolerance bands wide (a unit test holds this). Of the 1,862, 24 are
+never more than 20 tolerance bands wide (a unit test holds this). Of the 1,864, 24 are
 wider than one band, all of them the sphere and cylinder moved by the largest steps (up
 to 12 bands); the median is a forty-thousandth of a band. That family stops at a move of
 a fiftieth of the radius: past it the first-order bound is too wide to be useful. Area
@@ -345,8 +465,9 @@ enclosures, a secondary measure, reach 9 bands on the largest size.
 
 ## What is not cross-checked
 
-`cadexact.verify` compares **volume** closed forms with the reference solids. It does not
-compute surface area or centre of mass of a reference solid. So an error in an area or
+`cadexact.verify` compares **volume** closed forms with the reference solids, and the six
+second moments of the bodies that ask for them. It does not compute surface area or centre
+of mass of a reference solid, or the distance between two bodies. So an error in an area or
 centroid formula on this page would not be caught by this repository's own checks. Two
 things limit the damage:
 

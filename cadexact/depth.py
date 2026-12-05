@@ -75,4 +75,17 @@ DEPTH = {
     "pattern.mirror": 1,
     "pattern.split": 1,
     "pattern.ring_touch": 2,
+    # a sketch moved until its swept surface closes on itself or on its axis
+    "sketch.taper": 1,
+    "sketch.revolve_axis": 1,
+    "sketch.sweep_bend": 1,
+    # faces carried over to a more general surface, deleted, or moved
+    "edit.scale": 1,
+    "edit.delete_face": 1,
+    "edit.move_face": 1,
+    # a tensor: every placement asks for six different numbers
+    "mass.inertia": 1,
+    # two bodies whose shortest distance is reached on a whole curve or a whole surface
+    "asm.socket": 1,
+    "asm.links": 1,
 }

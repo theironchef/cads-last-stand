@@ -12,10 +12,13 @@ Verdicts for a built result:
   split         the right volume in a different number of bodies (non-manifold contact)
   empty         no body at all
   wrong         a body that is none of the above; the worst outcome, never accepted
-  mismeasured   the body is right and the reported volume is not: the program's own mesh
-                of the body has the expected volume. Never accepted either
+  mismeasured   the body is right and a number reported for it is not: the program's own
+                mesh of the body has the expected volume and the reported volume is off;
+                or the volume is right and a measure the item asks for (a moment of inertia,
+                an interference volume, a clearance) is outside its band. Never accepted either
   invalid-body  the program's own check says the body it built is not valid
-and otherwise: refused, crash, hang, skipped (the adapter cannot express the item).
+and otherwise: refused, crash, hang, skipped (the adapter cannot express the item, or
+gives none of the measures it asks for).
 An item passes when its verdict is in its `accept` list.
 """
 import json
@@ -128,6 +131,8 @@ def judge(item, obs):
                             and not _within(vol, exp["volume"], tol)):
                         out["verdict"] = "mismeasured"
                         out["notes"].append("the mesh of the body has the expected volume")
+            if out["verdict"] in ("exact", "snapped") and "measures" in exp:
+                _measures(item, obs, out)
             if out["verdict"] == "exact":
                 out["secondary"] = _secondary(item, obs)
                 if item.get("weak"):
@@ -141,6 +146,20 @@ def judge(item, obs):
     if stage is not None:
         out["notes"].append("first wrong volume after step %d" % stage)
     return out
+
+
+def _measures(item, obs, out):
+    """The measures an item asks for beyond the volume: each must be inside its band."""
+    got = obs.get("measures") or {}
+    want = item["expected"]["measures"]
+    if not any(k in got for k in want):
+        out["verdict"] = "skipped"
+        out["notes"].append("none of the measures the item asks for was reported")
+        return
+    for k in sorted(want):
+        if k not in got or not _within(got[k], want[k], Q(item["band"]["measures"][k])):
+            out["verdict"] = "mismeasured"
+            out["notes"].append("%s is %s, expected %s" % (k, got.get(k), want[k]["lo"][:14]))
 
 
 def _mesh_tolerance(item, obs):

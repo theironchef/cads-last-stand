@@ -17,7 +17,7 @@ from .depth import DEPTH
 from .fam_base import SC3
 from .item import (ACCEPT, TAU, REL, area_band, band, canonical, expected_block, item_id, measure, P)
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 POSES = ["origin", "far", "turned", "turned+far"]
 # A rotation with exact decimal entries: about Z by the 3-4-5 angle, then about X by the
 # 7-24-25 angle.
@@ -78,7 +78,9 @@ def place(core, pose, scale):
         return build, ref, cen, bb
     t = far if pose.endswith("+far") else (Q(0), Q(0), Q(0))
     M = TURNS[pose]
-    build = build + [{"op": "move", "rotation": [P(*row) for row in M], "translation": P(*t)}]
+    # a body is turned before it is written to a file: the file then holds the placement
+    tail = build[-1:] if build and build[-1]["op"] in CLOSING else []
+    build = build[:len(build) - len(tail)] + [{"op": "move", "rotation": [P(*row) for row in M], "translation": P(*t)}] + tail
     if ref is not None:
         ref = S.place(ref, t, M)
     if cen is not None:
@@ -92,6 +94,7 @@ def _ratio(x):
 
 def make_item(fam, core, scale, pose, orbit):
     build, ref, cen, bb = place(core, pose, scale)
+    last = _closing(build)
     axes = {"scale": str(scale) if scale.denominator == 1 else decimal(scale, 6, False), "pose": pose}
     it = {
         "id": item_id(core.family, [core.params, axes]),
@@ -102,7 +105,7 @@ def make_item(fam, core, scale, pose, orbit):
         "scored": ACCEPT[core.klass] is not None,
         "axes": axes,
         "params": core.params,
-        "brief": core.brief + _pose_text(pose, scale),
+        "brief": core.brief + _pose_text(pose, scale, bool(last)) + last,
         "build": build,
         "reference": None if ref is None else S.to_json(ref),
         "expected": None,
@@ -140,6 +143,27 @@ def make_item(fam, core, scale, pose, orbit):
         else:
             it["weak"] = False
         it["tier"] = it["expected"]["volume"]["tier"]
+        meas, mband = {}, {}
+        if core.inertia is not None:
+            sm = [[q(x) for x in row] for row in core.inertia]
+            if pose in TURNS:
+                M = TURNS[pose]
+                sm = [[sum((sm[a][b] * (M[i][a] * M[j][b]) for a in range(3) for b in range(3)), q(0))
+                       for j in range(3)] for i in range(3)]
+            tr = sm[0][0] + sm[1][1] + sm[2][2]
+            # every face moved by TAU moves at most TAU x area of volume, no farther than the
+            # reach from the centre of mass; and a part in a million for the integration
+            b = TAU * ahi * core.reach2 + enclose(tr, 200)[1] * 2 / 10 ** 6
+            for k, v in (("ixx", sm[1][1] + sm[2][2]), ("iyy", sm[2][2] + sm[0][0]), ("izz", sm[0][0] + sm[1][1]),
+                         ("pxy", sm[0][1]), ("pyz", sm[1][2]), ("pzx", sm[2][0])):
+                meas[k], mband[k] = v, b
+        for k, (v, b) in core.measures.items():
+            meas[k], mband[k] = v, b
+        if meas:
+            it["expected"]["measures"] = {k: measure(meas[k]) for k in sorted(meas)}
+            it["band"]["measures"] = {k: decimal(mband[k], 6, True) for k in sorted(meas)}
+        if core.overlap:
+            it["overlap"] = True
         # parts of the body with their own closed form, checked on their own (in the
         # build frame, before any placement)
         it["deltas"] = []
@@ -157,13 +181,32 @@ def make_item(fam, core, scale, pose, orbit):
     return it
 
 
-def _pose_text(pose, scale):
+# steps that come after the placement: they act on the bodies where they finally are
+CLOSING = ("roundtrip", "measure")
+ASK = {
+    "roundtrip": " Last, write every body to one STEP file, discard the model and read the file back.",
+    "inertia": " Last, report the body's moments and products of inertia about its centre of mass, along the "
+               "world axes, for a density of 1: ixx, iyy, izz (the integrals of y^2 + z^2, z^2 + x^2 and "
+               "x^2 + y^2 over the body) and pxy, pyz, pzx (the integrals of xy, yz and zx).",
+    "interference": " Last, report the volume the two bodies share (interference) and the shortest distance "
+                    "between them (clearance: 0 when they touch or overlap).",
+}
+
+
+def _closing(build):
+    if not build or build[-1]["op"] not in CLOSING:
+        return ""
+    st = build[-1]
+    return ASK["roundtrip" if st["op"] == "roundtrip" else st["what"][0]]
+
+
+def _pose_text(pose, scale, filed=False):
     if pose == "origin":
         return ""
     far = "(%s)" % ", ".join(P(*FAR))
     if pose == "far":
         return " Build all of it shifted by %s." % far
-    turn = " Then turn everything about the origin by the rotation matrix in the last step"
+    turn = " Then turn everything about the origin by the rotation matrix in the %s step" % ("move" if filed else "last")
     return turn + (" and move it by %s." % far if pose.endswith("+far") else ".")
 
 

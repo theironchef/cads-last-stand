@@ -37,6 +37,54 @@ class Judge(unittest.TestCase):
         self.assertFalse(j["pass"])
         self.assertIn("noop", " ".join(j["notes"]))
 
+    def test_a_measure_outside_its_band_is_mismeasured(self):
+        it = first(family="mass.inertia")
+        want = it["expected"]["measures"]
+        obs = {"status": "built", "bodies": 1, "volume": mid(it["expected"]["volume"]), "valid": True,
+               "measures": {k: mid(v) for k, v in want.items()}}
+        self.assertEqual(judge.judge(it, obs)["verdict"], "exact")
+        obs["measures"]["ixx"] *= 1.001
+        j = judge.judge(it, obs)
+        self.assertEqual(j["verdict"], "mismeasured")
+        self.assertFalse(j["pass"])
+        del obs["measures"]
+        self.assertEqual(judge.judge(it, obs)["verdict"], "skipped")
+
+    def test_a_turned_body_has_the_same_inertia_seen_along_other_axes(self):
+        by = {}
+        for it in ITEMS.values():
+            if it["family"] == "mass.inertia":
+                by.setdefault(it["orbit"], []).append(it)
+        self.assertTrue(by)
+        for group in by.values():
+            traces = {round(sum(mid(i["expected"]["measures"][k]) for k in ("ixx", "iyy", "izz")), 3) for i in group}
+            self.assertEqual(len(traces), 1)
+
+    def test_two_bodies_in_contact_share_nothing_and_are_no_distance_apart(self):
+        it = next(i for i in ITEMS.values() if i["family"] == "asm.rods" and i["params"]["g"] == "0")
+        m = it["expected"]["measures"]
+        self.assertEqual(m["interference"]["exact"], "0")
+        self.assertEqual(m["clearance"]["exact"], "0")
+        self.assertEqual(it["class"], "degenerate")
+        obs = {"status": "built", "bodies": 2, "volume": mid(it["expected"]["volume"]), "valid": True,
+               "measures": {"interference": 0.0, "clearance": 0.002}}
+        self.assertEqual(judge.judge(it, obs)["verdict"], "mismeasured")
+
+    def test_a_gap_is_a_distance_in_mm_at_every_size(self):
+        for it in ITEMS.values():
+            g = it["params"].get("g")
+            if g is not None and it["class"] == "subtol" and it["family"].split(".")[0] in ("asm", "sketch", "edit"):
+                self.assertLessEqual(abs(Q(g)), Q("0.00001"), it["id"])
+
+    def test_a_round_trip_comes_after_the_placement(self):
+        for it in ITEMS.values():
+            if it["family"] == "io.step":
+                ops = [s["op"] for s in it["build"]]
+                self.assertEqual(ops[-1], "roundtrip")
+                self.assertNotIn("roundtrip", ops[:-1])
+                if it["axes"]["pose"].startswith("turned"):
+                    self.assertEqual(ops[-2], "move")
+
     def test_a_result_thinner_than_the_tolerance_may_vanish(self):
         gone = {"status": "built", "bodies": 0, "valid": True}
         thin = next(i for i in ITEMS.values() if i["class"] == "subtol"

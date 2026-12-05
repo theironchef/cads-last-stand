@@ -20,7 +20,6 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from cadexact import mesh  # noqa: E402
 import _run  # noqa: E402
 
 AXES = {"+x": [1, 0, 0], "+y": [0, 1, 0], "+z": [0, 0, 1]}
@@ -57,9 +56,182 @@ def _axis(a):
     return AXES[a] if isinstance(a, str) else V(a)
 
 
+def _frame(pl):
+    """A sketch plane's origin, x, y and normal: y is normal x x."""
+    o, x, n = V(pl["point"]), V(pl["x"]), V(pl["normal"])
+    return o, x, _cross(n, x), n
+
+
+def _cross(a, b):
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def _sketch(name, pl, flip=False):
+    """Open a sketch on the plane; flipped, it is seen from the other side (y reversed)."""
+    o, x, y, _ = _frame(pl)
+    return "sketch.create", {"plane": {"origin": o, "x_dir": x, "y_dir": [-c for c in y] if flip else y}, "name": name}
+
+
+def _draw(prof, flip=False):
+    s = -1.0 if flip else 1.0
+    kind = prof["kind"]
+    if kind == "polygon":
+        return [("sketch.line", {"points": [[F(u), s * F(v)] for u, v in prof["points"]], "closed": True})]
+    cu, cv, r = F(prof["center"][0]), s * F(prof["center"][1]), F(prof["r"])
+    if kind == "circle":
+        return [("sketch.circle.center", {"center": [cu, cv], "radius": r})]
+    if kind == "halfdisc":
+        return [("sketch.arc.center_point", {"center": [cu, cv], "start": [cu, cv - r], "end": [cu, cv + r]}),
+                ("sketch.line", {"points": [[cu, cv + r], [cu, cv - r]]})]
+    raise Unsupported("a %s profile" % kind)
+
+
+def _middle(prof):
+    """A point inside the profile, in sketch coordinates."""
+    if prof["kind"] == "polygon":
+        n = len(prof["points"])
+        return [sum(F(p[i]) for p in prof["points"]) / n for i in (0, 1)]
+    c = [F(prof["center"][0]), F(prof["center"][1])]
+    return [c[0] + F(prof["r"]) / 2, c[1]] if prof["kind"] == "halfdisc" else c
+
+
+def _sketched(name, pl, prof, flip=False):
+    return [_sketch(name, pl, flip)] + _draw(prof, flip) + [("sketch.finish", {})]
+
+
+def _revolve(st, k):
+    # SolidCraft turns a profile toward the side its sketch's normal points to. The recipe
+    # turns by the right-hand rule about the axis: sketch from the side that agrees.
+    o, x, y, n = _frame(st["plane"])
+    m = _middle(st["profile"])
+    c = [o[i] + m[0] * x[i] + m[1] * y[i] for i in range(3)]
+    ap, ad = V(st["axis"]["point"]), V(st["axis"]["dir"])
+    v = _cross(ad, [c[i] - ap[i] for i in range(3)])
+    flip = sum(v[i] * n[i] for i in range(3)) < 0
+    sk = "sk%d" % k
+    return _sketched(sk, st["plane"], st["profile"], flip) + [
+        ("solid.revolve", _combine(st, {"sketch": sk, "axis": {"origin": ap, "dir": ad}, "angle": "%r deg" % F(st["angle"])}))]
+
+
+def _extrude(st, k):
+    sk = "sk%d" % k
+    d1, d2 = F(st["d1"]), F(st["d2"])
+    p = {"sketch": sk}
+    if d1 > 0 and d2 > 0:
+        p.update(distance=d1, distance2=d2)
+    elif d2 > 0:
+        p.update(distance=d2, direction="negative")
+    else:
+        p.update(distance=d1)
+    if "taper" in st:
+        p["taper"] = "%r deg" % math.degrees(math.atan(F(st["taper"])))
+    return _sketched(sk, st["plane"], st["profile"]) + [("solid.extrude", _combine(st, p))]
+
+
+def _sweep(st, k):
+    path, sec = st["path"], st["section"]
+    pa = "pa%d" % k
+    cmds, ids = [_sketch(pa, path["plane"])], []
+    at = [F(path["start"][0]), F(path["start"][1])]
+    first = None
+    for j, seg in enumerate(path["segments"]):
+        cid = "c%d_%d" % (k, j)
+        to = [F(seg["to"][0]), F(seg["to"][1])]
+        if seg["kind"] == "line":
+            cmds.append(("sketch.line", {"points": [at, to], "ids": [cid]}))
+            tangent = [to[0] - at[0], to[1] - at[1]]
+        else:
+            c = [F(seg["center"][0]), F(seg["center"][1])]
+            right = seg["turn"] == "right"
+            cmds.append(("sketch.arc.center_point", {"center": c, "start": at, "end": to, "clockwise": right, "id": cid}))
+            tangent = [at[1] - c[1], c[0] - at[0]] if right else [c[1] - at[1], at[0] - c[0]]
+        first = first or tangent
+        ids.append(cid)
+        at = to
+    cmds.append(("sketch.finish", {}))
+    p = {"path_sketch": pa, "path": ids}
+    if sec["kind"] in ("disc", "ring"):
+        p["diameter"] = 2 * F(sec["r"])
+        if sec["kind"] == "ring":
+            p["wall"] = F(sec["t"])
+        return cmds + [("solid.pipe", _combine(st, p))]
+    # a rectangle: sketched on the plane through the start of the path, square to it
+    o, x, y, n = _frame(path["plane"])
+    s0 = [F(path["start"][0]), F(path["start"][1])]
+    ln = math.hypot(*first)
+    t = [first[0] / ln, first[1] / ln]
+    across = [-t[1] * x[i] + t[0] * y[i] for i in range(3)]         # in the path's plane, left of the path
+    start = [o[i] + s0[0] * x[i] + s0[1] * y[i] for i in range(3)]
+    w, h = F(sec["w"]) / 2, F(sec["h"]) / 2
+    sk = "sk%d" % k
+    cmds += [("sketch.create", {"plane": {"origin": start, "x_dir": across, "y_dir": n}, "name": sk}),
+             ("sketch.line", {"points": [[-w, -h], [w, -h], [w, h], [-w, h]], "closed": True}), ("sketch.finish", {})]
+    p["sketch"] = sk
+    return cmds + [("solid.sweep", _combine(st, p))]
+
+
+def _loft(st, k):
+    cmds, secs, last = [], [], None
+    for j, sec in enumerate(st["sections"]):
+        sk = "sk%d_%d" % (k, j)
+        if "apex" in sec:
+            o, x, y, _ = _frame(last)
+            cmds += [("sketch.create", {"plane": {"origin": V(sec["apex"]["point"]), "x_dir": x, "y_dir": y}, "name": sk}),
+                     ("sketch.point", {"point": [0, 0], "id": sk + "p"}), ("sketch.finish", {})]
+            secs.append({"sketch": sk, "point": sk + "p"})
+        else:
+            last = sec["plane"]
+            cmds += _sketched(sk, sec["plane"], sec["profile"])
+            secs.append({"sketch": sk})
+    return cmds + [("solid.loft", _combine(st, {"sections": secs}))]
+
+
+def _hole(st):
+    p = {"position": V(st["at"]["point"]), "direction": V(st["dir"]), "diameter": F(st["d"]), "targets": [st["body"]]}
+    if st["depth"] is not None:
+        p["depth"] = F(st["depth"])
+    if st["kind"] == "counterbore":
+        p.update(type="counterbore", cb_diameter=F(st["cb_d"]), cb_depth=F(st["cb_depth"]))
+    elif st["kind"] == "countersink":
+        p.update(type="countersink", cs_diameter=F(st["cs_d"]), cs_angle="90 deg")
+    elif st["tip"] == "cone":
+        p.update(type="drilled", tip_angle="90 deg")
+    else:
+        p["type"] = "simple"
+    return "solid.hole", p
+
+
+def commands(st, bodies, k):
+    """One build step as SolidCraft commands: a sketched feature takes several."""
+    op = st["op"]
+    if op == "extrude":
+        return _extrude(st, k)
+    if op == "revolve":
+        return _revolve(st, k)
+    if op == "sweep":
+        return _sweep(st, k)
+    if op == "loft":
+        return _loft(st, k)
+    return [command(st, bodies)]
+
+
 def command(st, bodies):
     """One build step as a SolidCraft command."""
     op = st["op"]
+    if op == "hole":
+        return _hole(st)
+    if op == "scale":
+        return "solid.scale", {"bodies": list(st["bodies"]), "factors": V(st["factors"]), "origin": V(st["about"]["point"])}
+    if op == "vertex_chamfer":
+        d = V(st["d"])
+        return "solid.vertex_chamfer", {"vertices": [V(st["vertex"]["point"])], "distance": d[0], "distance2": d[1],
+                                        "distance3": d[2], "body": st["body"]}
+    if op == "delete_face":
+        return "face.delete", {"faces": [V(f["point"]) for f in st["faces"]], "body": st["body"]}
+    if op == "move_face":
+        if len(st["faces"]) != 1:
+            raise Unsupported("moving several faces at once")
+        return "solid.transform_face", {"face": V(st["faces"][0]["point"]), "body": st["body"], "translate": V(st["by"])}
     if op == "box":
         s = V(st["size"])
         return "solid.box", _combine(st, {"length": s[0], "width": s[1], "height": s[2], "corner": V(st["min"])})
@@ -112,9 +284,9 @@ def command(st, bodies):
 
 def script(build, bodies=()):
     cmds = []
-    for st in build:
-        name, params = command(st, bodies)
-        cmds.append({"command": name, "params": params})
+    for k, st in enumerate(build):
+        for name, params in commands(st, bodies, k):
+            cmds.append({"command": name, "params": params})
     return {"commands": cmds}
 
 
@@ -126,11 +298,15 @@ def first_error(text):
 
 
 def run(cli, tmp, name, scr, timeout, extra=()):
-    """(status, message, measurement, seconds) of one script."""
-    path = os.path.join(tmp, name + ".json")
+    """(status, message, measurement, seconds) of one script, or of a file whose path is
+    given in place of a script."""
     out = os.path.join(tmp, name + ".eval.json")
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(scr, f)
+    if isinstance(scr, str):
+        path = scr
+    else:
+        path = os.path.join(tmp, name + ".json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(scr, f)
     t0 = time.perf_counter()
     try:
         p = subprocess.run([cli, "eval", path, "--json-out", out, "--quiet", *extra], capture_output=True,
@@ -172,24 +348,115 @@ def summarise(data):
     return obs
 
 
+def write_step(cli, tmp, scr, timeout):
+    """Run the script and write its bodies to a STEP file: (path or None, message, seconds)."""
+    path = os.path.join(tmp, "filed.json")
+    out = os.path.join(tmp, "filed.step")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(scr, f)
+    t0 = time.perf_counter()
+    try:
+        p = subprocess.run([cli, "run", path, "--out", out, "--quiet"], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return None, "no file in %d s" % timeout, time.perf_counter() - t0
+    if p.returncode != 0 or not os.path.exists(out):
+        return None, "the STEP file was not written: " + first_error(p.stderr + p.stdout), time.perf_counter() - t0
+    return out, "", time.perf_counter() - t0
+
+
+ASKS = {"inertia": ("assembly.mass_properties", {}), "interference": ("inspect.interference", {}),
+        "clearance": ("inspect.clearance", {"clearance": 1000000})}
+
+
+def measures(cli, tmp, scr, what, timeout):
+    """The measures a closing step asks for: ({name: value}, message, seconds). The script is
+    run once more with one inspection command per measure, and their replies are read."""
+    cmds = [{"command": ASKS[w][0], "params": ASKS[w][1]} for w in what]
+    path = os.path.join(tmp, "ask.json")
+    out = os.path.join(tmp, "ask.out.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"commands": scr["commands"] + cmds}, f)
+    t0 = time.perf_counter()
+    try:
+        p = subprocess.run([cli, "run", path, "--results", "--json-out", out, "--quiet"], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {}, "no measure in %d s" % timeout, time.perf_counter() - t0
+    secs = time.perf_counter() - t0
+    try:
+        with open(out, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}, first_error(p.stderr + p.stdout), secs
+    replies = data.get("results", data) if isinstance(data, dict) else data
+    if p.returncode != 0 or not isinstance(replies, list) or len(replies) < len(cmds):
+        return {}, first_error(p.stderr + p.stdout) or "the measure was not reported", secs
+    got, note = {}, ""
+    for w, r in zip(what, replies[-len(cmds):]):
+        if w == "inertia":
+            groups = r.get("groups") or []
+            parts = [b for o in r.get("occurrences") or [] for b in o.get("bodies") or []]
+            if len(groups) != 1 or len(parts) != 1:
+                return {}, "mass properties of %d groups and %d bodies" % (len(groups), len(parts)), secs
+            t = groups[0]["mass"]["inertia_world_kg_mm2"]         # about the centre of mass, for the body's density
+            rho = parts[0]["density_g_cm3"] * 1e-6                  # kg per mm^3
+            got.update(ixx=t[0][0] / rho, iyy=t[1][1] / rho, izz=t[2][2] / rho,
+                       pxy=-t[0][1] / rho, pyz=-t[1][2] / rho, pzx=-t[2][0] / rho)
+        elif w == "interference":
+            if r.get("unchecked") or r.get("budget_exceeded") or r.get("truncated"):
+                why = "; ".join(str(u.get("reason")) for u in r.get("unchecked") or [])
+                return {}, "the interference check left the pair unchecked: " + (why or "out of time"), secs
+            got["interference"] = sum(i["volume_mm3"] for i in r.get("interferences") or [])
+        elif w == "clearance":
+            # a pair whose overlap could not be worked out may still come with a distance
+            rows = (r.get("near") or []) + [u for u in r.get("unchecked") or [] if u.get("distance_mm") is not None]
+            if r.get("overlaps"):
+                got["clearance"] = 0.0
+            elif rows:
+                got["clearance"] = min(n["distance_mm"] for n in rows)
+                if any(n.get("exact") is False for n in rows):
+                    note = "the distance was measured on the meshes"
+            else:
+                why = "; ".join(str(u.get("reason")) for u in r.get("unchecked") or [])
+                return {}, "no distance between the bodies was reported" + (": " + why if why else ""), secs
+    return got, note, secs
+
+
 def observe(cli, version, item, opts, workdir):
     tmp = tempfile.mkdtemp(prefix="item-", dir=workdir)
     obs = {"id": item["id"], "adapter": "solidcraft", "version": version}
     try:
         build = item["build"]
-        moved = build and build[-1]["op"] == "move"
+        filed = build and build[-1]["op"] == "roundtrip"
+        asked = build[-1]["what"] if build and build[-1]["op"] == "measure" else None
+        steps = build[:-1] if filed or asked else build
+        moved = steps and steps[-1]["op"] == "move"
         try:
-            head = script(build[:-1] if moved else build)
+            head = script(steps[:-1] if moved else steps)
         except Unsupported as e:
             obs.update(status="unsupported", message=str(e))
             return obs
+        scr = head
         status, msg, data, secs = run(cli, tmp, "head", head, opts.timeout)
         total = secs
         if status == "built" and moved:
             # the move needs the names of the bodies the steps before it made
             names = summarise(data)["names"]
             if names:
-                status, msg, data, secs = run(cli, tmp, "full", script(build, names), opts.timeout)
+                scr = script(steps, names)
+                status, msg, data, secs = run(cli, tmp, "full", scr, opts.timeout)
+                total += secs
+        before = (data.get("total") or {}).get("volume_mm3") if status == "built" else None
+        step_file = None
+        if status == "built" and filed:
+            # written to a STEP file by one process, read back and measured by another
+            step_file, msg, secs = write_step(cli, tmp, scr, opts.timeout)
+            total += secs
+            if step_file is None:
+                status = "refused"
+            else:
+                status, msg, data, secs = run(cli, tmp, "back", step_file, opts.timeout)
                 total += secs
         if status == "unmeasured":
             obs.update(status="built", valid=False, message=msg, seconds=round(total, 3))
@@ -200,26 +467,38 @@ def observe(cli, version, item, opts, workdir):
         s = summarise(data)
         s.pop("names")
         obs.update(s)
-        if opts.stages and len(build) > 1:
+        if asked:
+            got, msg, secs = measures(cli, tmp, scr, asked, opts.timeout)
+            obs["seconds"] = round(total + secs, 3)
+            if got:
+                obs["measures"] = got
+                obs["message"] = msg
+            else:
+                # the bodies are built and the program gives no answer to the question asked
+                obs.update(status="refused", message="the measure failed: " + msg)
+                return obs
+        if opts.stages and len(steps) > 1:
             stages = []
-            for k in range(1, len(build)):
-                if build[k - 1]["op"] == "move":
+            for k in range(1, len(steps)):
+                if steps[k - 1]["op"] == "move":
                     break
-                st, _, d, _ = run(cli, tmp, "stage%d" % k, script(build[:k]), opts.timeout)
+                st, _, d, _ = run(cli, tmp, "stage%d" % k, script(steps[:k]), opts.timeout)
                 stages.append((d.get("total") or {}).get("volume_mm3") if st == "built" else None)
-            obs["stage_volumes"] = stages + [obs.get("volume")]
+            obs["stage_volumes"] = stages + ([before] if filed else []) + [obs.get("volume")]
         if opts.mesh and obs["bodies"]:
-            obs["mesh"] = export_mesh(cli, tmp, script(build, summarise(data)["names"]) if moved else head, obs, opts)
+            obs["mesh"] = export_mesh(cli, tmp, scr, obs, opts, step_file)
         return obs
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def export_mesh(cli, tmp, scr, obs, opts):
-    path = os.path.join(tmp, "mesh.json")
+def export_mesh(cli, tmp, scr, obs, opts, step_file=None):
+    """The program's own mesh of what the script builds, or of the bodies in a STEP file."""
+    path = step_file or os.path.join(tmp, "mesh.json")
     out = os.path.join(tmp, "mesh.obj")
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(scr, f)
+    if not step_file:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(scr, f)
     # a chord of 1e-4 of the body's size, never under the 0.001 mm the tool allows
     size = 1.0
     if obs.get("bbox"):
@@ -232,7 +511,7 @@ def export_mesh(cli, tmp, scr, obs, opts):
         return {"error": "no mesh in %d s" % opts.timeout}
     if p.returncode != 0 or not os.path.exists(out):
         return {"error": first_error(p.stderr + p.stdout)}
-    m = mesh.measure(out)
+    m = _run.measure_mesh(out)
     m["chord"] = chord
     return m
 

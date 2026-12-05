@@ -8,9 +8,11 @@ form with certified decimal bounds. Nothing in the corpus was produced by a CAD 
 nothing depends on one, and the expected values contain no floating-point number.
 
 ```
-8,652 items   61 families   11 subsystems   3 sizes   6 placements
-8,550 with a known volume: 5,052 as c0 + c1·π + c2·π² (each with a Lean theorem), 1,636 with
-roots, arctangents or arcsines, 1,862 between proven bounds (no closed form exists)
+9,967 items   87 families   17 subsystems   3 sizes   6 placements
+9,834 with a known volume: 6,308 as c0 + c1·π + c2·π² (each with a Lean theorem), 1,662 with
+roots, arctangents or arcsines, 1,864 between proven bounds (no closed form exists)
+384 ask for more than a volume: six moments of inertia, or what two bodies share and how far apart they are
+91 are written to a STEP file and read back before they are measured
 tolerance 1e-5 mm   size box 1000 m   budget 10,000 items
 ```
 
@@ -102,9 +104,10 @@ Drag to turn, wheel to zoom, and use *Cut away* to look inside hollow parts.
     "bodies": 1,
     "volume": {"exact": "60000 - 625*pi", "lo": "58036.5045915063792259608",
                "hi": "58036.5045915063792259609", "tier": "A", "lean": "CadExact.Values.v_…"},
-    "area": {…}, "centroid": […], "bbox": {…}
+    "area": {…}, "centroid": […], "bbox": {…},
+    "measures": {"ixx": {…}, …}
   },
-  "band": {"volume": "…", "area": "…"},
+  "band": {"volume": "…", "area": "…", "measures": {"ixx": "…", …}},
   "stages": […], "traps": {…}, "discrimination": "…", "weak": false
 }
 ```
@@ -114,10 +117,12 @@ Drag to turn, wheel to zoom, and use *Cut away* to look inside hollow parts.
 | | how |
 |---|---|
 | the corpus is reproducible byte for byte | CI regenerates and compares |
-| every published bound encloses its closed form | integer interval arithmetic; for the 5,052 Tier A volumes and every other value of that form (2,526 theorems), Lean 4 with Mathlib |
+| every published bound encloses its closed form | integer interval arithmetic; for the 6,308 Tier A volumes and every other value of that form (3,770 theorems), Lean 4 with Mathlib |
 | every proven enclosure (Tier P) contains the true value | by hand, in docs/DERIVATIONS.md; **not** machine-checked |
 | the rules used in the derivations (join, cut, contact, move, turn, scale) | Lean 4 with Mathlib |
 | each volume formula matches its reference solid | proven brackets and numerical integration to 0.4% |
+| each moment of inertia matches its reference solid | numerical integration of the second moments, in every placement, to 1% of their sum |
+| the volume two overlapping bodies share | checked as a solid of its own where it is thick enough to sample |
 | area and centre-of-mass formulas | derived by hand; **not** cross-checked here |
 | that a formula is the reference solid's volume, formally | **not done**; the ball and the block show the shape of it |
 
@@ -128,8 +133,8 @@ See [DESIGN.md §11](DESIGN.md#11-what-is-verified-and-what-is-not) for the limi
 Raw observations live in `results/`. Two programs have been run so far, SolidCraft 0.55.0
 and FreeCAD 1.1.4. On the first 665 items 612 of 650 and 591 of 627 scored items passed,
 with 3 and 21 defects, and there was no item on which they agreed with each other against
-the corpus. The runs on the full corpus are not finished; the files in `results/` cover
-only part of it. [results/README.md](results/README.md) has the breakdown of the first
+the corpus. The runs on the full corpus (0.4.0) are not finished; the files in `results/`
+cover only part of it. [results/README.md](results/README.md) has the breakdown of the first
 runs and what they changed.
 
 ## Adding a family

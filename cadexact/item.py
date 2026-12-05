@@ -103,7 +103,7 @@ class Core:
     def __init__(self, family, subsystem, params, brief, build, klass="regular", *,
                  ref=None, volume=None, area=None, centroid=None, bbox=None, bodies=1,
                  stages=None, alts=None, traps=None, deltas=None, numeric=True, root=None,
-                 area_hi=None):
+                 area_hi=None, inertia=None, reach2=None, measures=None, overlap=False):
         if klass not in ACCEPT:
             raise ValueError(klass)
         self.family = family
@@ -127,6 +127,15 @@ class Core:
         self.root = root                # a tighter box than the reference's own, for the cross-checks
         # an upper bound on the area, for the volume band, when the area itself is not given
         self.area_hi = None if area_hi is None else q(area_hi)
+        # the second moments of volume about the centre of mass (a 3 x 3 matrix: the integrals
+        # of x_i x_j), with reach2, the square of a radius about the centre of mass that holds
+        # the body; and other measures the item asks for: name -> (exact value, band)
+        self.inertia = inertia
+        self.reach2 = None if reach2 is None else Q(reach2)
+        self.measures = measures or {}
+        # two bodies that overlap: the reference solid is their union, a picture of them, and
+        # the expected volume is the sum of the bodies' volumes
+        self.overlap = overlap
         if self.volume is not None and self.area is None and self.area_hi is None:
             raise ValueError("%s: a volume needs an area, or an upper bound on it" % family)
 
