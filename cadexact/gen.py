@@ -13,14 +13,21 @@ from fractions import Fraction as Q
 from . import solid as S
 from .exact import q, enclose, decimal, parse
 from .families import FAMILIES
+from .depth import DEPTH
 from .fam_base import SC3
 from .item import (ACCEPT, TAU, REL, area_band, band, canonical, expected_block, item_id, measure, P)
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 POSES = ["origin", "far", "turned", "turned+far"]
 # A rotation with exact decimal entries: about Z by the 3-4-5 angle, then about X by the
 # 7-24-25 angle.
 TURN = S.matmul(S.rot_axis("z", Q(3, 5), Q(4, 5)), S.rot_axis("x", Q(7, 25), Q(24, 25)))
+# A second one for the hardest families, with no axis left in a coordinate plane: about Y
+# by the 44-117-125 angle, then about Z by the 7-24-25 angle, then about X by the 3-4-5 angle.
+SKEW = S.matmul(S.rot_axis("x", Q(4, 5), Q(3, 5)),
+                S.matmul(S.rot_axis("z", Q(24, 25), Q(7, 25)), S.rot_axis("y", Q(44, 125), Q(117, 125))))
+DEEP_POSES = POSES + ["skew", "skew+far"]
+TURNS = {"turned": TURN, "turned+far": TURN, "skew": SKEW, "skew+far": SKEW}
 # The far placement is the same for every size: 100 to 200 m out, which with the largest
 # body (100 m across) stays inside the size box below.
 FAR = (Q(100000), Q(-200000), Q(50000))
@@ -69,12 +76,13 @@ def place(core, pose, scale):
         if bb is not None:
             bb = (tuple(bb[0][i] + far[i] for i in range(3)), tuple(bb[1][i] + far[i] for i in range(3)))
         return build, ref, cen, bb
-    t = far if pose == "turned+far" else (Q(0), Q(0), Q(0))
-    build = build + [{"op": "move", "rotation": [P(*row) for row in TURN], "translation": P(*t)}]
+    t = far if pose.endswith("+far") else (Q(0), Q(0), Q(0))
+    M = TURNS[pose]
+    build = build + [{"op": "move", "rotation": [P(*row) for row in M], "translation": P(*t)}]
     if ref is not None:
-        ref = S.place(ref, t, TURN)
+        ref = S.place(ref, t, M)
     if cen is not None:
-        cen = tuple(sum((cen[k] * TURN[i][k] for k in range(3)), q(0)) + t[i] for i in range(3))
+        cen = tuple(sum((cen[k] * M[i][k] for k in range(3)), q(0)) + t[i] for i in range(3))
     return build, ref, cen, None
 
 
@@ -102,7 +110,7 @@ def make_item(fam, core, scale, pose, orbit):
     if orbit:
         it["orbit"] = item_id(core.family, [core.params, {"scale": axes["scale"]}])
     stages = list(core.stages or [])
-    if pose.startswith("turned") and stages:
+    if pose in TURNS and stages:
         stages.append(stages[-1])
     it["stages"] = [None if s is None else measure(s) for s in stages]
     if core.volume is not None:
@@ -156,15 +164,19 @@ def _pose_text(pose, scale):
     if pose == "far":
         return " Build all of it shifted by %s." % far
     turn = " Then turn everything about the origin by the rotation matrix in the last step"
-    return turn + ("." if pose == "turned" else " and move it by %s." % far)
+    return turn + (" and move it by %s." % far if pose.endswith("+far") else ".")
 
 
 def cores():
     """(family, core, scale, pose, orbit) for every item, in a fixed order."""
     for fam in FAMILIES:
         n = 0
+        depth = DEPTH.get(fam["name"], 0)
         for ci, case in enumerate(fam["cases"]):
-            scales = case.get("_scales", SC3)
+            if case.get("_min_depth", 0) > depth:
+                continue
+            usual = case.get("_scales", SC3)
+            scales = case.get("_deep_scales", usual) if depth >= 2 else usual
             base = {k: v for k, v in case.items() if not k.startswith("_")}
             for s in scales:
                 sc = Q(s)
@@ -172,10 +184,17 @@ def cores():
                 for k, v in base.items():
                     v = _num(v)
                     kw[k] = v * sc if (k in fam["lengths"] and isinstance(v, Q)) else v
-                core = fam["make"](**kw)
+                try:
+                    core = fam["make"](**kw)
+                except ValueError:
+                    if s in usual:
+                        raise
+                    continue                   # a rung that does not fit at this size
                 if core.volume is None:
                     poses = ["origin"]
-                elif ci == 0 and s == "1":
+                elif depth >= 3:
+                    poses = DEEP_POSES
+                elif depth >= 1 or (ci == 0 and s == "1"):
                     poses = POSES              # the first case is built in every pose
                 else:
                     poses = [POSES[n % 4]]

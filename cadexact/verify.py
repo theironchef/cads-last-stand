@@ -64,15 +64,25 @@ def _ends(v):
 
 
 def jobs(items, every):
+    """One job per distinct solid and expected value: the placements of an item share both."""
+    seen = set()
+
+    def once(name, ref, lo, hi, root, tol):
+        key = json.dumps([S.to_json(_unplaced(S.from_json(ref))), lo, hi, root, tol], sort_keys=True)
+        if key not in seen:
+            seen.add(key)
+            yield (name, ref, lo, hi, root, tol)
+
     for k, it in enumerate(items):
         if k % every:
             continue
         if it.get("reference") is not None and it.get("expected"):
             lo, hi = _ends(it["expected"]["volume"])
-            yield (it["id"], it["reference"], lo, hi, it.get("root"), 0.004 if it.get("numeric", True) else None)
+            yield from once(it["id"], it["reference"], lo, hi, it.get("root"),
+                            0.004 if it.get("numeric", True) else None)
         for d in it.get("deltas") or []:
             lo, hi = _ends(d["volume"])
-            yield (it["id"] + " / " + d["name"], d["reference"], lo, hi, d.get("root"), 0.01)
+            yield from once(it["id"] + " / " + d["name"], d["reference"], lo, hi, d.get("root"), 0.01)
 
 
 def main(argv):
@@ -87,7 +97,7 @@ def main(argv):
         results = pool.map(_one, work, chunksize=4)
     bad = [(n, p) for n, p, _ in results if p]
     widths = sorted(w for _, _, w in results)
-    print("%d solids checked; the enclosures computed from the reference solids are %.0f%% wide "
+    print("%d distinct solids checked; the enclosures computed from the reference solids are %.0f%% wide "
           "at the median, %.0f%% at worst"
           % (len(results), 100 * widths[len(widths) // 2], 100 * widths[-1]))
     for n, p in bad:

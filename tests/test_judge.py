@@ -37,6 +37,24 @@ class Judge(unittest.TestCase):
         self.assertFalse(j["pass"])
         self.assertIn("noop", " ".join(j["notes"]))
 
+    def test_a_result_thinner_than_the_tolerance_may_vanish(self):
+        gone = {"status": "built", "bodies": 0, "valid": True}
+        thin = next(i for i in ITEMS.values() if i["class"] == "subtol"
+                    and any(a["bodies"] == 0 for a in i["alts"].values()))
+        j = judge.judge(thin, gone)
+        self.assertEqual(j["verdict"], "snapped")
+        self.assertTrue(j["pass"])
+        # only when the whole result is that thin: nothing passes for a sliver cut from a body
+        for it in ITEMS.values():
+            if any(a["bodies"] == 0 for a in (it.get("alts") or {}).values()):
+                self.assertEqual(it["class"], "subtol", it["id"])
+                self.assertLessEqual(Q(it["expected"]["volume"]["hi"]),
+                                     Q("0.00001") * Q(it["expected"]["area"]["hi"]), it["id"])
+        thick = first(family="bool.hole")
+        j = judge.judge(thick, gone)
+        self.assertEqual(j["verdict"], "empty")
+        self.assertFalse(j["pass"])
+
     def test_a_right_body_with_a_wrong_volume_report_is_mismeasured(self):
         it = first(family="bool.steinmetz")
         v = mid(it["expected"]["volume"])

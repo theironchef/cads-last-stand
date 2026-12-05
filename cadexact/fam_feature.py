@@ -23,6 +23,7 @@ def limit_ladder(base, name="eps", values=LIMIT):
         c = dict(base)
         c[name] = e
         c["_scales"] = SC3 if e in KEY_LIMIT else ["1"]
+        c["_deep_scales"] = SC3
         out.append(c)
     return out
 

@@ -7,7 +7,8 @@ where the programs agree with each other and not with the corpus.
 
 Verdicts for a built result:
   exact         the right number of bodies and a volume inside the item's band
-  snapped       the body a tolerance-sized feature leaves when it is merged away
+  snapped       the body a tolerance-sized feature leaves when it is merged away; nothing
+                at all, when the whole result is nowhere thicker than the tolerance
   split         the right volume in a different number of bodies (non-manifold contact)
   empty         no body at all
   wrong         a body that is none of the above; the worst outcome, never accepted
@@ -96,6 +97,10 @@ def judge(item, obs):
             out["verdict"] = "invalid-body"
         elif bodies == 0:
             out["verdict"] = "empty"
+            # a result that is nowhere thicker than the tolerance may vanish
+            for name, alt in (item.get("alts") or {}).items():
+                if alt["bodies"] == 0:
+                    out["verdict"] = name
         elif exp is None:
             out["verdict"] = "wrong"
             out["notes"].append("built a body from a request that has no solid answer")

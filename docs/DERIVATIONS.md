@@ -70,6 +70,27 @@ in the gap. Whether the result is a solid is not, and that is the point.
 - **contact.coaxial**: coincident cylindrical faces; the formulas are differences of
   cylinder volumes.
 - **contact.ball**: a sphere resting on a face; for g < 0 the sunk cap is not counted twice.
+- **contact.torus_stack** (two equal tori on one axis, 2r + g apart): in a half-plane
+  through the axis the tubes are two discs of radius r whose centres are 2r + g apart, one
+  above the other. For g < 0 they share a lens, which is symmetric about the line at
+  distance R from the axis, so by Pappus the shared ring is 2π R · lens(r, 2r + g). Each
+  torus has inside the other the arc within an angle α = acos((2r + g) / 2r) of its crest;
+  that arc revolves into an area 4π R r α.
+- **contact.cyl_parallel** (two equal upright cylinders, axes 2r + g apart): the shared
+  part is a prism on the lens, lens(r, 2r + g) · h. The ends of the two cylinders are
+  coplanar: a join keeps the shared lens once on each end, and a cut loses it.
+- **contact.apex** (a cone's apex against the underside of a block): for g < 0 the shared
+  part is the top t = −g of the cone, a similar cone of radius r0 t / h and volume
+  π (r0 t / h)² t / 3. It is far smaller than the tolerance band of the joined body, so
+  what the join tests is the body count: one body, not two.
+- **contact.ball_in_ball** (a sphere of radius R2 inside one of radius R1, centres
+  d = R1 − R2 − g apart): for g ≥ 0 the small one is inside. For g < 0 the two surfaces
+  cross and the shared part is the lens of two spheres,
+  π (R1 + R2 − d)² (d² + 2d (R1 + R2) − 3 (R1 − R2)²) / (12 d), the same formula as for
+  two spheres side by side: it holds whenever |R1 − R2| < d < R1 + R2. The cap of the
+  large sphere inside the small one has height (R2 − R1 + d)(R2 + R1 − d) / 2d, and the
+  cap of the small one inside the large (R1 − R2 + d)(R1 + R2 − d) / 2d, which is more
+  than a hemisphere here.
 
 ## Blends
 
@@ -110,6 +131,12 @@ in the gap. Whether the result is a solid is not, and that is the point.
 - **pattern.circular**: n separate holes: π R² c − n π r² c.
 - **pattern.mirror**: two blocks, less their overlap when g < 0.
 - **pattern.split**: two bodies whose volumes add to the block's.
+- **pattern.ring_touch** (six holes of radius r on a circle of radius 2r + e): with six
+  holes the centres of neighbours are as far apart as the circle's radius, 2r + e. For
+  e < 0 each of the six neighbouring pairs shares a lens; holes two apart are
+  √3 (2r + e) apart and do not meet, so removed area = 6π r² − 6 lens(r, 2r + e). The
+  merged holes form a closed ring, and the middle of the disc is a second body. This
+  family has no reference solid: the hole centres are not rational.
 
 ## Interaction
 
@@ -121,6 +148,39 @@ in the gap. Whether the result is a solid is not, and that is the point.
   the cavity when t ≥ ρ. Hollowing first leaves the cavity a plain block whatever ρ is:
   V = RB(a, b, c; ρ) − (a − 2t)(b − 2t)(c − 2t). That order is admitted only when the
   corner round clears the cavity's corner, (ρ − t) √3 < ρ.
+- **combo.hole_shell** (a vertical through hole of radius r and a hollowing to walls t,
+  open at the top). *Hole first*: the body being hollowed has the hole's wall as a face,
+  so the hollowing keeps a wall around it: a tube of outer radius r + t stands in the
+  cavity. V = block − hole − (cavity − tube), where the tube's part inside the cavity is
+  (π (r + t)² − segment(r + t, d)) (c − t) and d is the distance from the hole's axis to
+  the side wall's inner face. *Hollowing first*: the hole pierces only the floor, and
+  the side wall where it reaches it: V = block − cavity − π r² t − segment(r, d)(c − t).
+  The two orders give different solids, and each item lists the other order's volume as
+  a trap.
+- **combo.draft_hole** (a side face drafted inward by s per unit of height, and a vertical
+  hole beside it): the draft removes a wedge s c² b / 2. While the hole clears the
+  leaning face the two do not interact. For g < 0 the face crosses the hole near the top:
+  at height z the face is s z further in, and it takes from the hole's disc the segment
+  beyond a line at distance x from the axis, with x falling from r at the height where
+  the face first meets the hole to r + g at the top. The wedge already removed that part
+  of the hole, so it is added back: (1/s) ∫ segment(r, x) dx from r + g to r, and
+  ∫ segment(r, x) dx = x r² acos(x/r) − r² √(r² − x²) + (r² − x²)^{3/2} / 3 + const.
+  Both orders give the same solid.
+- **combo.fillet_hole** (a vertical edge rounded to radius ρ, and a horizontal hole in the
+  face beside it): the round removes (1 − π/4) ρ² c. For g < 0 the hole's disc crosses the
+  line where the round begins; beyond that line the round has already removed material
+  to a depth that rises from 0 to at most ρ − √(ρ² − g²). So the two features share at
+  most segment(r, r + g) (ρ − √(ρ² − g²)), and the volume lies between the plain value
+  and the plain value plus that: a proven enclosure, a fraction of the band wide.
+- **combo.cross_holes** (two through holes at right angles in a block): V = block − hole 1
+  − hole 2 + what the two holes share, which is the shared part of two cylinders as long
+  as it lies inside the block. With the axes crossing that is 16 r³ / 3 for equal radii
+  and the elliptic integral of isect.cyl_ratio otherwise; with equal radii and axes d
+  apart it is the integral of isect.cyl_offset, which holds for every d below 2r. At
+  d = 2r the holes touch at one point, and just below it they open a small window into
+  each other. The area is given only for crossing axes (the hole walls less the shared
+  surface, by the divergence identity under isect.cyl_ratio); otherwise an upper bound is
+  used for the band.
 
 ## Intersections swept through a singular case
 
@@ -185,6 +245,62 @@ intersection curve changes shape: it crosses itself, pinches, or shrinks to a po
   Pappus V = 2π² R r² − 2π R · segment(r, r − g). The lost arc and the new chord revolve
   into area 4π R r acos((r − g)/r) removed and 4π R √(2rg − g²) added.
 
+## Tangent along a whole circle
+
+Two surfaces of revolution on one axis meet in circles. When they are tangent the circles
+come in a coincident pair: the intersection is one circle counted twice, and on either
+side of that case it is nothing or two circles a hair apart. In a half-plane through the
+axis each body is a plane figure, and every volume here is 2π times the first moment of
+a figure about the axis (Pappus).
+
+A fact used throughout: a segment cut from a disc of radius a by a chord with half-length
+k has first moment (2/3) k³ about the line through the disc's centre parallel to the
+chord. So its moment about the axis is (distance of the disc's centre from the axis)
+× (its area) ± (2/3) k³ × (the cosine of the angle between the chord and the axis).
+
+- **isect.sphere_torus** (a torus and a sphere of radius ρ with the same centre): in the
+  half-plane the tube is a disc of radius r at distance R and the sphere a disc of
+  radius ρ about the origin. Their circles cross on the line x = xc,
+  xc = (ρ² − r² + R²) / 2R, with half-chord k = √(ρ² − xc²). The shared lens is a segment
+  of the tube's disc (moment R · segment(r, R − xc) − (2/3) k³) and a segment of the
+  sphere's disc (moment (2/3) k³, its centre being on the axis). The cubes cancel:
+  V(shared) = 2π R · segment(r, R − xc). In the same way the part of the torus outside
+  a sphere of radius near R + r is 2π R · segment(r, xc − R). Areas: the arc of the tube
+  within the angle α of its inner equator revolves into 4π r (R α − k), within α of its
+  outer equator into 4π r (R α + k), and the sphere's zone between the two circles is
+  4π ρ k.
+- **isect.torus_cyl** (a torus and a coaxial cylinder of radius c): the cylinder is the
+  line x = c, at distance d from the tube's centre. The part of the torus beyond it is
+  2π (R · segment(r, d) + (2/3) k³) and the part inside a cylinder near the inner equator
+  2π (R · segment(r, d) − (2/3) k³), with k = √(r² − d²). At d = 0 the first is
+  π² R r² + (4/3) π r³, the outer half of a torus. The cylinder's band inside the tube is
+  4π c k.
+- **isect.cone_inball** (a sphere centred on a cone's axis, D below the apex): the cone's
+  side is a line through the apex at the half-angle α to the axis, and the sphere's
+  centre is D sin α from it. A sphere of radius ρ0 = D sin α touches the side along a
+  circle. One of radius ρ0 + g crosses it with half-chord k = √(ρ² − ρ0²), and the part
+  outside the cone is a segment whose chord makes the angle α with the axis, so
+  V(outside) = (4π/3) cos α · k³. The two circles are 2k cos α apart along the axis: the
+  sphere's zone between them is 4π ρ k cos α, and the cone's band 4π ρ0 k cos α. Cut from
+  the cone, the sphere leaves two bodies once g > 0: the ring it removes goes all the
+  way round.
+- **isect.ball_bore** (a sphere of radius R and a coaxial cylinder of radius c): the
+  sphere stands out of the cylinder in a ring of half-height k = √(R² − c²) whose volume
+  is (4/3) π k³ whatever R is (the napkin ring). Its faces are a zone of the sphere,
+  4π R k, and a band of the cylinder, 4π c k.
+- **isect.cone_cyl** (a cone of base radius r0 and height h, and a coaxial cylinder of
+  radius c = r0 − g): the cone's radius is c at height z = h g / r0. The ring outside the
+  cylinder has a right triangle for its section, g wide and h g / r0 high, whose centre
+  of area is c + g/3 from the axis: V = π g (h g / r0) (r0 + 2c) / 3.
+- **isect.villarceau** (a torus cut by a plane through its centre): the half turn about
+  the line through the centre perpendicular to the axis and lying in the plane maps the
+  torus to itself and swaps the two sides of the plane, so the plane halves the torus:
+  V = π² R r², whatever the tilt. A plane tilted from the equator by the angle whose sine
+  is r / R touches the torus at two points and meets it in two circles of radius R whose
+  centres are r either side of the torus's centre. The cut face is the part of the plane
+  inside exactly one of the two discs: 2 (π R² − lens(R, 2r)). Away from that tube radius
+  the cut face has no closed form here and an upper bound is used for the band.
+
 ## Seams and poles
 
 A program stores a round face with a seam, where its angle wraps, and a sphere with two
@@ -221,10 +337,11 @@ them (Tier P in DESIGN.md §3). Two kinds of argument are used:
    torus slab.
 
 A program passes when its volume is inside [lo − band, hi + band]. A volume enclosure is
-never more than 20 tolerance bands wide (a unit test holds this). Of the 108, four are
-wider than one band (the sphere and cylinder moved by 0.01 either way: 5 and 12 bands);
-the median is a ten-thousandth of a band. Area enclosures, a secondary measure, reach 9
-bands on the largest size.
+never more than 20 tolerance bands wide (a unit test holds this). Of the 1,862, 24 are
+wider than one band, all of them the sphere and cylinder moved by the largest steps (up
+to 12 bands); the median is a forty-thousandth of a band. That family stops at a move of
+a fiftieth of the radius: past it the first-order bound is too wide to be useful. Area
+enclosures, a secondary measure, reach 9 bands on the largest size.
 
 ## What is not cross-checked
 

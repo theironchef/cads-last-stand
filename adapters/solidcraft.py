@@ -1,7 +1,8 @@
 """Run the corpus on SolidCraft through its command-line tool.
 
     python adapters/solidcraft.py --cli PATH/solidcraft-cli [--out results/FILE.jsonl]
-        [--jobs 4] [--only PREFIX] [--mesh] [--stages] [--timeout 120]
+        [--jobs 4] [--only PREFIX] [--ids FILE] [--merge] [--missing] [--mesh] [--stages]
+        [--timeout 120]
 
 An adapter turns the neutral build recipe into one program's commands, runs them, and
 writes down what the program did (adapters/README.md). It never reads the expected
@@ -16,11 +17,11 @@ import subprocess
 import sys
 import tempfile
 import time
-from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from cadexact import mesh  # noqa: E402
+import _run  # noqa: E402
 
 AXES = {"+x": [1, 0, 0], "+y": [0, 1, 0], "+z": [0, 0, 1]}
 OPS = {"new": "new", "join": "join", "cut": "cut", "intersect": "intersect"}
@@ -242,8 +243,7 @@ def main():
     ap.add_argument("--items", default=os.path.join(ROOT, "corpus", "items.jsonl"))
     ap.add_argument("--out")
     ap.add_argument("--jobs", type=int, default=4)
-    ap.add_argument("--only", help="run only the items whose id starts with this")
-    ap.add_argument("--merge", action="store_true", help="replace these items in an existing results file")
+    _run.add_arguments(ap)
     ap.add_argument("--mesh", action="store_true", help="also export a mesh of each body and measure it")
     ap.add_argument("--stages", action="store_true", help="also measure the volume after every step")
     ap.add_argument("--timeout", type=int, default=120)
@@ -251,27 +251,18 @@ def main():
     version = subprocess.run([opts.cli, "--version"], capture_output=True, text=True).stdout.strip() or "unknown"
     with open(opts.items, encoding="utf-8") as f:
         items = [json.loads(l) for l in f]
-    if opts.only:
-        items = [i for i in items if i["id"].startswith(opts.only)]
+    order = [i["id"] for i in items]
+    items = _run.select(items, opts)
     out = opts.out or os.path.join(ROOT, "results", "solidcraft-%s.jsonl" % version.split()[-1])
-    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     workdir = tempfile.mkdtemp(prefix="cadexact-solidcraft-")
     try:
-        with ThreadPoolExecutor(opts.jobs) as pool:
-            results = list(pool.map(lambda it: observe(opts.cli, version, it, opts, workdir), items))
+        results, ran = _run.run(items, order, out, lambda it: observe(opts.cli, version, it, opts, workdir), opts)
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
-    if opts.merge and os.path.exists(out):
-        new = {r["id"]: r for r in results}
-        with open(out, encoding="utf-8") as f:
-            results = [new.pop(r["id"], r) for r in (json.loads(l) for l in f if l.strip())] + list(new.values())
-    with open(out, "w", encoding="utf-8", newline="\n") as f:
-        for r in results:
-            f.write(json.dumps(r, sort_keys=True) + "\n")
     counts = {}
     for r in results:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
-    print("%s: %d items -> %s  %s" % (version, len(results), out, counts))
+    print("%s: ran %d, %d items -> %s  %s" % (version, ran, len(results), out, counts))
 
 
 if __name__ == "__main__":

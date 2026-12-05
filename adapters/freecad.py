@@ -1,5 +1,5 @@
 """Run the corpus on FreeCAD: python adapters/freecad.py --cmd PATH/freecadcmd [--out FILE]
-    [--jobs 4] [--only PREFIX] [--merge] [--mesh] [--timeout 120]
+    [--jobs 4] [--only PREFIX] [--ids FILE] [--merge] [--missing] [--mesh] [--timeout 120]
 
 One freecadcmd process per item, so a crash or a hang costs one item. The process is
 given a file with the item's id and build recipe and nothing else (adapters/README.md).
@@ -13,12 +13,12 @@ import subprocess
 import sys
 import tempfile
 import time
-from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKER = os.path.join(ROOT, "adapters", "freecad_worker.py")
 sys.path.insert(0, ROOT)
 from cadexact import mesh  # noqa: E402
+import _run  # noqa: E402
 
 
 def observe(cmd, version, item, timeout, workdir, want_mesh=False):
@@ -62,8 +62,7 @@ def main():
     ap.add_argument("--items", default=os.path.join(ROOT, "corpus", "items.jsonl"))
     ap.add_argument("--out")
     ap.add_argument("--jobs", type=int, default=4)
-    ap.add_argument("--only", help="run only the items whose id starts with this")
-    ap.add_argument("--merge", action="store_true", help="replace these items in an existing results file")
+    _run.add_arguments(ap)
     ap.add_argument("--mesh", action="store_true", help="also measure the program's own mesh of each body")
     ap.add_argument("--timeout", type=int, default=120)
     opts = ap.parse_args()
@@ -72,29 +71,19 @@ def main():
     version = m.group(0) if m else "unknown"
     with open(opts.items, encoding="utf-8") as f:
         items = [json.loads(l) for l in f]
-    if opts.only:
-        items = [i for i in items if i["id"].startswith(opts.only)]
+    order = [i["id"] for i in items]
+    items = _run.select(items, opts)
     out = opts.out or os.path.join(ROOT, "results", "freecad-%s.jsonl" % version)
-    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     workdir = tempfile.mkdtemp(prefix="cadexact-freecad-")
     try:
-        with ThreadPoolExecutor(opts.jobs) as pool:
-            results = list(pool.map(lambda it: observe(opts.cmd, version, it, opts.timeout, workdir, opts.mesh),
-                                    items))
+        results, ran = _run.run(items, order, out,
+                                lambda it: observe(opts.cmd, version, it, opts.timeout, workdir, opts.mesh), opts)
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
-    if opts.merge and os.path.exists(out):
-        new = {r["id"]: r for r in results}
-        with open(out, encoding="utf-8") as f:
-            old = [json.loads(l) for l in f]
-        results = [new.pop(r["id"], r) for r in old] + list(new.values())
-    with open(out, "w", encoding="utf-8", newline="\n") as f:
-        for r in results:
-            f.write(json.dumps(r, sort_keys=True) + "\n")
     counts = {}
     for r in results:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
-    print("freecad %s: %d items -> %s  %s" % (version, len(results), out, counts))
+    print("freecad %s: ran %d, %d items -> %s  %s" % (version, ran, len(results), out, counts))
 
 
 if __name__ == "__main__":

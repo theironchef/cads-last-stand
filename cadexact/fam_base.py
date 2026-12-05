@@ -102,17 +102,23 @@ SC3 = ["0.01", "1", "1000"]
 GAPS = ["-0.01", "-0.0001", "-0.00002", "-0.00001", "-0.000001", "0",
         "0.000001", "0.00001", "0.00002", "0.0001", "0.01"]
 KEY_GAPS = {"-0.00002", "-0.00001", "0", "0.00001", "0.00002"}
+# More rungs, built only for the families cadexact/depth.py marks as hard: inside the
+# tolerance, between two and five tolerances, and a millimetre scale apart from the rest.
+MORE_GAPS = ["-0.001", "-0.00005", "-0.000005", "-0.000003", "0.000003", "0.000005", "0.00005", "0.001"]
 
 
 def ladder(base, name, values=GAPS, **extra):
     """One case per value of the swept parameter: every value at scale 1, and the ones at
     and next to the tolerance at every scale."""
     out = []
-    for g in values:
+    for g in list(values) + (MORE_GAPS if values is GAPS else []):
         c = dict(base)
         c[name] = g
         c.update(extra)
         c["_scales"] = SC3 if g in KEY_GAPS else ["1"]
+        c["_deep_scales"] = SC3            # a hard family builds every rung at every size
+        if g not in values:
+            c["_min_depth"] = 3
         out.append(c)
     return out
 

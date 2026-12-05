@@ -87,6 +87,12 @@ missing measure with zero: leave the field out.
 
 ## Running
 
+Both adapters take `--only PREFIX` (the items whose id starts with it), `--ids FILE` (the
+ids listed in a file), `--merge` (replace those items in an existing results file) and
+`--missing` (run only what the results file does not have yet). Each observation is
+appended to `<out>.partial` as it arrives, so a run that is interrupted loses nothing:
+start it again with `--missing`.
+
 ```
 python adapters/solidcraft.py --cli PATH/solidcraft-cli --stages --mesh
 python adapters/freecad.py --cmd PATH/freecadcmd

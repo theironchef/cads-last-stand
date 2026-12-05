@@ -1,16 +1,17 @@
 # cad-stress-corpus
 
-A stress corpus for CAD programs in which every answer is known exactly.
+**CAD's last stand.** A stress corpus for CAD programs in which every answer is known
+exactly.
 
 Each item asks a program to build a shape, and carries the shape's volume as a closed
 form with certified decimal bounds. Nothing in the corpus was produced by a CAD program,
 nothing depends on one, and the expected values contain no floating-point number.
 
 ```
-942 items   46 families   11 subsystems   3 sizes   4 placements
-905 with a known volume: 725 as c0 + c1·π + c2·π² (each with a Lean theorem), 72 with roots or
-arctangents, 108 between proven bounds (no closed form exists)
-tolerance 1e-5 mm   size box 1000 m
+8,652 items   61 families   11 subsystems   3 sizes   6 placements
+8,550 with a known volume: 5,052 as c0 + c1·π + c2·π² (each with a Lean theorem), 1,636 with
+roots, arctangents or arcsines, 1,862 between proven bounds (no closed form exists)
+tolerance 1e-5 mm   size box 1000 m   budget 10,000 items
 ```
 
 ## Why
@@ -28,7 +29,10 @@ right. This one can. [DESIGN.md](DESIGN.md) has the reasoning; the short version
   feature below tolerance may be merged, built or refused. A full round, a tangent boss
   or a pyramid's apex must be built. A wrong body is never accepted.
 - **One parameter moves at a time**, through zero, densely around the tolerance, at three
-  sizes and four placements.
+  sizes and up to six placements.
+- **The hard cases get the items.** Three fifths of the corpus is in the families where
+  a surface pair goes singular: a tangency along a whole circle, an intersection curve
+  that crosses itself, a sliver that vanishes, two features that run into each other.
 - **Programs are observed, not graded by their adapter.** Verdicts are computed from raw
   observations and recomputed when the corpus is corrected.
 
@@ -71,6 +75,8 @@ Drag to turn, wheel to zoom, and use *Cut away* to look inside hollow parts.
 | `cadexact/solid.py` | reference solids and proven volume brackets |
 | `cadexact/numeric.py` | numerical integration, the one module with floats, used only to cross-check |
 | `cadexact/fam_*.py` | the families: recipe, reference solid and closed forms side by side |
+| `cadexact/depth.py` | how deep each family is built: where the 10,000-item budget goes |
+| `cadexact/quad.py` | proven bounds on the integrals that have no closed form |
 | `cadexact/gen.py` | the generator |
 | `cadexact/verify.py` | closed forms against reference solids |
 | `cadexact/judge.py` | verdicts and reports |
@@ -108,7 +114,7 @@ Drag to turn, wheel to zoom, and use *Cut away* to look inside hollow parts.
 | | how |
 |---|---|
 | the corpus is reproducible byte for byte | CI regenerates and compares |
-| every published bound encloses its closed form | integer interval arithmetic; for the 725 Tier A volumes and every other value of that form (1,382 theorems), Lean 4 with Mathlib |
+| every published bound encloses its closed form | integer interval arithmetic; for the 5,052 Tier A volumes and every other value of that form (2,526 theorems), Lean 4 with Mathlib |
 | every proven enclosure (Tier P) contains the true value | by hand, in docs/DERIVATIONS.md; **not** machine-checked |
 | the rules used in the derivations (join, cut, contact, move, turn, scale) | Lean 4 with Mathlib |
 | each volume formula matches its reference solid | proven brackets and numerical integration to 0.4% |
@@ -120,9 +126,11 @@ See [DESIGN.md §11](DESIGN.md#11-what-is-verified-and-what-is-not) for the limi
 ## Results
 
 Raw observations live in `results/`. Two programs have been run so far, SolidCraft 0.55.0
-and FreeCAD 1.1.4: 612 of 650 and 591 of 627 scored items pass, with 3 and 21 defects.
-There is no item on which they agree with each other against the corpus.
-[results/README.md](results/README.md) has the breakdown and what the runs changed.
+and FreeCAD 1.1.4. On the first 665 items 612 of 650 and 591 of 627 scored items passed,
+with 3 and 21 defects, and there was no item on which they agreed with each other against
+the corpus. The runs on the full corpus are not finished; the files in `results/` cover
+only part of it. [results/README.md](results/README.md) has the breakdown of the first
+runs and what they changed.
 
 ## Adding a family
 

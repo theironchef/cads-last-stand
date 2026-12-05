@@ -317,8 +317,10 @@ def bool_lens(R1, R2, g, mode):
     if mode == "intersect":
         x1 = (d * d + R1 * R1 - R2 * R2) / (2 * d)          # the plane of the lens's rim
         rim = enclose(sqrt(R1 * R1 - x1 * x1), 80)[1]        # its radius, rounded up
+        # a lens no thicker than the tolerance may vanish
         return Core(fam, sub, params, text, build, klass, ref=S.inter(A, B), volume=lens,
                     area=2 * PI * (R1 * h1 + R2 * h2), stages=[v1, lens],
+                    alts={"snapped": {"bodies": 0}} if klass == "subtol" else {},
                     root=((d - R2, -rim, -rim), (R1, rim, rim)))
     if mode == "join":
         v = v1 + v2 - lens

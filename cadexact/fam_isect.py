@@ -181,7 +181,8 @@ def isect_cyl_offset(r, L, d, mode):
         "g = 0 the shared volume is (2 pi / 3 - 8/9) a^3; g moves the cylinder outward, and "
         "the volume is then given between proven bounds.")
 def isect_viviani(a, g, mode):
-    if abs(g) > a / 10:
+    if abs(g) > a / 50:
+        # the bounds below are first order in g: past this they are wider than the tolerance band
         raise ValueError("g is too large")
     cx = a / 2 + g
     K = S.sphere(a)

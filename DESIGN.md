@@ -57,7 +57,7 @@ writes the same bytes, and CI checks that (`cadexact.gen --check`).
 
 Values come in three tiers:
 
-- **Tier A**: c0 + c1 π + c2 π² with rational coefficients. 80% of volumes. Each has a
+- **Tier A**: c0 + c1 π + c2 π² with rational coefficients. Three fifths of volumes. Each has a
   Lean theorem.
 - **Tier B**: values with a square root, an arctangent or an arcsine (lens-shaped overlaps,
   three crossing cylinders, slots in round faces). Certified by the interval arithmetic only.
@@ -109,7 +109,7 @@ And every observation gets a verdict:
 | verdict | |
 |---|---|
 | `exact` | right body count, volume in the band |
-| `snapped` | the body left when a sub-tolerance feature is merged away |
+| `snapped` | the body left when a sub-tolerance feature is merged away; nothing at all, when the whole result is nowhere thicker than τ |
 | `split` | the right volume in more bodies (a non-manifold contact resolved by separating) |
 | `empty` | no body |
 | `refused` | a deliberate error, nothing built |
@@ -148,6 +148,15 @@ kernels break.
   axis-aligned); `turned+far`. One placement per item in rotation, and each family's
   first case in all four: an **orbit**, whose members must agree with each other. That is
   a check that needs no expected value at all.
+- **Depth.** The corpus has a budget of 10,000 items and does not spend it evenly
+  (`cadexact/depth.py`). A family at depth 1 builds every case in all four placements; at
+  depth 2 also every ladder step at every size; at depth 3 also eight more steps (±1e-3,
+  ±5e-5, ±5e-6, ±3e-6) and two more placements, `skew` and `skew+far`, a rotation that
+  leaves no axis in a coordinate plane. Depth follows the mathematics: a family is deep
+  when its swept number passes through a self-crossing or pinching intersection curve, a
+  tangency along a whole curve, a vanishing face or wall, or two features meeting. Three
+  fifths of the corpus is in families at depth 2 or 3. Depth never changes an expected
+  value or a class.
 
 ## 7. Can the measurement see the fault?
 
@@ -192,23 +201,27 @@ is shown to be wrong, never to match a program.
 | boolean | hole, blind, boss | face-face intersection in general position; imprint and merge |
 | intersection | steinmetz, steinmetz3, napkin, torus_half, cap, lens | surface-surface intersection: singular curves, curves through tangent points, a curve shrinking to a point |
 | intersection | isect.cyl_angle, cyl_ratio, cyl_offset, viviani, cone_ball, torus_plane | the same pairs swept through the singular case by one number: crossing angle down to 4.3°, radius ratio through 1, axis offset to 0, a tangent point moved in and out, a cone's apex inside a sphere, a plane tangent to a torus along a circle |
+| intersection | isect.sphere_torus, torus_cyl, cone_inball, ball_bore, cone_cyl | coaxial surfaces of revolution tangent along a whole circle: the intersection is one circle counted twice, then two a hair apart; rings that vanish; a body cut in two all the way round |
+| intersection | isect.villarceau | a torus cut by a plane that touches it at two points: the section is two circles that cross, between two separate ovals and two nested curves |
 | seam | slot_cyl, pole_notch, torus_meridian | cuts placed at and next to a round face's seam and a sphere's poles, at 0°, 90°, 180° and 270° |
 | contact | wall, boss, flush, edge, void, coaxial, ball | coincidence and tangency detection, zero-thickness walls, non-manifold results, voids |
+| contact | torus_stack, cyl_parallel, apex, ball_in_ball | contact along a circle and along a line; a cone's apex on a face; tangency from inside |
 | blend | fillet_edges, fillet_all, fillet_rim, chamfer_edge, chamfer_rim | rolling-ball blends, vertex blends, faces consumed by a blend, limits |
 | offset | shell_box, shell_sphere, shell_cylinder, face | offsetting, self-intersection as the offset reaches the medial surface |
 | draft | box | face replacement, a face collapsing to a line or point |
-| pattern | linear, circular, mirror, split | feature replay, instances that touch or merge, scaling with count |
+| pattern | linear, circular, mirror, split, ring_touch | feature replay, instances that touch or merge, scaling with count; instances that merge into a closed ring and cut the body in two |
 | interaction | combo.fillet_shell | two features in both orders: an offset of a blended skin, a blend beside a cavity |
+| interaction | combo.hole_shell, draft_hole, fillet_hole | a hole and a hollowing, a draft or a round, in both orders, moved until they touch and then overlap; where the order matters the other order's volume is a trap |
+| interaction | combo.cross_holes | two holes at right angles: radius ratio through 1, axes missing by a hair, walls touching at a point and then opening a window |
 | validation | refuse.input | input checking: the program must say no |
 
 The corpus should grow by new axes, not by repeats. Within a family every item differs
 from its neighbour in one thing; a new family for the same surface pair is worth having
 when it moves a different number through the singular case (angle, radius ratio, offset,
 seam position), because each of those is a different branch of an intersection routine.
-What is thin is **interaction**: one family so far. Pairs of
-features are where order effects live, and many pairs keep a closed form (an inward
-offset of a rounded block is a rounded block; a hole through a drafted block is a
-cylinder less two caps of a wedge). Those come next.
+Pairs of features are where order effects live, and many pairs keep a closed form (an
+inward offset of a rounded block is a rounded block; a hole through a drafted block is a
+cylinder less a part of a wedge). The interaction families are the place to add more.
 
 Not yet covered, with the exact answer each would use: sketched profiles and extrusions (areas
 by Green's theorem: rational for polygons and Bézier curves); revolves and sweeps
