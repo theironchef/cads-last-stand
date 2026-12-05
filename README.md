@@ -47,6 +47,19 @@ To run a program, write an adapter: [adapters/README.md](adapters/README.md) is 
 contract. `adapters/solidcraft.py` and `adapters/freecad.py` are working ones, for two
 unrelated kernels.
 
+## See an item
+
+`viewer/index.html` draws any item from its reference solid alone: the unions, cuts and
+intersections of simple solids are turned into a distance function and ray-traced in the
+browser. No CAD program is involved, so what you see is the corpus's own answer.
+
+```
+python -m http.server          # in the repository folder
+# then open http://localhost:8000/viewer/
+```
+
+Drag to turn, wheel to zoom, and use *Cut away* to look inside hollow parts.
+
 ## Layout
 
 | | |
@@ -64,6 +77,7 @@ unrelated kernels.
 | `cadexact/leangen.py` | writes the Lean theorems |
 | `lean/` | Lean 4 + Mathlib: enclosures of every Tier A value, and the laws |
 | `adapters/` | the adapter contract and adapters |
+| `viewer/` | a web page that draws each item from its reference solid |
 | `results/` | raw observations, one file per program and version |
 | `docs/DERIVATIONS.md` | where each closed form comes from |
 

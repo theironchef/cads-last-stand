@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAD stress corpus viewer</title>
+<style>
+  :root { --bg:#f6f6f4; --panel:#ffffff; --ink:#1c1c1a; --muted:#6a6a64; --line:#d9d9d3; --accent:#2f6fb3; --sel:#e6eef8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#18181a; --panel:#212124; --ink:#ececea; --muted:#9a9a94; --line:#37373b; --accent:#7fb2ea; --sel:#2a3443; }
+  }
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; }
+  body { background:var(--bg); color:var(--ink); font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; display:flex; }
+  #side { width:330px; min-width:260px; border-right:1px solid var(--line); background:var(--panel); display:flex; flex-direction:column; }
+  #side h1 { font-size:15px; margin:0; padding:12px 14px 4px; }
+  #side p.sub { margin:0; padding:0 14px 10px; color:var(--muted); font-size:12px; }
+  #filters { padding:0 14px 10px; display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  #filters select, #filters input { width:100%; padding:5px 6px; border:1px solid var(--line); border-radius:5px; background:var(--bg); color:var(--ink); font:inherit; font-size:12px; }
+  #filters input { grid-column:1 / 3; }
+  #count { padding:0 14px 6px; color:var(--muted); font-size:12px; }
+  #list { flex:1; overflow:auto; border-top:1px solid var(--line); }
+  #list button { display:block; width:100%; text-align:left; border:0; border-bottom:1px solid var(--line); background:none; color:var(--ink); padding:6px 14px; font:inherit; font-size:12px; cursor:pointer; }
+  #list button:hover { background:var(--sel); }
+  #list button.on { background:var(--sel); box-shadow:inset 3px 0 0 var(--accent); }
+  #list .fam { font-weight:600; }
+  #list .ax { color:var(--muted); }
+  #main { flex:1; display:flex; flex-direction:column; min-width:0; }
+  #stage { position:relative; flex:1; min-height:240px; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
+  #msg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:30px; color:var(--muted); pointer-events:none; }
+  #tools { position:absolute; left:12px; bottom:10px; display:flex; gap:12px; align-items:center; font-size:12px; color:var(--muted); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:5px 10px; }
+  #tools input[type=range] { width:130px; }
+  #tools button { font:inherit; font-size:12px; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:5px; padding:2px 8px; cursor:pointer; }
+  #info { border-top:1px solid var(--line); background:var(--panel); padding:10px 16px 14px; max-height:42%; overflow:auto; }
+  #info h2 { font-size:14px; margin:0 0 2px; font-family:ui-monospace, Consolas, monospace; font-weight:600; }
+  #info .brief { margin:2px 0 8px; }
+  #info table { border-collapse:collapse; font-size:12px; }
+  #info td { padding:1px 14px 1px 0; vertical-align:top; }
+  #info td:first-child { color:var(--muted); white-space:nowrap; }
+  #info code { font-family:ui-monospace, Consolas, monospace; font-size:12px; overflow-wrap:anywhere; }
+  .tag { display:inline-block; border:1px solid var(--line); border-radius:10px; padding:0 7px; font-size:11px; color:var(--muted); margin-right:4px; }
+  #drop { margin:14px; padding:14px; border:1px dashed var(--line); border-radius:8px; color:var(--muted); font-size:12px; display:none; }
+</style>
+</head>
+<body>
+<div id="side">
+  <h1>CAD stress corpus</h1>
+  <p class="sub">Each picture is the item's reference solid, traced straight from its definition as unions, cuts and intersections of simple solids. No CAD program drew it.</p>
+  <div id="filters">
+    <select id="fSub"></select>
+    <select id="fClass"></select>
+    <input id="fText" placeholder="Filter by family, id or words">
+  </div>
+  <div id="count"></div>
+  <div id="drop">Could not load <code>../corpus/items.jsonl</code>. Serve the repository over HTTP (<code>python -m http.server</code> in its folder), or choose the file: <input type="file" id="file" accept=".jsonl"></div>
+  <div id="list"></div>
+</div>
+<div id="main">
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <div id="msg"></div>
+    <div id="tools">
+      <label>Cut away <input type="range" id="cut" min="0" max="100" value="0"></label>
+      <button id="reset">Reset view</button>
+      <span>drag to turn, wheel to zoom, right-drag to pan</span>
+    </div>
+  </div>
+  <div id="info"></div>
+</div>
+<script>
+"use strict";
+// ---------- exact-ish numbers: the corpus writes fractions and decimals as strings ----------
+function num(s) {
+  if (typeof s === "number") return s;
+  const i = s.indexOf("/");
+  return i < 0 ? Number(s) : Number(s.slice(0, i)) / Number(s.slice(i + 1));
+}
+const vec = v => v.map(num);
+const I3 = [[1,0,0],[0,1,0],[0,0,1]];
+const mul = (A, B) => A.map(r => [0,1,2].map(j => r[0]*B[0][j] + r[1]*B[1][j] + r[2]*B[2][j]));
+const mv = (A, v) => A.map(r => r[0]*v[0] + r[1]*v[1] + r[2]*v[2]);
+const tr = A => [0,1,2].map(i => [0,1,2].map(j => A[j][i]));
+const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+
+// ---------- bounding box of a reference solid (world frame, doubles) ----------
+// to: world = R * local + t
+function bounds(n, R, t) {
+  const k = n[0];
+  const hull = (lo, hi) => {
+    let mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+    for (let c = 0; c < 8; c++) {
+      const p = add(mv(R, [c & 1 ? hi[0] : lo[0], c & 2 ? hi[1] : lo[1], c & 4 ? hi[2] : lo[2]]), t);
+      for (let i = 0; i < 3; i++) { mn[i] = Math.min(mn[i], p[i]); mx[i] = Math.max(mx[i], p[i]); }
+    }
+    return [mn, mx];
+  };
+  if (k === "box") return hull(vec(n[1]), vec(n[2]));
+  if (k === "cyl") { const r = num(n[1]), h = num(n[2]); return hull([-r, -r, 0], [r, r, h]); }
+  if (k === "cone") { const r = Math.max(num(n[1]), num(n[2])), h = num(n[3]); return hull([-r, -r, 0], [r, r, h]); }
+  if (k === "sphere") { const r = num(n[1]); return hull([-r, -r, -r], [r, r, r]); }
+  if (k === "torus") { const a = num(n[1]) + num(n[2]), r = num(n[2]); return hull([-a, -a, -r], [a, a, r]); }
+  if (k === "rbox") { const r = num(n[3]); return hull(vec(n[1]).map(x => x - r), vec(n[2]).map(x => x + r)); }
+  if (k === "half") return null;
+  if (k === "pose") { const M = n[1].map(vec); return bounds(n[3], mul(R, M), add(mv(R, vec(n[2])), t)); }
+  if (k === "diff") return bounds(n[1], R, t);
+  const bs = n[1].map(c => bounds(c, R, t)).filter(b => b);
+  if (!bs.length) return null;
+  let mn = bs[0][0].slice(), mx = bs[0][1].slice();
+  for (const b of bs.slice(1)) for (let i = 0; i < 3; i++) {
+    if (k === "union") { mn[i] = Math.min(mn[i], b[0][i]); mx[i] = Math.max(mx[i], b[1][i]); }
+    else { mn[i] = Math.max(mn[i], b[0][i]); mx[i] = Math.min(mx[i], b[1][i]); }
+  }
+  return [mn, mx];
+}
+
+// ---------- reference solid -> GLSL distance function ----------
+// The shader works in a frame centred on the solid and scaled to unit size, so a part
+// 200 m from the origin, or 0.3 mm across, is drawn with the same precision as any other.
+const f = x => { let s = (Math.abs(x) < 1e-30 ? 0 : x).toPrecision(9); return /[.e]/.test(s) ? s : s + ".0"; };
+const v3 = v => "vec3(" + v.map(f).join(",") + ")";
+function compile(root, centre, scale) {
+  const lines = []; let id = 0;
+  // local = A * p + b, with p the shader point; A a rotation, b already divided by scale
+  function point(A, b) {
+    const name = "q" + (id++);
+    const ident = A.every((r, i) => r.every((x, j) => Math.abs(x - (i === j ? 1 : 0)) < 1e-15));
+    const m = "mat3(" + [0,1,2].map(j => [0,1,2].map(i => f(A[i][j])).join(",")).join(", ") + ")";
+    lines.push("vec3 " + name + " = " + (ident ? "p" : m + "*p") + " + " + v3(b) + ";");
+    return name;
+  }
+  function prim(expr) { const name = "d" + (id++); lines.push("float " + name + " = " + expr + ";"); return name; }
+  function go(n, A, b) {
+    const k = n[0], S = scale;
+    if (k === "pose") {
+      const Mt = tr(n[1].map(vec)), t = vec(n[2]).map(x => x / S);
+      return go(n[3], mul(Mt, A), mv(Mt, sub(b, t)));
+    }
+    if (k === "box" || k === "rbox") {
+      const lo = vec(n[1]).map(x => x / S), hi = vec(n[2]).map(x => x / S);
+      const c = lo.map((x, i) => (x + hi[i]) / 2), h = lo.map((x, i) => (hi[i] - x) / 2);
+      const q = point(A, sub(b, c));
+      return prim("sdBox(" + q + ", " + v3(h) + ")" + (k === "rbox" ? " - " + f(num(n[3]) / S) : ""));
+    }
+    if (k === "cyl") {
+      const r = num(n[1]) / S, h = num(n[2]) / S;
+      return prim("sdCyl(" + point(A, sub(b, [0, 0, h / 2])) + ", " + f(r) + ", " + f(h / 2) + ")");
+    }
+    if (k === "cone") {
+      const r0 = num(n[1]) / S, r1 = num(n[2]) / S, h = num(n[3]) / S;
+      return prim("sdCone(" + point(A, sub(b, [0, 0, h / 2])) + ", " + f(h / 2) + ", " + f(r0) + ", " + f(r1) + ")");
+    }
+    if (k === "sphere") return prim("length(" + point(A, b) + ") - " + f(num(n[1]) / S));
+    if (k === "torus") return prim("sdTorus(" + point(A, b) + ", " + f(num(n[1]) / S) + ", " + f(num(n[2]) / S) + ")");
+    if (k === "half") {
+      const nn = vec(n[1]), len = Math.hypot(...nn), d = num(n[2]) / S;
+      const g = mv(tr(A), nn).map(x => x / len);
+      return prim("dot(p, " + v3(g) + ") + " + f((nn[0]*b[0] + nn[1]*b[1] + nn[2]*b[2] - d) / len));
+    }
+    if (k === "diff") { const a = go(n[1], A, b), c = go(n[2], A, b); // the removed solid is drawn a hair larger, so a tool that ends exactly on a face
+      // leaves an open hole and not a skin of zero thickness
+      return prim("max(" + a + ", 0.0008 - " + c + ")"); }
+    const parts = n[1].map(c => go(c, A, b));
+    let e = parts[0];
+    for (const x of parts.slice(1)) e = (k === "union" ? "min(" : "max(") + e + ", " + x + ")";
+    return prim(e);
+  }
+  const out = go(root, I3, centre.map(x => x / scale));
+  return lines.join("\n  ") + "\n  return " + out + ";";
+}
+
+const VERT = "attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }";
+const FRAG = body => `
+precision highp float;
+uniform vec2 uRes; uniform vec3 uEye, uRight, uUp, uFwd, uPan, uCutN; uniform float uCut, uDark;
+float sdBox(vec3 p, vec3 h){ vec3 q = abs(p) - h; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0); }
+float sdCyl(vec3 p, float r, float h){ vec2 d = vec2(length(p.xy) - r, abs(p.z) - h); return min(max(d.x, d.y), 0.0) + length(max(d, 0.0)); }
+float sdTorus(vec3 p, float R, float r){ return length(vec2(length(p.xy) - R, p.z)) - r; }
+float sdCone(vec3 p, float h, float r1, float r2){
+  vec2 q = vec2(length(p.xy), p.z);
+  vec2 k1 = vec2(r2, h), k2 = vec2(r2 - r1, 2.0 * h);
+  vec2 ca = vec2(q.x - min(q.x, (q.y < 0.0) ? r1 : r2), abs(q.y) - h);
+  vec2 cb = q - k1 + k2 * clamp(dot(k1 - q, k2) / dot(k2, k2), 0.0, 1.0);
+  float s = (cb.x < 0.0 && ca.y < 0.0) ? -1.0 : 1.0;
+  return s * sqrt(min(dot(ca, ca), dot(cb, cb)));
+}
+float solid(vec3 p){
+  ${body}
+}
+float cutPlane(vec3 p){ return dot(p, uCutN) - uCut; }
+float map(vec3 p){ return max(solid(p), cutPlane(p)); }
+vec3 grad(vec3 p){
+  vec2 e = vec2(0.0007, 0.0);
+  return normalize(vec3(map(p + e.xyy) - map(p - e.xyy), map(p + e.yxy) - map(p - e.yxy), map(p + e.yyx) - map(p - e.yyx)));
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  vec3 ro = uEye + uPan, rd = normalize(uFwd + uv.x * uRight + uv.y * uUp);
+  float t = 0.0; bool hit = false;
+  for (int i = 0; i < 220; i++) {
+    float d = map(ro + rd * t);
+    if (d < 0.00004 * (1.0 + t)) { hit = true; break; }
+    t += d * 0.9;
+    if (t > 40.0) break;
+  }
+  vec3 bg = mix(vec3(0.965, 0.965, 0.957), vec3(0.094, 0.094, 0.102), uDark);
+  if (!hit) { gl_FragColor = vec4(bg, 1.0); return; }
+  vec3 p = ro + rd * t, n = grad(p);
+  bool onCut = abs(cutPlane(p)) < 0.002 && solid(p) < -0.0005;
+  vec3 base = onCut ? vec3(0.86, 0.47, 0.25) : vec3(0.60, 0.68, 0.78);
+  vec3 l1 = normalize(-rd + 0.5 * uUp + 0.35 * uRight);
+  float dif = max(dot(n, l1), 0.0), back = max(dot(n, -l1), 0.0);
+  float rim = pow(1.0 - max(dot(n, -rd), 0.0), 3.0);
+  float occ = 0.0, sc = 1.0;
+  for (int i = 1; i <= 4; i++) { float h = 0.03 * float(i); occ += (h - map(p + n * h)) * sc; sc *= 0.6; }
+  occ = clamp(1.0 - 2.2 * occ, 0.0, 1.0);
+  vec3 col = base * (0.28 + 0.72 * dif + 0.10 * back) * occ + 0.10 * rim;
+  gl_FragColor = vec4(pow(col, vec3(0.9)), 1.0);
+}`;
+
+// ---------- page ----------
+const $ = id => document.getElementById(id);
+const canvas = $("gl"), gl = canvas.getContext("webgl", { antialias: true, preserveDrawingBuffer: true });
+let items = [], shown = [], current = null, prog = null;
+const view = { yaw: 0.7, pitch: 0.45, dist: 4.6, pan: [0, 0, 0] };
+
+function setProgram(body) {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FRAG(body)));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  if (prog) gl.deleteProgram(prog);
+  prog = p; gl.useProgram(p);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(p, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+}
+function draw() {
+  const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  if (!prog) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return; }
+  const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+  const eye = [view.dist * cp * cy, view.dist * cp * sy, view.dist * sp];        // Z is up
+  const fwd = eye.map(x => -x / view.dist), right = [-sy, cy, 0];
+  const up = [fwd[1]*right[2] - fwd[2]*right[1], fwd[2]*right[0] - fwd[0]*right[2], fwd[0]*right[1] - fwd[1]*right[0]].map(x => -x);
+  const U = (n, v) => gl.uniform3fv(gl.getUniformLocation(prog, n), v);
+  U("uEye", eye); U("uFwd", fwd.map(x => x * 1.9)); U("uRight", right); U("uUp", up); U("uPan", view.pan); U("uCutN", eye.map(x => x / view.dist));
+  gl.uniform2f(gl.getUniformLocation(prog, "uRes"), canvas.width, canvas.height);
+  gl.uniform1f(gl.getUniformLocation(prog, "uCut"), 1.6 - 3.2 * ($("cut").value / 100));
+  gl.uniform1f(gl.getUniformLocation(prog, "uDark"), matchMedia("(prefers-color-scheme: dark)").matches ? 1 : 0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+let pending = false;
+const redraw = () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; draw(); }); } };
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function stepText(s) {
+  const skip = new Set(["op", "name", "mode", "target"]);
+  const rest = Object.keys(s).filter(k => !skip.has(k)).map(k => k + "=" + JSON.stringify(s[k]).replace(/"/g, "")).join(" ");
+  return s.op + (s.mode && s.mode !== "new" ? " (" + s.mode + (s.target ? " " + s.target : "") + ")" : "") + (s.name ? " " + s.name : "") + ": " + rest;
+}
+function select(it) {
+  current = it;
+  for (const b of $("list").children) b.classList.toggle("on", b.dataset.id === it.id);
+  const e = it.expected || {}, vol = e.volume;
+  let rows = "";
+  const row = (a, b) => { rows += "<tr><td>" + a + "</td><td>" + b + "</td></tr>"; };
+  row("accepted", (it.accept || []).map(x => '<span class="tag">' + esc(x) + "</span>").join("") || "not scored");
+  if (vol) { row("volume", "<code>" + esc(vol.exact) + "</code>"); row("", "<code>" + esc(vol.lo) + " … " + esc(vol.hi) + "</code>"); }
+  if (e.area) row("area", "<code>" + esc(e.area.exact) + "</code>");
+  if (e.bodies !== undefined) row("bodies", esc(e.bodies));
+  row("build", (it.build || []).map(s => "<code>" + esc(stepText(s)) + "</code>").join("<br>"));
+  $("info").innerHTML = "<h2>" + esc(it.id) + "</h2><div><span class='tag'>" + esc(it.subsystem) + "</span><span class='tag'>" + esc(it["class"]) +
+    "</span><span class='tag'>size " + esc(it.axes.scale) + "</span><span class='tag'>" + esc(it.axes.pose) + "</span></div><p class='brief'>" + esc(it.brief) + "</p><table>" + rows + "</table>";
+  $("msg").textContent = "";
+  if (!it.reference) {
+    prog && gl.deleteProgram(prog); prog = null;
+    $("msg").textContent = it["class"] === "empty" ? "The answer is no solid at all." : "This request has no solid answer, so there is nothing to draw.";
+    redraw(); return;
+  }
+  try {
+    const b = bounds(it.reference, I3, [0, 0, 0]);
+    const centre = b[0].map((x, i) => (x + b[1][i]) / 2);
+    const scale = Math.hypot(...b[0].map((x, i) => b[1][i] - x)) / 2 || 1;
+    setProgram(compile(it.reference, centre, scale));
+  } catch (err) { prog = null; $("msg").textContent = "Could not draw this item: " + err.message; }
+  redraw();
+  history.replaceState(null, "", "#" + it.id);
+}
+function refresh() {
+  const sub = $("fSub").value, cls = $("fClass").value, words = $("fText").value.toLowerCase().split(/\s+/).filter(Boolean);
+  shown = items.filter(it => (!sub || it.subsystem === sub) && (!cls || it["class"] === cls) &&
+    words.every(w => (it.id + " " + it.family + " " + it.brief).toLowerCase().includes(w)));
+  $("count").textContent = shown.length + " of " + items.length + " items";
+  const list = $("list"); list.textContent = "";
+  for (const it of shown.slice(0, 1500)) {
+    const b = document.createElement("button"); b.dataset.id = it.id;
+    b.innerHTML = "<span class='fam'>" + esc(it.family) + "</span> <span class='ax'>" + esc(it["class"]) + " · size " + esc(it.axes.scale) + " · " + esc(it.axes.pose) +
+      "</span><br><span class='ax'>" + esc(it.brief.slice(0, 90)) + "</span>";
+    b.onclick = () => select(it); list.appendChild(b);
+  }
+  if (current) for (const b of list.children) b.classList.toggle("on", b.dataset.id === current.id);
+}
+function load(text) {
+  items = text.split("\n").filter(Boolean).map(l => JSON.parse(l));
+  const fill = (sel, label, key) => { const vals = [...new Set(items.map(i => i[key]))].sort();
+    sel.innerHTML = "<option value=''>" + label + "</option>" + vals.map(v => "<option>" + esc(v) + "</option>").join(""); };
+  fill($("fSub"), "All subsystems", "subsystem"); fill($("fClass"), "All classes", "class");
+  $("drop").style.display = "none"; refresh();
+  const want = location.hash.slice(1);
+  select(items.find(i => i.id === want) || shown.find(i => i.reference) || shown[0]);
+}
+for (const id of ["fSub", "fClass", "fText"]) $(id).addEventListener("input", refresh);
+$("cut").addEventListener("input", redraw);
+$("reset").onclick = () => { Object.assign(view, { yaw: 0.7, pitch: 0.45, dist: 4.6, pan: [0, 0, 0] }); $("cut").value = 0; redraw(); };
+$("file").onchange = e => e.target.files[0] && e.target.files[0].text().then(load);
+window.addEventListener("resize", redraw);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+let drag = null;
+canvas.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, pan: e.button !== 0 || e.shiftKey }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  if (drag.pan) {
+    const k = view.dist / canvas.clientHeight, cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    const right = [-sy, cy, 0], up = [-sp * cy, -sp * sy, cp];
+    view.pan = view.pan.map((p, i) => p - dx * k * right[i] + dy * k * up[i]);
+  } else { view.yaw -= dx * 0.008; view.pitch = Math.max(-1.55, Math.min(1.55, view.pitch + dy * 0.008)); }
+  redraw();
+});
+canvas.addEventListener("pointerup", () => { drag = null; });
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+canvas.addEventListener("wheel", e => { e.preventDefault(); view.dist = Math.max(0.02, Math.min(30, view.dist * Math.exp(e.deltaY * 0.0012))); redraw(); }, { passive: false });
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || !current) return;
+  const i = shown.indexOf(current), j = e.key === "ArrowDown" ? i + 1 : e.key === "ArrowUp" ? i - 1 : -1;
+  if (j >= 0 && j < shown.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+    e.preventDefault(); select(shown[j]);
+    const b = [...$("list").children].find(x => x.dataset.id === shown[j].id); b && b.scrollIntoView({ block: "nearest" });
+  }
+});
+window.addEventListener("hashchange", () => { const it = items.find(i => i.id === location.hash.slice(1)); if (it && it !== current) select(it); });
+if (!gl) $("msg").textContent = "This browser has no WebGL, which the viewer needs.";
+else fetch("../corpus/items.jsonl").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(load)
+  .catch(() => { $("drop").style.display = "block"; });
+</script>
+</body>
+</html>
