@@ -423,7 +423,30 @@ def measures(cli, tmp, scr, what, timeout):
     return got, note, secs
 
 
+def scrub(msg, workdir):
+    """The message without the adapter's own working folder: `<workdir>/item-xxxx/` is cut
+    out, so a file the program names is left as its bare name."""
+    seps = ("/", chr(92))
+    while workdir and workdir in msg:
+        i = msg.index(workdir)
+        j = i + len(workdir)
+        while j < len(msg) and msg[j] in seps:
+            j += 1
+        if msg.startswith("item-", j):
+            ends = [msg.find(c, j) for c in seps if msg.find(c, j) != -1]
+            j = (min(ends) + 1) if ends else len(msg)
+        msg = msg[:i] + msg[j:]
+    return msg
+
+
 def observe(cli, version, item, opts, workdir):
+    obs = _observe(cli, version, item, opts, workdir)
+    if isinstance(obs.get("message"), str):
+        obs["message"] = scrub(obs["message"], workdir)
+    return obs
+
+
+def _observe(cli, version, item, opts, workdir):
     tmp = tempfile.mkdtemp(prefix="item-", dir=workdir)
     obs = {"id": item["id"], "adapter": "solidcraft", "version": version}
     try:
