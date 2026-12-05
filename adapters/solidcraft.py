@@ -443,6 +443,8 @@ def observe(cli, version, item, opts, workdir):
     obs = _observe(cli, version, item, opts, workdir)
     if isinstance(obs.get("message"), str):
         obs["message"] = scrub(obs["message"], workdir)
+        if obs.get("status") == "refused" and "unknown command" in obs["message"]:
+            obs["status"] = "unsupported"       # this version has no such command: not a refusal
     return obs
 
 
