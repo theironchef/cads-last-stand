@@ -37,12 +37,21 @@ def observe(cmd, version, item, timeout, workdir, want_mesh=False):
         try:
             with open(out, encoding="utf-8") as f:
                 obs = json.load(f)
+            if "id" not in obs:      # written before the mesh; the program then stopped
+                obs["id"] = item["id"]
+                obs["mesh_error"] = "the program stopped during the mesh export (exit %s)" % p.returncode
         except (OSError, ValueError):
             with open(os.path.join(tmp, "log.txt"), errors="replace") as log:
                 tail = log.read()[-300:]
             obs.update(status="crash", message="exit %s with no observation: %s" % (p.returncode, tail.strip()))
     except subprocess.TimeoutExpired:
-        obs.update(status="timeout", message="no result in %d s" % timeout)
+        try:                     # the body was built and measured; only its mesh ran out of time
+            with open(out, encoding="utf-8") as f:
+                obs = json.load(f)
+            obs["mesh_error"] = "the mesh did not finish in %d s" % timeout
+            obs["id"] = item["id"]
+        except (OSError, ValueError):
+            obs.update(status="timeout", message="no result in %d s" % timeout)
     obs.setdefault("seconds", round(time.perf_counter() - t0, 3))
     chord = obs.pop("mesh_chord", None)
     if obs.get("mesh_error"):

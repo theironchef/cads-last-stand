@@ -130,12 +130,18 @@ See [DESIGN.md §11](DESIGN.md#11-what-is-verified-and-what-is-not) for the limi
 
 ## Results
 
-Raw observations live in `results/`. Two programs have been run so far, SolidCraft 0.55.0
-and FreeCAD 1.1.4. On the first 665 items 612 of 650 and 591 of 627 scored items passed,
-with 3 and 21 defects, and there was no item on which they agreed with each other against
-the corpus. The runs on the full corpus (0.4.0) are not finished; the files in `results/`
-cover only part of it. [results/README.md](results/README.md) has the breakdown of the first
-runs and what they changed.
+Raw observations live in `results/`. Two programs have been run on all 9,967 items:
+
+| | scored items it could be asked | pass | defects | valid requests refused |
+|---|---|---|---|---|
+| SolidCraft 0.55.0 | 9,712 | 8,670 (89.3%) | 165 | 877 |
+| FreeCAD 1.1.4 | 9,555 | 7,539 (78.9%) | 1,819 | 197 |
+
+A defect is a wrong body, a body the program's own check rejects, the right body with a
+wrong number reported for it, or no answer. There is no item on which the two programs
+agree with each other against the corpus. This is not a ranking: the adapters differ, and
+both were written by the corpus's author. [results/README.md](results/README.md) has the
+breakdown, what each program fails on, and what the runs changed in the corpus.
 
 ## Adding a family
 

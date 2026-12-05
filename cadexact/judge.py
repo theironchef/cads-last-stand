@@ -291,6 +291,8 @@ def disputes(items, named_results, out=sys.stdout):
             it = items.get(obs["id"])
             if it is None or obs.get("status") != "built" or obs.get("volume") is None:
                 continue
+            if not it.get("scored") or not (it.get("expected") or {}).get("volume"):
+                continue            # nothing to dispute: the corpus gives no volume for it
             if judge(it, obs)["verdict"] in ("wrong", "mismeasured"):
                 per.setdefault(obs["id"], []).append((name, obs["volume"], obs.get("bodies")))
     found = []

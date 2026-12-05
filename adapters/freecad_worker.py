@@ -515,6 +515,10 @@ def observe(build):
     obs["valid"] = bool(all(b.isValid() for b in bodies.values())
                         and all(s.isValid() and all(sh.isClosed() for sh in s.Shells) for s in sols))
     if os.environ.get("OC_MESH"):
+        # the body's own numbers are written first: a mesh that never finishes must not
+        # cost the observation
+        with open(os.environ["OC_OUT"], "w", encoding="utf-8") as f:
+            json.dump(obs, f)
         write_mesh(sols, obs, os.environ["OC_MESH"])
     return obs
 
