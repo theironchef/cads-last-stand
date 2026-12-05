@@ -1,0 +1,247 @@
+"""Generate the corpus: python -m cadexact.gen [--check]
+
+Writes corpus/items.jsonl and corpus/manifest.json. The output depends on nothing but
+this repository: no clock, no random numbers, no floats. Run twice, anywhere, and the
+files are byte for byte the same. --check regenerates in memory and compares.
+"""
+import hashlib
+import json
+import os
+import sys
+from fractions import Fraction as Q
+
+from . import solid as S
+from .exact import q, enclose, decimal, parse
+from .families import FAMILIES
+from .fam_base import SC3
+from .item import (ACCEPT, TAU, REL, area_band, band, canonical, expected_block, item_id, measure, P)
+
+VERSION = "0.1.0"
+POSES = ["origin", "far", "turned", "turned+far"]
+# A rotation with exact decimal entries: about Z by the 3-4-5 angle, then about X by the
+# 7-24-25 angle.
+TURN = S.matmul(S.rot_axis("z", Q(3, 5), Q(4, 5)), S.rot_axis("x", Q(7, 25), Q(24, 25)))
+# The far placement is the same for every size: 100 to 200 m out, which with the largest
+# body (100 m across) stays inside the size box below.
+FAR = (Q(100000), Q(-200000), Q(50000))
+# Every item fits in a cube of 1000 m about the origin, the modelling space the common
+# kernels promise to work in at a resolution of 1e-5 mm or finer.
+SIZE_BOX = Q(500000)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _num(v):
+    if isinstance(v, str):
+        try:
+            return parse(v)
+        except (ValueError, ZeroDivisionError):
+            return v
+    return v
+
+
+def _shift(obj, t):
+    """Move every point in a build recipe by t."""
+    if isinstance(obj, list):
+        return [_shift(x, t) for x in obj]
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            if k in ("min", "base", "center", "point") and isinstance(v, list) and len(v) == 3:
+                out[k] = P(*[parse(v[i]) + t[i] for i in range(3)])
+            else:
+                out[k] = _shift(v, t)
+        return out
+    return obj
+
+
+def place(core, pose, scale):
+    """The build, reference, centroid and bounding box of a core under a pose."""
+    far = FAR
+    build, ref, cen, bb = core.build, core.ref, core.centroid, core.bbox
+    if pose == "origin":
+        return build, ref, cen, bb
+    if pose == "far":
+        build = _shift(build, far)
+        if ref is not None:
+            ref = S.place(ref, far)
+        if cen is not None:
+            cen = tuple(c + far[i] for i, c in enumerate(cen))
+        if bb is not None:
+            bb = (tuple(bb[0][i] + far[i] for i in range(3)), tuple(bb[1][i] + far[i] for i in range(3)))
+        return build, ref, cen, bb
+    t = far if pose == "turned+far" else (Q(0), Q(0), Q(0))
+    build = build + [{"op": "move", "rotation": [P(*row) for row in TURN], "translation": P(*t)}]
+    if ref is not None:
+        ref = S.place(ref, t, TURN)
+    if cen is not None:
+        cen = tuple(sum((cen[k] * TURN[i][k] for k in range(3)), q(0)) + t[i] for i in range(3))
+    return build, ref, cen, None
+
+
+def _ratio(x):
+    return decimal(x, 4, False)
+
+
+def make_item(fam, core, scale, pose, orbit):
+    build, ref, cen, bb = place(core, pose, scale)
+    axes = {"scale": str(scale) if scale.denominator == 1 else decimal(scale, 6, False), "pose": pose}
+    it = {
+        "id": item_id(core.family, [core.params, axes]),
+        "family": core.family,
+        "subsystem": core.subsystem,
+        "class": core.klass,
+        "accept": ACCEPT[core.klass],
+        "scored": ACCEPT[core.klass] is not None,
+        "axes": axes,
+        "params": core.params,
+        "brief": core.brief + _pose_text(pose, scale),
+        "build": build,
+        "reference": None if ref is None else S.to_json(ref),
+        "expected": None,
+    }
+    if orbit:
+        it["orbit"] = item_id(core.family, [core.params, {"scale": axes["scale"]}])
+    stages = list(core.stages or [])
+    if pose.startswith("turned") and stages:
+        stages.append(stages[-1])
+    it["stages"] = [None if s is None else measure(s) for s in stages]
+    if core.volume is not None:
+        it["expected"] = expected_block(core.volume, core.area, cen, bb, core.bodies)
+        vlo, vhi = enclose(core.volume, 200)
+        alo, ahi = enclose(core.area, 200)
+        bnd = band(vhi, ahi)
+        it["band"] = {"volume": decimal(bnd, 6, True), "area": decimal(area_band(ahi), 6, True)}
+        it["alts"] = {}
+        for name, alt in sorted(core.alts.items()):
+            a = {"bodies": alt["bodies"]}
+            if "volume" in alt:
+                a["volume"] = measure(alt["volume"])
+            it["alts"][name] = a
+        # how far, in bands, the nearest known wrong volume is from the right one
+        wrong = [v for v in core.traps.values()]
+        wrong += [s for s in (core.stages or [])[:-1] if s is not None]
+        gaps = []
+        for w in wrong:
+            lo, hi = enclose(q(w) - core.volume, 200)
+            gaps.append(min(abs(lo), abs(hi)) if lo * hi > 0 else Q(0))
+        it["traps"] = {k: measure(v) for k, v in sorted(core.traps.items())}
+        if gaps:
+            ratio = min(gaps) / bnd
+            it["discrimination"] = _ratio(ratio) if ratio > 0 else "0"
+            it["weak"] = ratio < 4
+        else:
+            it["weak"] = False
+        it["tier"] = it["expected"]["volume"]["tier"]
+        # parts of the body with their own closed form, checked on their own (in the
+        # build frame, before any placement)
+        it["deltas"] = []
+        for d in core.deltas:
+            e = {"name": d[0], "reference": S.to_json(d[1]), "volume": measure(d[2])}
+            if len(d) > 3:
+                e["root"] = [[str(Q(x)) for x in d[3][0]], [str(Q(x)) for x in d[3][1]]]
+            it["deltas"].append(e)
+        if not core.numeric:
+            it["numeric"] = False
+        if core.root is not None:
+            it["root"] = [[str(Q(x)) for x in core.root[0]], [str(Q(x)) for x in core.root[1]]]
+    else:
+        it["traps"] = {k: measure(v) for k, v in sorted(core.traps.items())}
+    return it
+
+
+def _pose_text(pose, scale):
+    if pose == "origin":
+        return ""
+    far = "(%s)" % ", ".join(P(*FAR))
+    if pose == "far":
+        return " Build all of it shifted by %s." % far
+    turn = " Then turn everything about the origin by the rotation matrix in the last step"
+    return turn + ("." if pose == "turned" else " and move it by %s." % far)
+
+
+def cores():
+    """(family, core, scale, pose, orbit) for every item, in a fixed order."""
+    for fam in FAMILIES:
+        n = 0
+        for ci, case in enumerate(fam["cases"]):
+            scales = case.get("_scales", SC3)
+            base = {k: v for k, v in case.items() if not k.startswith("_")}
+            for s in scales:
+                sc = Q(s)
+                kw = {}
+                for k, v in base.items():
+                    v = _num(v)
+                    kw[k] = v * sc if (k in fam["lengths"] and isinstance(v, Q)) else v
+                core = fam["make"](**kw)
+                if core.volume is None:
+                    poses = ["origin"]
+                elif ci == 0 and s == "1":
+                    poses = POSES              # the first case is built in every pose
+                else:
+                    poses = [POSES[n % 4]]
+                for pose in poses:
+                    yield fam, core, sc, pose, len(poses) > 1
+                n += 1
+
+
+def build_items():
+    items = [make_item(*c) for c in cores()]
+    for i in items:
+        if i["reference"] is not None:
+            lo, hi = S.bbox(S.from_json(i["reference"]))
+            if max(max(abs(x) for x in lo), max(abs(x) for x in hi)) > SIZE_BOX:
+                raise SystemExit("%s leaves the size box" % i["id"])
+    ids = [i["id"] for i in items]
+    if len(set(ids)) != len(ids):
+        dup = sorted({i for i in ids if ids.count(i) > 1})
+        raise SystemExit("duplicate ids: %s" % dup[:5])
+    return items
+
+
+def render(items):
+    lines = "".join(canonical(i) + "\n" for i in items)
+    counts = {}
+    for i in items:
+        for key in ("subsystem", "class", "family"):
+            counts.setdefault(key, {}).setdefault(i[key], 0)
+            counts[key][i[key]] += 1
+    manifest = {
+        "version": VERSION,
+        "items": len(items),
+        "scored": sum(1 for i in items if i["scored"]),
+        "tolerance_mm": decimal(TAU, 6, False),
+        "size_box_mm": str(SIZE_BOX),
+        "relative_allowance": decimal(REL, 6, False),
+        "tier_A": sum(1 for i in items if i.get("tier") == "A"),
+        "tier_B": sum(1 for i in items if i.get("tier") == "B"),
+        "weak": sum(1 for i in items if i.get("weak")),
+        "counts": {k: dict(sorted(v.items())) for k, v in sorted(counts.items())},
+        "sha256": hashlib.sha256(lines.encode()).hexdigest(),
+    }
+    return lines, json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+
+
+def main(argv):
+    items = build_items()
+    lines, manifest = render(items)
+    p_items = os.path.join(ROOT, "corpus", "items.jsonl")
+    p_man = os.path.join(ROOT, "corpus", "manifest.json")
+    if "--check" in argv:
+        ok = True
+        for path, text in ((p_items, lines), (p_man, manifest)):
+            with open(path, encoding="utf-8", newline="") as f:
+                if f.read() != text:
+                    print("stale: %s" % os.path.relpath(path, ROOT))
+                    ok = False
+        print("corpus is up to date" if ok else "run python -m cadexact.gen")
+        return 0 if ok else 1
+    os.makedirs(os.path.dirname(p_items), exist_ok=True)
+    for path, text in ((p_items, lines), (p_man, manifest)):
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+    print(manifest)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

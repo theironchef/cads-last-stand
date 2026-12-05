@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    name: Python checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: The corpus files are what the generator writes
+        run: python -m cadexact.gen --check
+      - name: The Lean files are what the generator writes
+        run: python -m cadexact.leangen --check
+      - name: Closed forms against the reference solids
+        run: python -m cadexact.verify
+      - name: The committed results still judge
+        run: |
+          for f in results/*.jsonl; do
+            if [ -e "$f" ]; then python -m cadexact.judge "$f" | head -3; fi
+          done
+
+  lean:
+    name: Lean proofs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib and its build cache
+        working-directory: lean
+        run: |
+          lake update
+          lake exe cache get
+      - name: Build every theorem
+        working-directory: lean
+        run: lake build
+      - name: No theorem is assumed
+        working-directory: lean
+        run: |
+          if grep -rn "sorry\|native_decide\|^axiom " CadExact CadExact.lean; then
+            echo "found sorry, native_decide or an axiom"; exit 1
+          fi
