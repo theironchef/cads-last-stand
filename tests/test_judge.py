@@ -37,6 +37,21 @@ class Judge(unittest.TestCase):
         self.assertFalse(j["pass"])
         self.assertIn("noop", " ".join(j["notes"]))
 
+    def test_a_right_body_with_a_wrong_volume_report_is_mismeasured(self):
+        it = first(family="bool.steinmetz")
+        v = mid(it["expected"]["volume"])
+        obs = {"status": "built", "bodies": 1, "volume": v * 1.01, "valid": True,
+               "mesh": {"volume": v, "chord": 0.0, "watertight": True, "triangles": 100}}
+        j = judge.judge(it, obs)
+        self.assertEqual(j["verdict"], "mismeasured")
+        self.assertFalse(j["pass"])
+        # a mesh too coarse to tell leaves the verdict at wrong
+        obs["mesh"]["chord"] = 1e6
+        self.assertEqual(judge.judge(it, obs)["verdict"], "wrong")
+        # and so does a mesh that is off as well
+        obs["mesh"] = {"volume": v * 1.01, "chord": 0.0}
+        self.assertEqual(judge.judge(it, obs)["verdict"], "wrong")
+
     def test_a_refusal_fails_a_regular_item_and_passes_an_invalid_one(self):
         reg = first(family="prim.box")
         bad = first(family="refuse.input")
@@ -133,7 +148,12 @@ class Generator(unittest.TestCase):
                 m = it["expected"]["volume"]
                 lo, hi = Q(m["lo"]), Q(m["hi"])
                 self.assertLessEqual(lo, hi)
-                self.assertLessEqual(hi - lo, max(abs(hi), Q(1, 10 ** 30)) / 10 ** 20, it["id"])
+                if m["tier"] == "P":
+                    # a proven enclosure: never more than 20 tolerance bands wide
+                    self.assertTrue(m["why"], it["id"])
+                    self.assertLessEqual(hi - lo, 20 * Q(it["band"]["volume"]), it["id"])
+                else:
+                    self.assertLessEqual(hi - lo, max(abs(hi), Q(1, 10 ** 30)) / 10 ** 20, it["id"])
 
     def test_every_tier_a_value_has_a_lean_theorem(self):
         found = leangen.collect()

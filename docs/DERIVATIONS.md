@@ -122,6 +122,110 @@ in the gap. Whether the result is a solid is not, and that is the point.
   V = RB(a, b, c; ρ) − (a − 2t)(b − 2t)(c − 2t). That order is admitted only when the
   corner round clears the cavity's corner, (ρ − t) √3 < ρ.
 
+## Intersections swept through a singular case
+
+Each of these takes one surface pair and moves one number through the value at which the
+intersection curve changes shape: it crosses itself, pinches, or shrinks to a point.
+
+- **isect.cyl_angle** (two cylinders of radius r whose axes cross at an angle θ): a plane
+  parallel to both axes at height z cuts each cylinder in a strip 2√(r² − z²) wide. Two
+  strips of width w crossing at θ share a parallelogram of area w² / sin θ, so
+  V = ∫ 4 (r² − z²) / sin θ dz over [−r, r] = 16 r³ / (3 sin θ). Every face of the common
+  part lies on a cylinder whose axis passes through the origin, so the outward normal at a
+  point p satisfies p·n = r, and the divergence theorem gives 3V = r A: A = 16 r² / sin θ.
+  The sines and cosines are exact decimals: the real and imaginary parts of (3 + 4i)ⁿ / 5ⁿ.
+- **isect.cyl_ratio** (radii a ≥ b, axes at right angles): the slice at height z is a
+  rectangle 2√(a² − z²) by 2√(b² − z²), so V = 8 ∫ √((a² − z²)(b² − z²)) dz over [0, b].
+  For a ≠ b this is an elliptic integral with no elementary closed form; it is given
+  between proven bounds (see "Proven bounds" below). The integrand is concave: with
+  u = √(a² − z²) and v = √(b² − z²),
+  (uv)″ = (2 z² u² v² − a² v⁴ − b² u⁴) / (u³ v³), and a² v⁴ + b² u⁴ ≥ 2ab u² v² ≥ 2 z² u² v²
+  because z ≤ b ≤ a.
+  **Area.** The part of the wide cylinder inside the narrow one has area
+  W = 8a ∫ √((b² − y²) / (a² − y²)) dy over [0, b]; the integrand is the square root of
+  1 − (a² − b²) / (a² − y²), which is concave and positive, so it is concave too. On the
+  wide cylinder p·n = a and on the narrow one p·n = b, so 3V = aW + bN and the narrow part
+  is N = (3V − aW) / b. The shared surface is W + N; a cut removes from the first cylinder
+  the part of it inside the second and adds the part of the second inside it.
+- **isect.cyl_offset** (equal radii r, axes at right angles and d apart): measuring w from
+  the plane midway between the axes, the slice is 2√(r² − (w + d/2)²) by
+  2√(r² − (w − d/2)²), so V = 8 ∫ √((r² − (w + d/2)²)(r² − (w − d/2)²)) dw over
+  [0, r − d/2]. Concave: with p = w + d/2, q = w − d/2 and u, v the two roots,
+  (uv)″ = (2pq u² v² − r² (u⁴ + v⁴)) / (u³ v³); for q < 0 every term is negative, and for
+  q ≥ 0, r² (u⁴ + v⁴) ≥ 2 r² u² v² ≥ 2pq u² v².
+- **isect.viviani** (a sphere of radius a and a cylinder of radius a/2 through its axis,
+  tangent to it inside at one point): over the disc of the cylinder the sphere's height is
+  2√(a² − x² − y²); in polar coordinates about the sphere's centre the disc is
+  ρ ≤ a cos φ, and V0 = (2π/3 − 8/9) a³. The two windows the cylinder cuts in the sphere
+  have area (2π − 4) a² together, and the cylinder's wall inside the sphere 4 a²: the
+  shared part has surface 2π a², and the bored sphere (2π + 8) a².
+  **Moved by g.** Write f(x, y) for the sphere's height (zero outside it), ρ = a/2 and
+  h = √(ρ² − y²). Moving the cylinder outward by g > 0 adds, for each y, the sliver
+  ρ + h ≤ x ≤ ρ + h + g and removes the sliver ρ − h ≤ x ≤ ρ − h + g. On the circle,
+  f(ρ ± h, y) = 2√(2ρ (ρ ∓ h)), and ∫ (f(ρ − h, y) − f(ρ + h, y)) dy over [−ρ, ρ] = (4/3) a².
+  So to first order V changes by −(4/3) a² g. For x ≥ 0, f falls as x grows. Along the
+  near sliver a² − x² − y² ≥ 2ρ², so f changes by at most (10/7) times the distance moved;
+  along the far sliver, √P − √(P − δ) ≤ √δ gives a change of at most 2√(2ag + g²). Hence
+  for g > 0
+
+      V0 − (4/3) a² g − 2 a g √(2ag + g²)  ≤  V  ≤  V0 − (4/3) a² g + (20/7) g² (a + g),
+
+  and for an inward move by t = −g > 0
+
+      V0 + (4/3) a² t − (10/7) a t² − 2 a t √(2at)  ≤  V  ≤  V0 + (4/3) a² t + (10/7) a t².
+
+- **isect.cone_ball** (a cone of half-angle α, apex at the centre of a sphere of radius R):
+  while R is at most the cone's height h the shared part is a spherical sector,
+  V = (2π/3) R³ (1 − cos α), with area π R² sin α (cone) + 2π R² (1 − cos α) (sphere). For
+  h < R < slant length the base plane removes a cap of the sphere of height R − h:
+  V = sector − π (R − h)² (2R + h) / 3. Beyond the slant length the cone is inside the sphere.
+  The cones used have rational slant lengths (30, 40, 50).
+- **isect.torus_plane** (a torus trimmed by a plane g below its crest): the tube's circle
+  loses a segment of height g, whose centre of area stays R from the axis by symmetry, so by
+  Pappus V = 2π² R r² − 2π R · segment(r, r − g). The lost arc and the new chord revolve
+  into area 4π R r acos((r − g)/r) removed and 4π R √(2rg − g²) added.
+
+## Seams and poles
+
+A program stores a round face with a seam, where its angle wraps, and a sphere with two
+poles. Where they lie is the program's choice, so each cut here is made at 0°, 90°, 180°
+and 270°, and swept through that direction. All of them are ordinary requests.
+
+- **seam.slot_cyl**: in plan the slot removes the part of the disc with x ≥ 0 between
+  y = g and y = g + w, of area strip(R, g + w) − strip(R, g), where
+  strip(R, y) = (y √(R² − y²) + R² asin(y/R)) / 2 is ∫ √(R² − Y²) dY from 0 to y. The slot
+  runs over half the height. Its surface: the round face loses an arc, and gains two walls,
+  a back wall of width w and two flat ends of the plan area.
+- **seam.pole_notch**: the notch is half of the cap cut by the plane at distance g from
+  the axis (the plane through the axis halves it), so V = 4/3 π R³ − cap(R, R − g) / 2.
+- **seam.torus_meridian** (a torus cut by a plane parallel to its axis and c from it,
+  c < R − r): writing ρ for distance from the axis, the section's area is
+  4 ∫ √(r² − (ρ − R)²) · ρ / √(ρ² − c²) dρ over [R − r, R + r]. The last factor is 1 at
+  c = 0, where the section is two discs of area 2π r², and at most 1 / √(1 − c²/(R − r)²)
+  ≤ 1 / (1 − c²/(R − r)²). The slab between the planes at 0 and g is the integral of the
+  section over c, so 2π r² g ≤ slab ≤ 2π r² g / (1 − g²/(R − r)²), and the kept part is
+  half the torus plus or minus the slab.
+
+## Proven bounds
+
+Some neighbours of a singular case have no elementary closed form. Their expected value
+is `between(lo, hi)`: two exact numbers with a proof that the true value lies between
+them (Tier P in DESIGN.md §3). Two kinds of argument are used:
+
+1. **Quadrature of a concave function** (`cadexact/quad.py`). A concave function lies above
+   its chords and below its tangents, so on any grid the trapezoid rule is at most the
+   integral and the midpoint rule at least. Both sums are computed in integers, with each
+   square root rounded down in the first and up in the second, on 20,000 cells; they agree
+   to about one part in 10⁸. The concavity of each integrand is shown above.
+2. **A first-order term with a bounded remainder**: the moved cylinder in a sphere, and the
+   torus slab.
+
+A program passes when its volume is inside [lo − band, hi + band]. A volume enclosure is
+never more than 20 tolerance bands wide (a unit test holds this). Of the 108, four are
+wider than one band (the sphere and cylinder moved by 0.01 either way: 5 and 12 bands);
+the median is a ten-thousandth of a band. Area enclosures, a secondary measure, reach 9
+bands on the largest size.
+
 ## What is not cross-checked
 
 `cadexact.verify` compares **volume** closed forms with the reference solids. It does not

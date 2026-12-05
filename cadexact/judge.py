@@ -11,6 +11,8 @@ Verdicts for a built result:
   split         the right volume in a different number of bodies (non-manifold contact)
   empty         no body at all
   wrong         a body that is none of the above; the worst outcome, never accepted
+  mismeasured   the body is right and the reported volume is not: the program's own mesh
+                of the body has the expected volume. Never accepted either
   invalid-body  the program's own check says the body it built is not valid
 and otherwise: refused, crash, hang, skipped (the adapter cannot express the item).
 An item passes when its verdict is in its `accept` list.
@@ -22,7 +24,7 @@ from fractions import Fraction as Q
 from math import isqrt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FAILS = ("wrong", "invalid-body", "crash", "hang")
+FAILS = ("wrong", "mismeasured", "invalid-body", "crash", "hang")
 
 
 def load_items(path=None):
@@ -115,6 +117,12 @@ def judge(item, obs):
                             out["notes"].append("the volume is the %s value" % name)
                     if bodies != exp["bodies"] and _within(vol, exp["volume"], band):
                         out["notes"].append("right volume, %s bodies instead of %s" % (bodies, exp["bodies"]))
+                    tol = _mesh_tolerance(item, obs)
+                    if (bodies == exp["bodies"] and tol is not None
+                            and _within(obs["mesh"]["volume"], exp["volume"], tol)
+                            and not _within(vol, exp["volume"], tol)):
+                        out["verdict"] = "mismeasured"
+                        out["notes"].append("the mesh of the body has the expected volume")
             if out["verdict"] == "exact":
                 out["secondary"] = _secondary(item, obs)
                 if item.get("weak"):
@@ -128,6 +136,17 @@ def judge(item, obs):
     if stage is not None:
         out["notes"].append("first wrong volume after step %d" % stage)
     return out
+
+
+def _mesh_tolerance(item, obs):
+    """How far the volume of a mesh may be from the body's: a mesh whose vertices lie on
+    the faces and whose triangles stay within `chord` of them is off by at most
+    chord x area. None when there is no mesh or no area to bound it with."""
+    mesh = obs.get("mesh")
+    exp = item.get("expected")
+    if not mesh or mesh.get("volume") is None or not exp or "area" not in exp:
+        return None
+    return Q(item["band"]["volume"]) + Q(str(mesh.get("chord", 0))) * Q(exp["area"]["hi"])
 
 
 def _secondary(item, obs):
@@ -159,8 +178,7 @@ def _secondary(item, obs):
     mesh = obs.get("mesh")
     if mesh and mesh.get("volume") is not None:
         # a mesh inscribed within `chord` of the faces is off by at most chord x area
-        chord = Q(str(mesh.get("chord", 0)))
-        tol = Q(item["band"]["volume"]) + chord * Q(exp["area"]["hi"]) if "area" in exp else None
+        tol = _mesh_tolerance(item, obs)
         if tol is not None:
             res["mesh_volume"] = _within(mesh["volume"], exp["volume"], tol)
         # a zero-thickness wall or a touching contact has no watertight mesh to give
@@ -249,7 +267,7 @@ def disputes(items, named_results, out=sys.stdout):
             it = items.get(obs["id"])
             if it is None or obs.get("status") != "built" or obs.get("volume") is None:
                 continue
-            if judge(it, obs)["verdict"] == "wrong":
+            if judge(it, obs)["verdict"] in ("wrong", "mismeasured"):
                 per.setdefault(obs["id"], []).append((name, obs["volume"], obs.get("bodies")))
     found = []
     for iid, lst in sorted(per.items()):

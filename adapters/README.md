@@ -29,7 +29,7 @@ Steps that make a shape take `name`, and `mode`: `new` (a new body called `name`
 | `op` | fields | meaning |
 |---|---|---|
 | `box` | `min` [x,y,z], `size` [x,y,z] | an axis-aligned block |
-| `cylinder` | `base`, `axis` (`+x`, `+y`, `+z`), `r`, `h` | from the centre of its base along the axis |
+| `cylinder` | `base`, `axis`, `r`, `h` | from the centre of its base along the axis: `+x`, `+y`, `+z`, or a unit vector [x,y,z] whose components are exact decimals |
 | `cone` | `base`, `axis`, `r0`, `r1`, `h` | radius `r0` at the base and `r1` at the top; `r1` may be 0 |
 | `sphere` | `center`, `r` | |
 | `torus` | `center`, `axis`, `R`, `r` | centre-circle radius `R`, tube radius `r` |

@@ -52,6 +52,10 @@ def _plane(p):
     return {"origin": V(p["point"]), "normal": V(p["normal"])}
 
 
+def _axis(a):
+    return AXES[a] if isinstance(a, str) else V(a)
+
+
 def command(st, bodies):
     """One build step as a SolidCraft command."""
     op = st["op"]
@@ -60,7 +64,7 @@ def command(st, bodies):
         return "solid.box", _combine(st, {"length": s[0], "width": s[1], "height": s[2], "corner": V(st["min"])})
     if op == "cylinder":
         return "solid.cylinder", _combine(st, {"radius": F(st["r"]), "height": F(st["h"]), "base": V(st["base"]),
-                                                "axis": AXES[st["axis"]]})
+                                                "axis": _axis(st["axis"])})
     if op == "cone":
         return "solid.cone", _combine(st, {"radius": F(st["r0"]), "top_radius": F(st["r1"]), "height": F(st["h"]),
                                             "base": V(st["base"]), "axis": AXES[st["axis"]]})

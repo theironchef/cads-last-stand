@@ -7,8 +7,9 @@ form with certified decimal bounds. Nothing in the corpus was produced by a CAD 
 nothing depends on one, and the expected values contain no floating-point number.
 
 ```
-665 items   37 families   10 subsystems   3 sizes   4 placements
-628 with an exact volume: 601 as c0 + c1·π + c2·π² (each with a Lean theorem), 27 with roots or arctangents
+942 items   46 families   11 subsystems   3 sizes   4 placements
+905 with a known volume: 725 as c0 + c1·π + c2·π² (each with a Lean theorem), 72 with roots or
+arctangents, 108 between proven bounds (no closed form exists)
 tolerance 1e-5 mm   size box 1000 m
 ```
 
@@ -107,7 +108,8 @@ Drag to turn, wheel to zoom, and use *Cut away* to look inside hollow parts.
 | | how |
 |---|---|
 | the corpus is reproducible byte for byte | CI regenerates and compares |
-| every published bound encloses its closed form | integer interval arithmetic; for the 601 Tier A volumes and every other value of that form (1,204 theorems), Lean 4 with Mathlib |
+| every published bound encloses its closed form | integer interval arithmetic; for the 725 Tier A volumes and every other value of that form (1,382 theorems), Lean 4 with Mathlib |
+| every proven enclosure (Tier P) contains the true value | by hand, in docs/DERIVATIONS.md; **not** machine-checked |
 | the rules used in the derivations (join, cut, contact, move, turn, scale) | Lean 4 with Mathlib |
 | each volume formula matches its reference solid | proven brackets and numerical integration to 0.4% |
 | area and centre-of-mass formulas | derived by hand; **not** cross-checked here |

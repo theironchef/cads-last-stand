@@ -16,7 +16,7 @@ from .families import FAMILIES
 from .fam_base import SC3
 from .item import (ACCEPT, TAU, REL, area_band, band, canonical, expected_block, item_id, measure, P)
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 POSES = ["origin", "far", "turned", "turned+far"]
 # A rotation with exact decimal entries: about Z by the 3-4-5 angle, then about X by the
 # 7-24-25 angle.
@@ -108,7 +108,7 @@ def make_item(fam, core, scale, pose, orbit):
     if core.volume is not None:
         it["expected"] = expected_block(core.volume, core.area, cen, bb, core.bodies)
         vlo, vhi = enclose(core.volume, 200)
-        alo, ahi = enclose(core.area, 200)
+        alo, ahi = enclose(core.area if core.area is not None else core.area_hi, 200)
         bnd = band(vhi, ahi)
         it["band"] = {"volume": decimal(bnd, 6, True), "area": decimal(area_band(ahi), 6, True)}
         it["alts"] = {}
@@ -214,6 +214,7 @@ def render(items):
         "relative_allowance": decimal(REL, 6, False),
         "tier_A": sum(1 for i in items if i.get("tier") == "A"),
         "tier_B": sum(1 for i in items if i.get("tier") == "B"),
+        "tier_P": sum(1 for i in items if i.get("tier") == "P"),
         "weak": sum(1 for i in items if i.get("weak")),
         "counts": {k: dict(sorted(v.items())) for k, v in sorted(counts.items())},
         "sha256": hashlib.sha256(lines.encode()).hexdigest(),

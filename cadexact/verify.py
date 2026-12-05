@@ -1,4 +1,5 @@
-"""Cross-check the closed forms against the reference solids: python -m cadexact.verify [--every N]
+"""Cross-check the closed forms against the reference solids:
+    python -m cadexact.verify [--every N] [--only PREFIX]
 
 For each item with a reference solid:
   1. proven: the expected volume lies inside the subdivision bounds (exact fractions);
@@ -8,7 +9,8 @@ For each item with a reference solid:
 The same two checks run on each named part ("delta") of an item, to 1%.
 The checks use the solid before its final placement: a rigid motion does not change volume.
 
---every N checks every Nth item (CI uses this); the default checks all of them.
+--every N checks every Nth item (CI uses this); --only PREFIX checks the items whose id
+starts with it; the default checks all of them.
 """
 import json
 import os
@@ -42,7 +44,8 @@ def _one(args):
         try:
             num = numeric.volume(node, root=root)
             mid = float((lo + hi) / 2)
-            if abs(num - mid) > tol * abs(mid):
+            # an enclosure that is wide (a value known only between bounds) widens the test
+            if not float(lo) - tol * abs(mid) <= num <= float(hi) + tol * abs(mid):
                 problems.append("numeric %.9g vs closed form %.9g (%.3f%%)"
                                 % (num, mid, 100 * abs(num - mid) / abs(mid)))
         except ValueError as e:
@@ -76,12 +79,16 @@ def main(argv):
     every = int(argv[argv.index("--every") + 1]) if "--every" in argv else 1
     with open(os.path.join(ROOT, "corpus", "items.jsonl"), encoding="utf-8") as f:
         items = [json.loads(l) for l in f]
+    if "--only" in argv:
+        prefix = argv[argv.index("--only") + 1]
+        items = [i for i in items if i["id"].startswith(prefix)]
     work = list(jobs(items, every))
     with Pool() as pool:
         results = pool.map(_one, work, chunksize=4)
     bad = [(n, p) for n, p, _ in results if p]
     widths = sorted(w for _, _, w in results)
-    print("%d solids checked; proven bounds are %.0f%% wide at the median, %.0f%% at worst"
+    print("%d solids checked; the enclosures computed from the reference solids are %.0f%% wide "
+          "at the median, %.0f%% at worst"
           % (len(results), 100 * widths[len(widths) // 2], 100 * widths[-1]))
     for n, p in bad:
         print("FAIL %s: %s" % (n, "; ".join(p)))

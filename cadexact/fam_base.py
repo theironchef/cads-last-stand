@@ -4,7 +4,7 @@ Lengths are mm. All inputs are exact decimals; nothing here uses a float.
 """
 from fractions import Fraction as Q
 
-from .exact import PI, q, sqrt, acos
+from .exact import PI, q, sqrt, acos, asin
 from .item import P, D, TAU
 
 FAMILIES = []
@@ -35,7 +35,9 @@ def box_step(name, mn, size, mode="new", target=None):
 
 
 def cyl_step(name, base, r, h, axis="+z", mode="new", target=None):
-    return _prim("cylinder", name, mode, target, base=P(*base), axis=axis, r=D(r), h=D(h))
+    # axis: "+x", "+y", "+z", or a unit vector with exact decimal components
+    return _prim("cylinder", name, mode, target, base=P(*base),
+                 axis=axis if isinstance(axis, str) else P(*axis), r=D(r), h=D(h))
 
 
 def cone_step(name, base, r0, r1, h, axis="+z", mode="new", target=None):
@@ -116,3 +118,19 @@ def ladder(base, name, values=GAPS, **extra):
 
 
 BLOCK = dict(a="60", b="40", c="25")
+
+
+def strip(R, y):
+    """Area of the part of a disc of radius R, centred at the origin, with x >= 0 and
+    0 <= Y <= y (negative for y < 0): the integral of sqrt(R^2 - Y^2)."""
+    return (sqrt(R * R - y * y) * y + asin(y / R) * (R * R)) / 2
+
+
+def rational_sqrt(v):
+    """The square root of a fraction that is a perfect square."""
+    from math import isqrt
+    v = Q(v)
+    n, d = isqrt(v.numerator), isqrt(v.denominator)
+    if n * n != v.numerator or d * d != v.denominator:
+        raise ValueError("%s is not a perfect square" % v)
+    return Q(n, d)

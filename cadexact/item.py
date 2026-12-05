@@ -5,7 +5,7 @@ import json
 from fractions import Fraction as Q
 
 from . import solid as S
-from .exact import X, q, qpi, show, enclose, decimal, dec, parse
+from .exact import X, q, qpi, show, enclose, decimal, dec, parse, bounded
 
 # The reference modelling tolerance, in mm. A wall, gap or overlap at or under it is
 # "sub-tolerance": a kernel may build it, merge it away, or refuse.
@@ -57,7 +57,13 @@ def measure(x):
         c = [str(Q(out["qpi"].get(str(k), "0"))) for k in range(3)]
         out["lean"] = "CadExact.Values.v_" + hashlib.sha256("|".join(c).encode()).hexdigest()[:12]
     else:
-        out["tier"] = "B"
+        why = bounded(x)
+        if why:
+            # no closed form: a proven enclosure, with the argument that gives it
+            out["tier"] = "P"
+            out["why"] = sorted(set(why))
+        else:
+            out["tier"] = "B"
     return out
 
 
@@ -96,7 +102,8 @@ class Core:
 
     def __init__(self, family, subsystem, params, brief, build, klass="regular", *,
                  ref=None, volume=None, area=None, centroid=None, bbox=None, bodies=1,
-                 stages=None, alts=None, traps=None, deltas=None, numeric=True, root=None):
+                 stages=None, alts=None, traps=None, deltas=None, numeric=True, root=None,
+                 area_hi=None):
         if klass not in ACCEPT:
             raise ValueError(klass)
         self.family = family
@@ -118,6 +125,10 @@ class Core:
         self.deltas = deltas or []      # (name, reference solid, exact volume[, root box])
         self.numeric = numeric          # False: too thin for the sampling cross-check
         self.root = root                # a tighter box than the reference's own, for the cross-checks
+        # an upper bound on the area, for the volume band, when the area itself is not given
+        self.area_hi = None if area_hi is None else q(area_hi)
+        if self.volume is not None and self.area is None and self.area_hi is None:
+            raise ValueError("%s: a volume needs an area, or an upper bound on it" % family)
 
 
 def expected_block(volume, area, centroid, bbox, bodies):

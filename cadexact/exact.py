@@ -147,6 +147,24 @@ def asin(v):
 
 # --- normal form: polynomials in pi ---------------------------------------
 
+def between(lo, hi, why):
+    """A real number that is not known in closed form but is proven to lie in [lo, hi].
+    `why` names the argument (docs/DERIVATIONS.md has it in full)."""
+    return X("between", (q(lo), q(hi), why))
+
+
+def bounded(x):
+    """The reasons of the `between` values inside x: empty for a closed form."""
+    x = q(x)
+    if x.op == "between":
+        return [x.a[2]]
+    if x.op in ("add", "mul"):
+        return bounded(x.a[0]) + bounded(x.a[1])
+    if x.op in ("sqrt", "atan", "inv"):
+        return bounded(x.a)
+    return []
+
+
 def qpi(x):
     """{power of pi: coefficient} when x is a polynomial in pi over Q, else None."""
     x = q(x)
@@ -199,6 +217,8 @@ def show(x):
         return "atan(%s)" % show(x.a)
     if x.op == "inv":
         return "1/(%s)" % show(x.a)
+    if x.op == "between":
+        return "between(%s, %s)" % (show(x.a[0]), show(x.a[1]))
     raise ValueError(x.op)
 
 
@@ -310,6 +330,8 @@ def _iv(x, p):
         lo = _atan_q(Q(a[0], 1 << p), True, _PI_LO, _PI_HI)
         hi = _atan_q(Q(a[1], 1 << p), False, _PI_LO, _PI_HI)
         return _fl(lo, p), _ce(hi, p)
+    if op == "between":
+        return _iv(x.a[0], p)[0], _iv(x.a[1], p)[1]
     raise ValueError(op)
 
 

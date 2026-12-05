@@ -2,12 +2,12 @@
   "counts": {
     "class": {
       "convention": 15,
-      "degenerate": 27,
+      "degenerate": 51,
       "empty": 9,
       "invalid": 24,
-      "nonmanifold": 21,
-      "regular": 465,
-      "subtol": 104
+      "nonmanifold": 31,
+      "regular": 775,
+      "subtol": 190
     },
     "family": {
       "blend.chamfer_edge": 14,
@@ -24,7 +24,10 @@
       "bool.steinmetz": 18,
       "bool.steinmetz3": 6,
       "bool.torus_half": 9,
+      "combo.draft_hole": 51,
+      "combo.fillet_hole": 51,
       "combo.fillet_shell": 24,
+      "combo.hole_shell": 51,
       "contact.ball": 15,
       "contact.boss": 24,
       "contact.coaxial": 29,
@@ -33,6 +36,12 @@
       "contact.void": 21,
       "contact.wall": 26,
       "draft.box": 23,
+      "isect.cone_ball": 42,
+      "isect.cyl_angle": 20,
+      "isect.cyl_offset": 21,
+      "isect.cyl_ratio": 45,
+      "isect.torus_plane": 24,
+      "isect.viviani": 33,
       "offset.face": 23,
       "offset.shell_box": 28,
       "offset.shell_cylinder": 12,
@@ -46,29 +55,34 @@
       "prim.cylinder": 18,
       "prim.sphere": 9,
       "prim.torus": 12,
-      "refuse.input": 14
+      "refuse.input": 14,
+      "seam.pole_notch": 28,
+      "seam.slot_cyl": 36,
+      "seam.torus_meridian": 28
     },
     "subsystem": {
       "blend": 109,
       "boolean": 33,
       "contact": 155,
       "draft": 23,
-      "interaction": 24,
-      "intersection": 100,
+      "interaction": 177,
+      "intersection": 285,
       "offset": 76,
       "pattern": 62,
       "primitive": 69,
+      "seam": 92,
       "validation": 14
     }
   },
-  "items": 665,
+  "items": 1095,
   "relative_allowance": "0.000000001",
-  "scored": 650,
-  "sha256": "e5d5a2961e75b3baf4ee7d7f894afae06af5747ea1ae053d766f91c693686083",
+  "scored": 1080,
+  "sha256": "813cf3fb65f5ff05701ea687b5f1330dddb2bd9464c94648e7b17cca363e59a7",
   "size_box_mm": "500000",
-  "tier_A": 601,
-  "tier_B": 27,
+  "tier_A": 824,
+  "tier_B": 108,
+  "tier_P": 126,
   "tolerance_mm": "0.00001",
-  "version": "0.1.0",
-  "weak": 44
+  "version": "0.2.0",
+  "weak": 82
 }

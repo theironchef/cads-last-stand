@@ -55,12 +55,18 @@ Each published bound is a decimal string that is proven to lie on its side of th
 value. The generator has no clock, no random numbers and no floats: run anywhere, it
 writes the same bytes, and CI checks that (`cadexact.gen --check`).
 
-Values come in two tiers:
+Values come in three tiers:
 
-- **Tier A**: c0 + c1 π + c2 π² with rational coefficients. 95% of volumes. Each has a
+- **Tier A**: c0 + c1 π + c2 π² with rational coefficients. 80% of volumes. Each has a
   Lean theorem.
-- **Tier B**: values with a square root or an arctangent (lens-shaped overlaps, three
-  crossing cylinders). Certified by the interval arithmetic only.
+- **Tier B**: values with a square root, an arctangent or an arcsine (lens-shaped overlaps,
+  three crossing cylinders, slots in round faces). Certified by the interval arithmetic only.
+- **Tier P**: values with no elementary closed form (two crossing cylinders of unequal
+  radius are an elliptic integral). The expected value is `between(lo, hi)`: two exact
+  numbers and a proof that the true value lies between them. The proof is by hand, in
+  docs/DERIVATIONS.md; a volume enclosure is never more than 20 tolerance bands wide and
+  usually under a thousandth of one. Tier P exists so that a singular case can have neighbours: the
+  equal-radius crossing has a closed form, and radius + 0.00001 does not.
 
 ## 4. Tolerance is part of the question
 
@@ -185,6 +191,8 @@ is shown to be wrong, never to match a program.
 | primitive | box, cylinder, sphere, cone, torus | surface construction, seams and poles, mass properties, extreme proportions |
 | boolean | hole, blind, boss | face-face intersection in general position; imprint and merge |
 | intersection | steinmetz, steinmetz3, napkin, torus_half, cap, lens | surface-surface intersection: singular curves, curves through tangent points, a curve shrinking to a point |
+| intersection | isect.cyl_angle, cyl_ratio, cyl_offset, viviani, cone_ball, torus_plane | the same pairs swept through the singular case by one number: crossing angle down to 4.3°, radius ratio through 1, axis offset to 0, a tangent point moved in and out, a cone's apex inside a sphere, a plane tangent to a torus along a circle |
+| seam | slot_cyl, pole_notch, torus_meridian | cuts placed at and next to a round face's seam and a sphere's poles, at 0°, 90°, 180° and 270° |
 | contact | wall, boss, flush, edge, void, coaxial, ball | coincidence and tangency detection, zero-thickness walls, non-manifold results, voids |
 | blend | fillet_edges, fillet_all, fillet_rim, chamfer_edge, chamfer_rim | rolling-ball blends, vertex blends, faces consumed by a blend, limits |
 | offset | shell_box, shell_sphere, shell_cylinder, face | offsetting, self-intersection as the offset reaches the medial surface |
@@ -193,9 +201,11 @@ is shown to be wrong, never to match a program.
 | interaction | combo.fillet_shell | two features in both orders: an offset of a blended skin, a blend beside a cavity |
 | validation | refuse.input | input checking: the program must say no |
 
-The corpus is small on purpose and should grow in breadth, not in repeats. Within a
-family every item differs from its neighbour in one thing, so more items of the same
-family find nothing new. What is thin is **interaction**: one family so far. Pairs of
+The corpus should grow by new axes, not by repeats. Within a family every item differs
+from its neighbour in one thing; a new family for the same surface pair is worth having
+when it moves a different number through the singular case (angle, radius ratio, offset,
+seam position), because each of those is a different branch of an intersection routine.
+What is thin is **interaction**: one family so far. Pairs of
 features are where order effects live, and many pairs keep a closed form (an inward
 offset of a rounded block is a rounded block; a hole through a drafted block is a
 cylinder less two caps of a wedge). Those come next.
@@ -214,6 +224,7 @@ rebuilds (change a parameter and return: an orbit); assemblies.
 | the generator is deterministic | `cadexact.gen --check` in CI | exact |
 | each published bound is on the right side of its closed form | interval arithmetic on integers | exact, trusting `exact.py` |
 | the same, for Tier A | Lean 4 with Mathlib, one theorem per value | machine-checked, trusting nothing in this repository |
+| each Tier P enclosure contains the true value | a hand proof (docs/DERIVATIONS.md), integer quadrature (`quad.py`), and a 30-digit numerical integration run once when the family was written | by hand; not machine-checked |
 | the rules for join, cut, contact, move, turn, scale; the volumes of a ball and a block | Lean 4 with Mathlib | machine-checked |
 | each volume closed form is the volume of its reference solid | proven subdivision brackets (wide) and numerical integration (0.4%) | numerical: catches a wrong formula, not a wrong 6th digit |
 | the same, formally | not done | open |

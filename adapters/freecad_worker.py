@@ -91,7 +91,8 @@ def tool_of(st):
         s = [F(x) for x in st["size"]]
         return Part.makeBox(s[0], s[1], s[2], P(st["min"]))
     if op == "cylinder":
-        return Part.makeCylinder(F(st["r"]), F(st["h"]), P(st["base"]), AXES[st["axis"]])
+        return Part.makeCylinder(F(st["r"]), F(st["h"]), P(st["base"]),
+                                 AXES[st["axis"]] if isinstance(st["axis"], str) else P(st["axis"]))
     if op == "cone":
         return Part.makeCone(F(st["r0"]), F(st["r1"]), F(st["h"]), P(st["base"]), AXES[st["axis"]])
     if op == "sphere":
@@ -287,7 +288,29 @@ def observe(build):
                    "max": [max(b.XMax for b in bbs), max(b.YMax for b in bbs), max(b.ZMax for b in bbs)]}
     obs["valid"] = bool(all(b.isValid() for b in bodies.values())
                         and all(s.isValid() and all(sh.isClosed() for sh in s.Shells) for s in sols))
+    if os.environ.get("OC_MESH"):
+        write_mesh(sols, obs, os.environ["OC_MESH"])
     return obs
+
+
+def write_mesh(sols, obs, path):
+    """The program's own triangulation of every body, as an OBJ file for the adapter to
+    measure. The chord is 1e-5 of the body's size: fine enough to tell a wrong body from
+    a wrong volume report."""
+    size = max(obs["bbox"]["max"][i] - obs["bbox"]["min"][i] for i in range(3))
+    chord = max(size * 1e-5, 1e-9)
+    try:
+        lines, base = [], 1
+        for s in sols:
+            pts, tris = s.tessellate(chord)
+            lines.extend("v %r %r %r" % (p.x, p.y, p.z) for p in pts)
+            lines.extend("f %d %d %d" % (a + base, b + base, c + base) for a, b, c in tris)
+            base += len(pts)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        obs["mesh_chord"] = chord
+    except Exception as e:  # no mesh is an observation too
+        obs["mesh_error"] = ("%s: %s" % (type(e).__name__, e))[:200]
 
 
 def main():
