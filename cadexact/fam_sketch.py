@@ -265,7 +265,9 @@ def sketch_taper(shape, a, b, s, g):
             % (what, fmt(h), fmt(s)))
     if g < 0:
         text += ": the walls would meet below the top, the profile being %s narrower than one that closes there." % fmt(-g)
-        return Core("sketch.taper", "sketch", params, text, build, "invalid" if g < -TAU else "convention")
+        # Not `invalid`: the pyramid that closes below the asked height is a solid, and whether it
+        # answers the request is a judgement, not mathematics.
+        return Core("sketch.taper", "sketch", params, text, build, "convention")
     text += ", so the top is %s wide." % fmt(g) if g else ", so the walls meet exactly at the top."
     L = sqrt(1 + s * s) * h
     klass = "degenerate" if g == 0 else "subtol" if g <= TAU else "regular"
@@ -458,7 +460,9 @@ def sketch_sweep_bend(r, l, g):
     text = ("A disc of radius %s swept along a path in the plane z = 0: %s along +x from the origin, a quarter "
             "turn to the left of radius %s, then %s along +y." % (fmt(r), fmt(l), fmt(rb), fmt(l)))
     if g < 0:
-        return Core("sketch.sweep_bend", "sketch", params, text, build, "invalid" if g < -TAU else "convention")
+        # Not `invalid`: the set of points the disc passes over is a solid. It has no closed-form
+        # volume here, so the item is not scored.
+        return Core("sketch.sweep_bend", "sketch", params, text, build, "convention")
     length = 2 * l + PI * rb / 2
     ref = S.union(S.cyl(r, l, axis="+x"), _quarter((l, rb), rb, r, 1, -1), S.cyl(r, l, base=(l + rb, rb, 0), axis="+y"))
     klass = "degenerate" if g == 0 else "subtol" if g <= TAU else "regular"

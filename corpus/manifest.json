@@ -1,10 +1,10 @@
 {
   "counts": {
     "class": {
-      "convention": 135,
+      "convention": 139,
       "degenerate": 648,
       "empty": 66,
-      "invalid": 36,
+      "invalid": 32,
       "nonmanifold": 205,
       "regular": 6526,
       "subtol": 2376
@@ -132,8 +132,8 @@
   },
   "items": 9992,
   "relative_allowance": "0.000000001",
-  "scored": 9857,
-  "sha256": "573a916fd5032bfb02009d77350cbba797bf9c91d74348f1ef32425754d5bdff",
+  "scored": 9853,
+  "sha256": "2f79182e5b3d045bba12b5179786a83a5df4f68ab710fba35ac1dcd74bdc4688",
   "size_box_mm": "500000",
   "tier_A": 7432,
   "tier_B": 1353,
