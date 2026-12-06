@@ -1,0 +1,25 @@
+{
+  "freecad": {
+    "name": "FreeCAD",
+    "url": "https://www.freecad.org",
+    "versions": {
+      "1.1.4": {}
+    }
+  },
+  "solidcraft": {
+    "name": "SolidCraft",
+    "url": "https://github.com/tangency-labs/solidcraft",
+    "versions": {
+      "0.50.0": {"released": "2026-11-26"},
+      "0.51.0": {"released": "2026-11-27", "prerelease": true},
+      "0.51.1": {"released": "2026-11-27"},
+      "0.51.2": {"released": "2026-11-28"},
+      "0.52.0": {"released": "2026-11-29"},
+      "0.53.0": {"released": "2026-11-30"},
+      "0.54.0": {"released": "2026-12-02", "prerelease": true},
+      "0.54.1": {"released": "2026-12-02"},
+      "0.55.0": {"released": "2026-12-04"},
+      "0.56.0": {"released": "2026-12-05"}
+    }
+  }
+}

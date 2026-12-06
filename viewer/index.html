@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CAD stress corpus viewer</title>
+<title>CAD's last stand: the expected shapes</title>
 <style>
   :root { --bg:#f6f6f4; --panel:#ffffff; --ink:#1c1c1a; --muted:#6a6a64; --line:#d9d9d3; --accent:#2f6fb3; --sel:#e6eef8; }
   @media (prefers-color-scheme: dark) {
@@ -45,7 +45,7 @@
 </head>
 <body>
 <div id="side">
-  <h1>CAD stress corpus</h1>
+  <h1>CAD's last stand <a id="back" href="../" style="display:none; font-weight:400; font-size:12px; margin-left:8px">Results</a></h1>
   <p class="sub">Each picture is the item's reference solid, traced straight from its definition as unions, cuts and intersections of simple solids. No CAD program drew it.</p>
   <div id="filters">
     <select id="fSub"></select>
@@ -284,6 +284,9 @@ function select(it) {
   if (e.bodies !== undefined) row("bodies", esc(e.bodies));
   for (const k of Object.keys(e.measures || {})) row(esc(k), "<code>" + esc(e.measures[k].exact) + "</code>");
   if (it.overlap) row("", "the two bodies overlap: the picture is their union, the volume is their sum");
+  const codes = results && results.items[it.id];
+  if (codes) row("programs", results.runs.map((label, k) => codes[k] === "-" ? "" :
+    '<span class="tag">' + esc(label) + ": " + esc(results.verdicts[parseInt(codes[k], 36)]) + "</span>").join("") || "not run");
   row("build", (it.build || []).map(s => "<code>" + esc(stepText(s)) + "</code>").join("<br>"));
   $("info").innerHTML = "<h2>" + esc(it.id) + "</h2><div><span class='tag'>" + esc(it.subsystem) + "</span><span class='tag'>" + esc(it["class"]) +
     "</span><span class='tag'>size " + esc(it.axes.scale) + "</span><span class='tag'>" + esc(it.axes.pose) + "</span></div><p class='brief'>" + esc(it.brief) + "</p><table>" + rows + "</table>";
@@ -316,6 +319,12 @@ function refresh() {
   }
   if (current) for (const b of list.children) b.classList.toggle("on", b.dataset.id === current.id);
 }
+let results = null;
+// On the published site, what each program did on each item (built by cadexact.site).
+fetch("../data/item-results.json").then(r => r.ok ? r.json() : null).then(d => {
+  if (!d) return;
+  results = d; $("back").style.display = "inline"; if (current) select(current);
+}).catch(() => {});
 function load(text) {
   items = text.split("\n").filter(Boolean).map(l => JSON.parse(l));
   const fill = (sel, label, key) => { const vals = [...new Set(items.map(i => i[key]))].sort();

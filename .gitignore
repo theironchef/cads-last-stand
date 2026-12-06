@@ -5,3 +5,4 @@ lean/.lake/
 results/_*
 *.tmp
 *.partial
+_site/

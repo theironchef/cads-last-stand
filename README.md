@@ -71,6 +71,23 @@ python -m http.server          # in the repository folder
 
 Drag to turn, wheel to zoom, and use *Cut away* to look inside hollow parts.
 
+## The site
+
+`python -m cadexact.site` writes a static site into `_site/`: a results page with every
+program's pass rate version by version (all scored items, regular items, defects by kind,
+by subsystem and by family), and the viewer above with what each program did on the item
+you are looking at. Every file in `results/` is judged again with today's corpus, so the
+site shows what `python -m cadexact.judge` prints.
+
+```
+python -m cadexact.site
+python -m http.server --directory _site
+```
+
+`.github/workflows/pages.yml` builds the same site on every push to `main` and publishes it
+with GitHub Pages. To add a program or a version, commit `results/<program>-<version>.jsonl`;
+`results/runs.json` holds display names and release dates.
+
 ## Layout
 
 | | |
@@ -92,6 +109,7 @@ Drag to turn, wheel to zoom, and use *Cut away* to look inside hollow parts.
 | `lean/` | Lean 4 + Mathlib: enclosures of every Tier A value, and the laws |
 | `adapters/` | the adapter contract and adapters |
 | `viewer/` | a web page that draws each item from its reference solid |
+| `cadexact/site.py`, `site/` | the static results site and its page |
 | `results/` | raw observations, one file per program and version |
 | `docs/DERIVATIONS.md` | where each closed form comes from |
 
