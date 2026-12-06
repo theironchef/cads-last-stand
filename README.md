@@ -1,4 +1,4 @@
-# cad-stress-corpus
+# cads-last-stand
 
 **CAD's last stand.** A stress corpus for CAD programs in which every answer is known
 exactly.
