@@ -4,26 +4,26 @@ Each file here is what one program did on the corpus: raw observations, no verdi
 Judge them with today's corpus:
 
 ```
-python -m cadexact.judge results/solidcraft-0.56.0.jsonl results/freecad-1.1.4.jsonl
+python -m cadexact.judge results/solidcraft-0.57.0.jsonl results/freecad-1.1.4.jsonl
 python -m cadexact.history results/solidcraft-*.jsonl
 ```
 
 The numbers below are those commands' output on corpus 0.5.0 (9,992 items, 9,853 scored).
 
-| | SolidCraft 0.56.0 | FreeCAD 1.1.4 |
+| | SolidCraft 0.57.0 | FreeCAD 1.1.4 |
 |---|---|---|
 | scored items the adapter could express | 9,853 | 9,696 |
-| pass | 8,685 (88.1%) | 7,609 (78.5%) |
+| pass | 8,686 (88.2%) | 7,609 (78.5%) |
 | **defects** | 175 | 1,425 |
 | a wrong body | 5 | 647 |
 | a body the program's own check rejects, or that it cannot measure | 63 | 560 |
 | the right body with a wrong number reported for it | 103 | 215 |
 | no answer in 120 s | 4 | 3 |
-| **capability gaps**: a valid request refused, or nothing built | 993 | 662 |
+| **capability gaps**: a valid request refused, or nothing built | 992 | 662 |
 | skipped: no command for the step | 0 | 157 |
 | area agrees, on exact results | 4,698 of 4,702 | 4,681 of 4,681 |
-| centre of mass agrees | 1,276 of 1,280 | 1,301 of 1,336 |
-| bounding box agrees | 2,529 of 2,535 | 2,200 of 2,556 |
+| centre of mass agrees | 1,277 of 1,281 | 1,301 of 1,336 |
+| bounding box agrees | 2,530 of 2,536 | 2,200 of 2,556 |
 | exported mesh volume agrees | 4,396 of 4,396 (0.55.0) | 539 of 539 |
 | exported mesh is closed | 4,148 of 4,222 (0.55.0) | 426 of 438 |
 | volume digits reproduced, median | 15 | 15 |
@@ -36,17 +36,18 @@ The mesh rows for SolidCraft are from the 0.55.0 run, on the items kept from cor
 0.4.0. No run exported meshes for the feature chains.
 
 A refusal is a pass where the mathematics allows it and a gap where it does not. Of
-SolidCraft's 1,993 refusals, 970 are passes (862 of features thinner than the tolerance,
+SolidCraft's 1,983 refusals, 960 are passes (852 of features thinner than the tolerance,
 36 of contacts along a line or at a point, 40 of results that are empty, 32 of requests
-with no solid answer), 988 are gaps, and 35 are on unscored convention items.
+with no solid answer), 987 are gaps, and 36 are on unscored convention items.
 
-## Ten SolidCraft releases
+## Eleven SolidCraft releases
 
 Every results file is judged with today's corpus, so a row changes only when the program
 does.
 
 | version | asked | pass | | defects | wrong | invalid-body | mismeasured | hang | crash | gaps | skipped |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| 0.57.0 | 9,853 | 8,686 | 88.2% | 175 | 5 | 63 | 103 | 4 | 0 | 992 | 0 |
 | 0.56.0 | 9,853 | 8,685 | 88.1% | 175 | 5 | 63 | 103 | 4 | 0 | 993 | 0 |
 | 0.55.0 | 9,853 | 8,682 | 88.1% | 177 | 5 | 65 | 103 | 4 | 0 | 994 | 0 |
 | 0.54.1 | 9,853 | 8,689 | 88.2% | 168 | 35 | 18 | 111 | 4 | 0 | 996 | 0 |
@@ -60,26 +61,26 @@ does.
 
 "Asked" leaves out the items a version has no command for (skipped). Passes by subsystem:
 
-| subsystem | 0.50.0 | 0.51.0 | 0.51.1 | 0.51.2 | 0.52.0 | 0.53.0 | 0.54.0 | 0.54.1 | 0.55.0 | 0.56.0 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| assembly | 227/296 | 239/296 | 239/296 | 240/296 | 242/296 | 239/296 | 242/296 | 242/296 | 242/296 | 242/296 |
-| blend | 356/404 | 364/404 | 364/404 | 364/404 | 364/404 | 363/404 | 361/404 | 361/404 | 372/404 | 373/404 |
-| boolean | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 |
-| chain | 2259/2868 | 2388/2868 | 2388/2868 | 2388/2868 | 2388/2868 | 2416/2868 | 2475/2868 | 2475/2868 | 2475/2868 | 2475/2868 |
-| contact | 829/915 | 843/915 | 843/915 | 851/915 | 845/915 | 854/915 | 844/915 | 844/915 | 842/915 | 842/915 |
-| draft | 40/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 |
-| edit | 154/161 | 154/157 | 154/157 | 154/157 | 214/229 | 214/229 | 228/246 | 228/246 | 228/246 | 228/246 |
-| exchange | 80/91 | 84/91 | 84/91 | 85/91 | 85/91 | 83/91 | 83/91 | 83/91 | 82/91 | 84/91 |
-| feature | 53/60 | 56/60 | 56/60 | 56/60 | 56/60 | 56/60 | 56/60 | 56/60 | 56/60 | 56/60 |
-| interaction | 1033/1204 | 1084/1204 | 1084/1204 | 1084/1204 | 1096/1204 | 1104/1204 | 1121/1204 | 1121/1204 | 1121/1204 | 1122/1204 |
-| intersection | 1656/1979 | 1705/1979 | 1705/1979 | 1720/1979 | 1723/1979 | 1802/1979 | 1802/1979 | 1802/1979 | 1787/1979 | 1786/1979 |
-| mass | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 |
-| offset | 208/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 |
-| pattern | 280/320 | 291/320 | 291/320 | 300/320 | 300/320 | 300/320 | 301/320 | 301/320 | 301/320 | 301/320 |
-| primitive | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 |
-| seam | 368/428 | 372/428 | 372/428 | 372/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 |
-| sketch | 401/507 | 403/507 | 403/507 | 404/507 | 404/507 | 407/507 | 410/507 | 410/507 | 410/507 | 410/507 |
-| validation | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 |
+| subsystem | 0.50.0 | 0.51.0 | 0.51.1 | 0.51.2 | 0.52.0 | 0.53.0 | 0.54.0 | 0.54.1 | 0.55.0 | 0.56.0 | 0.57.0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| assembly | 227/296 | 239/296 | 239/296 | 240/296 | 242/296 | 239/296 | 242/296 | 242/296 | 242/296 | 242/296 | 242/296 |
+| blend | 356/404 | 364/404 | 364/404 | 364/404 | 364/404 | 363/404 | 361/404 | 361/404 | 372/404 | 373/404 | 373/404 |
+| boolean | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 |
+| chain | 2259/2868 | 2388/2868 | 2388/2868 | 2388/2868 | 2388/2868 | 2416/2868 | 2475/2868 | 2475/2868 | 2475/2868 | 2475/2868 | 2475/2868 |
+| contact | 829/915 | 843/915 | 843/915 | 851/915 | 845/915 | 854/915 | 844/915 | 844/915 | 842/915 | 842/915 | 844/915 |
+| draft | 40/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 |
+| edit | 154/161 | 154/157 | 154/157 | 154/157 | 214/229 | 214/229 | 228/246 | 228/246 | 228/246 | 228/246 | 228/246 |
+| exchange | 80/91 | 84/91 | 84/91 | 85/91 | 85/91 | 83/91 | 83/91 | 83/91 | 82/91 | 84/91 | 84/91 |
+| feature | 53/60 | 56/60 | 56/60 | 56/60 | 56/60 | 56/60 | 56/60 | 56/60 | 56/60 | 56/60 | 54/60 |
+| interaction | 1033/1204 | 1084/1204 | 1084/1204 | 1084/1204 | 1096/1204 | 1104/1204 | 1121/1204 | 1121/1204 | 1121/1204 | 1122/1204 | 1123/1204 |
+| intersection | 1656/1979 | 1705/1979 | 1705/1979 | 1720/1979 | 1723/1979 | 1802/1979 | 1802/1979 | 1802/1979 | 1787/1979 | 1786/1979 | 1786/1979 |
+| mass | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 |
+| offset | 208/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 |
+| pattern | 280/320 | 291/320 | 291/320 | 300/320 | 300/320 | 300/320 | 301/320 | 301/320 | 301/320 | 301/320 | 301/320 |
+| primitive | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 |
+| seam | 368/428 | 372/428 | 372/428 | 372/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 |
+| sketch | 401/507 | 403/507 | 403/507 | 404/507 | 404/507 | 407/507 | 410/507 | 410/507 | 410/507 | 410/507 | 410/507 |
+| validation | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 |
 
 Items that changed sides from one release to the next:
 
@@ -94,23 +95,27 @@ Items that changed sides from one release to the next:
 | 0.54.0 | 0.54.1 | 0 | 0 |
 | 0.54.1 | 0.55.0 | 36 | 29 |
 | 0.55.0 | 0.56.0 | 2 | 5 |
+| 0.56.0 | 0.57.0 | 5 | 6 |
 
 `python -m cadexact.history` lists them by family, with what each item did before and
 after. Between 0.54.1 and 0.55.0 the wrong bodies fall from 35 to 5 and the bodies the
-program's own check rejects rise from 18 to 65.
+program's own check rejects rise from 18 to 65. Between 0.56.0 and 0.57.0 five items
+that were built are refused: a draft and a hole together (2), a counterbore as deep as
+its through hole (2) and two cubes that overlap along a bar 0.00002 wide (1).
 
 Every item that got no answer in 120 s was run again, two processes at a time, and the
 second observation replaced the first. The first pass ran with more processes on a
 machine that was also building, and many of its timeouts were the load: 0.50.0 went from
-51 to 26, 0.56.0 from 13 to 4. The hang column counts the scored items that were left.
+51 to 26, 0.56.0 from 13 to 4. 0.57.0 was run three at a time; its 4 timeouts timed out
+again. The hang column counts the scored items that were left.
 
 ## What the runs say about the corpus
 
-- **No disputes.** There is no scored item on which SolidCraft 0.56.0 and FreeCAD 1.1.4
+- **No disputes.** There is no scored item on which SolidCraft 0.57.0 and FreeCAD 1.1.4
   give the same volume and the corpus calls it wrong.
 - **Area and centre of mass.** These closed forms are derived by hand and not otherwise
   cross-checked (DESIGN.md §11). SolidCraft reproduces the area on all but 4 of 4,702
-  exact results and the centre of mass on all but 4 of 1,280; FreeCAD reproduces the area
+  exact results and the centre of mass on all but 4 of 1,281; FreeCAD reproduces the area
   on all 4,681. That is evidence, not proof.
 - **Earlier runs corrected the corpus five times**, each for a reason that holds whatever
   any program does: the `far` placement no longer scales with the part; "small feature"
@@ -130,7 +135,7 @@ machine that was also building, and many of its timeouts were the load: 0.50.0 w
 
 Families are named as in `corpus/manifest.json`.
 
-**SolidCraft 0.56.0**
+**SolidCraft 0.57.0**
 
 - **Moments of inertia: 13 of 88.** The program computes them from its tessellation. On
   most bodies each moment is off by about 1 part in 10,000, more than the band allows; in
@@ -149,11 +154,11 @@ Families are named as in `corpus/manifest.json`.
 - **Wrong bodies (5)**: two parallel cylinders that overlap (3), one coaxial cut, and one
   body through a STEP round trip.
 - **No answer in 120 s (4)**: `chain.crown` (3) and a sphere against a torus (1).
-- **Capability gaps (993)**, the largest groups: `chain.chamfer_cap` (101); a tapered
+- **Capability gaps (992)**, the largest groups: `chain.chamfer_cap` (101); a tapered
   extrusion (66); two cylinders of nearly equal radius crossing (65); `chain.draft_tub`
   (60); `chain.crown` (47); `chain.tray` (42); a notch at a sphere's pole (32); Viviani's
   curve (31); shells of a box (28); holes in a shell (28); every edge rounded (27);
-  `chain.cone_boss` (25); drafts of a box (25); a draft and a hole together (22).
+  `chain.cone_boss` (25); drafts of a box (25); a draft and a hole together (24).
 - Every non-manifold contact (205), every empty result (66), every request with no solid
   answer (32), every primitive (69) and all but 27 of 2,376 sub-tolerance items pass.
 
