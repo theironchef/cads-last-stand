@@ -608,6 +608,7 @@ things limit the damage:
 2. a wrong formula shows up as every program disagreeing with the corpus in the same way,
    which `cadexact.judge` with two or more results files lists as a corpus dispute.
 
-Two unrelated kernels have been run (results/README.md). They reproduce the area on every
-exact result and the centre of mass on all but one, and there is no corpus dispute. That
-is evidence for the formulas, not proof.
+Two unrelated kernels have been run (results/README.md). One reproduces the area on every
+exact result and the other on all but 4 of 4,702; the centre of mass is reproduced on all
+but 4 of 1,280 by one and all but 35 of 1,336 by the other; and there is no corpus
+dispute. That is evidence for the formulas, not proof.
