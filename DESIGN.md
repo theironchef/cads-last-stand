@@ -170,9 +170,11 @@ kernels break.
   ±5e-5, ±5e-6, ±3e-6) and two more placements, `skew` and `skew+far`, a rotation that
   leaves no axis in a coordinate plane. Depth follows the mathematics: a family is deep
   when its swept number passes through a self-crossing or pinching intersection curve, a
-  tangency along a whole curve, a vanishing face or wall, or two features meeting. Half
-  of the corpus is in families at depth 2 or 3. Depth never changes an expected
-  value or a class.
+  tangency along a whole curve, a vanishing face or wall, or two features meeting. Depth
+  is also spent where a repeat asks something new: a feature applied to faces an earlier
+  feature made, rather than one more placement of a boolean between two primitives.
+  Three fifths of the corpus is in families at depth 2 or 3. Depth never changes an
+  expected value or a class.
 
 ## 7. Can the measurement see the fault?
 
@@ -236,6 +238,10 @@ is shown to be wrong, never to match a program.
 | interaction | combo.fillet_shell | two features in both orders: an offset of a blended skin, a blend beside a cavity |
 | interaction | combo.hole_shell, draft_hole, fillet_hole | a hole and a hollowing, a draft or a round, in both orders, moved until they touch and then overlap; where the order matters the other order's volume is a trap |
 | interaction | combo.cross_holes | two holes at right angles: radius ratio through 1, axes missing by a hair, walls touching at a point and then opening a window |
+| chain | chain.cup, chamfer_cap, cone_cap | a round or a chamfer on a cylinder or a cone, then a hollowing that has to offset it, in both orders: an offset torus that stays tangent to an offset cone, a blend or chamfer face that the offset shrinks to nothing |
+| chain | chain.boss, cone_boss, flange | four or five features on one turned part: rounds in an inside corner and on a rim, on a cylinder and on a cone, a hole, a chamfer, a pattern of holes, built in two orders that must agree; a flat face between two of them shrunk to nothing |
+| chain | chain.tray, mirror_tray, crown | rounds, then a hollowing, on a block: three orders with three answers; a round that runs over another round (torus and sphere corners) and its offset; thin walls mirrored and joined end to end |
+| chain | chain.draft_tub, pocket | a hollowing of drafted faces and a draft of a hollowed block, down to a knife edge; rounds in the inside corners of a pocket, around its floor loop, with a hole in the floor |
 | sketch | extrude, extrude_on, pocket_floor | profiles in a plane and their extrusion, one- and two-sided, on a face of a block; a pocket whose floor thins to nothing |
 | sketch | taper, revolve, revolve_axis | a tapered extrusion closing to an apex, a ridge or a tip; a revolve whose slit or wedge shrinks under the tolerance; a profile moved onto the axis of revolution and across it |
 | sketch | sweep, sweep_bend, loft, loft_top | a section along lines and arcs, a closed path, a tube; a bend as tight as the section, where the inner wall closes to a point; lofts to a smaller section, a shifted one, a point |
@@ -253,7 +259,12 @@ when it moves a different number through the singular case (angle, radius ratio,
 seam position), because each of those is a different branch of an intersection routine.
 Pairs of features are where order effects live, and many pairs keep a closed form (an
 inward offset of a rounded block is a rounded block; a hole through a drafted block is a
-cylinder less a part of a wedge). The interaction families are the place to add more.
+cylinder less a part of a wedge). Longer chains keep one too when the part stays a body
+of revolution or a prism with rounded corners: the chain families use exactly those two
+shapes (`cadexact/shapes.py`), and they are the place to add more. They exist because a
+corpus of booleans between primitives says little about a program that has improved its
+rounds, chamfers, hollowings and drafts: most parts are made by applying those to each
+other's faces.
 
 Not yet covered, with the exact answer each would use: profiles with spline edges (areas
 by Green's theorem: rational for Bézier curves); helices and threads; variable-radius

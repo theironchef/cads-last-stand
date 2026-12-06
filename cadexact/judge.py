@@ -244,6 +244,18 @@ def report(items, results, out=sys.stdout):
         name, len(passed), len(scored), 100.0 * len(passed) / max(1, len(scored)),
         sum(1 for r in rows if r[2]["verdict"] == "skipped"),
         sum(1 for r in rows if r[2]["pass"] is None and r[2]["verdict"] != "skipped")))
+    # the plain cases: nothing at or under the tolerance, nothing degenerate. A program can
+    # pass a sub-tolerance item by refusing it, so this is the stricter of the two rates.
+    regular = [r for r in scored if r[0]["class"] == "regular"]
+    fams = {}
+    for it, _, j in scored:
+        f = fams.setdefault(it["family"], [0, 0])
+        f[0] += 1
+        f[1] += bool(j["pass"])
+    w("regular items: %d of %d pass (%.1f%%); families with every scored item passing: %d of %d\n" % (
+        sum(1 for r in regular if r[2]["pass"]), len(regular),
+        100.0 * sum(1 for r in regular if r[2]["pass"]) / max(1, len(regular)),
+        sum(1 for n, p in fams.values() if n == p), len(fams)))
     verdicts = {}
     for _, _, j in rows:
         verdicts[j["verdict"]] = verdicts.get(j["verdict"], 0) + 1

@@ -182,6 +182,139 @@ in the gap. Whether the result is a solid is not, and that is the point.
   surface, by the divergence identity under isect.cyl_ratio); otherwise an upper bound is
   used for the band.
 
+## Feature chains
+
+Each chain.* item applies several features one after another, so every step works on
+faces an earlier step made. All the results are built from two shapes
+(`cadexact/shapes.py`).
+
+**Turned bodies.** A body of revolution about Z is a stack of pieces, each with radius
+r(z) over a height:
+
+- a cylinder, π r² h; a cone frustum, π h (r0² + r0 r1 + r1²) / 3, with side area
+  π (r0 + r1) √(h² + (r0 − r1)²);
+- a round on an outside corner, a piece of a torus with centre circle rc and tube ρ:
+  r(u) = rc + √(ρ² − u²), u the height above the tube's centre. Its volume from u0 to u1
+  is π [rc² Δu + 2 rc ∫√(ρ² − u²) du + ∫(ρ² − u²) du], with
+  ∫√(ρ² − u²) du = (u √(ρ² − u²) + ρ² asin(u/ρ)) / 2 and ∫(ρ² − u²) du = ρ² u − u³/3;
+  its area is 2π [rc ρ (asin(u1/ρ) − asin(u0/ρ)) + ρ Δu];
+- a round in an inside corner, r(u) = rc − √(ρ² − u²): the same with the middle term of
+  the volume and the last term of the area negated.
+
+For a quarter turn on the rim of a cylinder of radius R this gives what blend.fillet_rim
+removes, 2π [p² (R − p/2) − π p² (R − p)/4 − p³/3] (a square corner of side p less a
+quarter disc, turned about the axis): call it rim(R, p).
+
+**Pills.** An a × b × c block with its vertical edges rounded to ρ has plan area
+a b − (4 − π) ρ². Rounding one end loop of its edges to r2 ≤ ρ removes, along the four
+straight edges of total length 2 (a + b − 4ρ), a square corner less a quarter disc,
+(1 − π/4) r2² per unit of length; and around the four corner arcs, which together make
+one full turn about a corner's axis at radius ρ, exactly rim(ρ, r2). So
+pill(a, b, c; ρ, r2) = (a b − (4 − π) ρ²) c − (1 − π/4) r2² · 2 (a + b − 4ρ) − rim(ρ, r2).
+At r2 = ρ the corner pieces are eighths of a sphere.
+
+**Hollowing.** A hollowing to walls t moves every kept face inward by t along its normal
+and trims the moved faces against each other. For a convex body that is the set of points
+at least t from every kept face. A round of radius ρ > t becomes a round of radius ρ − t
+with the same centres; at t = ρ it shrinks to an edge, and for t > ρ the faces on either
+side of it meet in a sharp edge. A plane moves parallel to itself; a cone of slope s
+moves to the parallel cone, t √(1 + s²) further in at the same height.
+
+- **chain.cup** (cylinder R × h; bottom rim rounded to ρ; hollowed to t, top removed).
+  Outside: a quarter round with centre circle R − ρ, then a cylinder. Rounding first, the
+  cavity is the same shape with ρ − t for ρ and R − t for R, standing on the floor at
+  height t; for t ≥ ρ it is a plain cylinder π (R − t)² (h − t). Hollowing first, the
+  cavity is always the plain cylinder; that order is admitted when the round clears the
+  cavity's bottom corner, (ρ − t) √2 < ρ.
+- **chain.chamfer_cap** (cylinder; top rim chamfered d1 on the top face and d2 down the
+  side; hollowed to t, bottom removed). In the half plane (r, z) the chamfer is the line
+  d2 r + d1 z = d2 (R − d1) + d1 h. Moved inward by t it is
+  d2 r + d1 z = d2 (R − d1) + d1 h − t L, L = √(d1² + d2²). It meets the ceiling z = h − t
+  at r = R − d1 + t (d1 − L)/d2 and the wall r = R − t at z = h − d2 + t (d2 − L)/d1, so
+  the cavity is a cylinder with a smaller chamfer; the two meeting points coincide, and
+  the chamfer is gone, at t = d1 d2 / (d1 + d2 − L). Hollowing first leaves a plain
+  cylinder, admitted when the chamfer clears the cavity's corner, t (d1 + d2) > d1 d2.
+  Only chamfers with a rational L are used (3-4-5 and the like), so the cavity's
+  reference solid has rational sizes.
+- **chain.cone_cap** (frustum, radius r0 − s z; top rim rounded to ρ; hollowed to t,
+  bottom removed). With k = √(1 + s²), the round's tube centre is at height h − ρ and
+  radius rc = r0 − s (h − ρ) − ρ k (distance ρ from the cone and from the top). It
+  touches the cone at height h − ρ + ρ s/k, where the cone's normal (1, s)/k points, so
+  the outside is a frustum up to there and then the round from u = ρ s/k to u = ρ.
+  Rounding first, the cavity is the frustum r0 − t k − s z up to h − ρ + (ρ − t) s/k and
+  then a round of radius ρ − t about the same centre circle; the two still meet tangent
+  because both moved by t along the same normal. For t ≥ ρ, and when hollowing first, the
+  cavity is the plain frustum up to z = h − t. Hollowing first is admitted when the
+  cavity's corner, at radius r0 − t k − s (h − t), is closer than ρ to the tube's centre.
+  Slopes with a rational k are used (0.225, 0.75).
+- **chain.boss** (plate R0 × h0, boss r1 × h1; round ρ1 in the corner between them; round
+  ρ2 on the boss's top rim; hole of diameter d down the axis; chamfer c on the hole's top
+  rim). The corner round is an inside quarter round with centre circle r1 + ρ1 standing
+  on the plate; it adds π∫(r1 + ρ1 − √(ρ1² − u²))² du − π r1² ρ1. The top round removes
+  rim(r1, ρ2). The hole with its chamfer removes π (d/2)² (H − c) plus the frustum
+  d/2 → d/2 + c over the height c, H = h0 + h1. None of the four touches another as
+  long as h1 > ρ1 + ρ2, r1 + ρ1 ≤ R0 and d/2 + c ≤ r1 − ρ2, so the order does not matter.
+- **chain.tray** (block; vertical edges rounded to ρ; hollowed to t, top removed; hole of
+  radius r through the floor's middle). Round, hollow, drill: the cavity has plan area
+  (a − 2t)(b − 2t) − (4 − π)(ρ − t)² (sharp corners for t ≥ ρ) and depth c − t, and the
+  hole takes π r² t from the floor. Hollow, round, drill: the cavity is the plain block;
+  admitted when (ρ − t) √2 < ρ. Drill, round, hollow: the hole's wall is a face of the
+  body being hollowed, so a tube of outer radius r + t is left standing (as in
+  combo.hole_shell): V = outside − π r² c − (cavity − π (r + t)² (c − t)).
+- **chain.crown** (block; vertical edges rounded to ρ; top loop rounded to r2 ≤ ρ;
+  hollowed to t, bottom removed). Outside: pill(a, b, c; ρ, r2). The outside is convex, so
+  the cavity is its inward offset: pill(a − 2t, b − 2t, c − t; ρ − t, r2 − t), where a
+  radius that would be negative is 0. (The pill is the block shrunk by r2 from the sides
+  and the top, with corners ρ − r2, grown by a ball of radius r2; shrinking it by t undoes
+  t of the growing and, past r2, shrinks the core.) With t ≥ ρ the cavity is the block
+  (a − 2t)(b − 2t)(c − t), no round reaches it, and hollowing first gives the same solid;
+  hollowing first is admitted only then.
+- **chain.draft_tub** (block; four sides drafted by s about the bottom; hollowed to t,
+  top removed). Outside: c (a b − s c (a + b) + 4 s² c²/3), as draft.box. Drafting first,
+  the side x = s z moves to x = s z + t k, k = √(1 + s²), so the cavity at height z is
+  (A − 2 s z)(B − 2 s z) with A = a − 2 t k, B = b − 2 t k, from z = t to c:
+  A B (c − t) − s (A + B)(c² − t²) + 4 s² (c³ − t³)/3. Slopes with a rational k are used.
+  Hollowing first, the cavity is the block (a − 2t)(b − 2t)(c − t) and the draft thins
+  the walls to t − s c at the top. For s c > t the leaning faces are inside the cavity
+  above z* = t/s: the walls end in a knife edge there, nothing is left above it, and the
+  volume is the outside less (a − 2t)(b − 2t)(z* − t) and less the outside's own part
+  above z*.
+- **chain.pocket** (block; pocket wx × wy × p cut from the top; its vertical edges rounded
+  to ρ; its floor loop rounded to r2 ≤ ρ; hole of radius rh through its floor's middle).
+  The rounds are in inside corners, so the empty space is a pill upside down:
+  V = a b c − pill(wx, wy, p; ρ, r2) − π rh² (c − p). The hole stays on the flat of the
+  floor while rh ≤ min(wx, wy)/2 − r2, and then it does not matter whether it is drilled
+  before or after.
+- **chain.flange** (plate R0 × h0, boss r1 × h1; round ρ in the corner between them; n
+  holes of radius rh through the plate on a circle of radius Rc, one drilled and the rest
+  patterned). The corner round adds what it adds in chain.boss; each hole removes
+  π rh² h0. The holes stay on the flat of the plate while Rc − rh ≥ r1 + ρ and
+  Rc + rh < R0, and apart from each other while Rc sin(π/n) > rh, so neither the order
+  nor the count changes the formula. The reference solid is written for n = 4, where the
+  hole centres are rational.
+- **chain.cone_boss** (plate; a cone frustum on it, radius rb at the plate shrinking by s
+  per unit of height; round ρ1 in the corner; round ρ2 on the top rim; hole d down the
+  axis). With k = √(1 + s²): the corner round's tube centre is at height ρ1 above the
+  plate and at radius rc1 = rb − s ρ1 + ρ1 k, which is ρ1 outside the cone; it touches the
+  plate below its centre (u = −ρ1) and the cone at u = −ρ1 s/k, so it is an inside round
+  over that range: a quarter turn less the cone's angle atan s. The top round is the one of
+  chain.cone_cap: centre circle rc2 = rb − s (h1 − ρ2) − ρ2 k at height ρ2 below the top,
+  from u = ρ2 s/k to ρ2. Between them the cone runs from height ρ1 (1 − s/k) above the
+  plate to ρ2 (1 − s/k) below the top. The hole removes π (d/2)² (h0 + h1) and stays on
+  the top flat while d/2 ≤ rc2.
+- **chain.mirror_tray** (an a × b × c block on X ≥ 0; its two vertical edges at X = a
+  rounded to ρ; hollowed to t with the top and the face X = 0 removed; mirrored across
+  X = 0 and joined). The half's cavity runs out through the face X = 0, so the joined
+  body is the tray of chain.tray with length 2a and no hole:
+  (2a b − (4 − π) ρ²) c − ((2a − 2t)(b − 2t) − (4 − π)(ρ − t)²)(c − t), sharp cavity
+  corners for t ≥ ρ. Mirroring the solid block first, then rounding its four edges and
+  hollowing, is the same solid. Hollowing and mirroring before rounding leaves the cavity
+  a plain block, admitted when (ρ − t) √2 < ρ.
+
+The chains' areas are exact for the turned bodies and for the drafted tub; the others
+carry an upper bound for the band (the skin of the block plus the skin of each convex
+hollow inside it), so their area is not scored.
+
 ## Intersections swept through a singular case
 
 Each of these takes one surface pair and moves one number through the value at which the

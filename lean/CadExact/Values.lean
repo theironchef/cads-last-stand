@@ -18,5 +18,13 @@ import CadExact.Values.P15
 import CadExact.Values.P16
 import CadExact.Values.P17
 import CadExact.Values.P18
+import CadExact.Values.P19
+import CadExact.Values.P20
+import CadExact.Values.P21
+import CadExact.Values.P22
+import CadExact.Values.P23
+import CadExact.Values.P24
+import CadExact.Values.P25
+import CadExact.Values.P26
 
-/-! 3770 values, one theorem each. -/
+/-! 5239 values, one theorem each. -/

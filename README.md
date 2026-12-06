@@ -8,9 +8,9 @@ form with certified decimal bounds. Nothing in the corpus was produced by a CAD 
 nothing depends on one, and the expected values contain no floating-point number.
 
 ```
-9,967 items   87 families   17 subsystems   3 sizes   6 placements
-9,834 with a known volume: 6,308 as c0 + c1·π + c2·π² (each with a Lean theorem), 1,662 with
-roots, arctangents or arcsines, 1,864 between proven bounds (no closed form exists)
+9,992 items   98 families   18 subsystems   3 sizes   6 placements
+9,859 with a known volume: 7,432 as c0 + c1·π + c2·π² (each with a Lean theorem), 1,353 with
+roots, arctangents or arcsines, 1,074 between proven bounds (no closed form exists)
 384 ask for more than a volume: six moments of inertia, or what two bodies share and how far apart they are
 91 are written to a STEP file and read back before they are measured
 tolerance 1e-5 mm   size box 1000 m   budget 10,000 items
@@ -32,9 +32,13 @@ right. This one can. [DESIGN.md](DESIGN.md) has the reasoning; the short version
   or a pyramid's apex must be built. A wrong body is never accepted.
 - **One parameter moves at a time**, through zero, densely around the tolerance, at three
   sizes and up to six placements.
-- **The hard cases get the items.** Three fifths of the corpus is in the families where
-  a surface pair goes singular: a tangency along a whole circle, an intersection curve
-  that crosses itself, a sliver that vanishes, two features that run into each other.
+- **The hard cases get the items.** Three quarters of the corpus is in two kinds of
+  family. In one a surface pair goes singular: a tangency along a whole circle, an
+  intersection curve that crosses itself, a sliver that vanishes. In the other, the
+  feature chains, rounds, chamfers, shells, drafts, holes, patterns and mirrors are
+  stacked on one part in more than one order, and one of them is pushed to the point
+  where it stops fitting: a wall as thick as the round inside it, a round that reaches
+  the next feature.
 - **Programs are observed, not graded by their adapter.** Verdicts are computed from raw
   observations and recomputed when the corpus is corrected.
 
@@ -77,6 +81,7 @@ Drag to turn, wheel to zoom, and use *Cut away* to look inside hollow parts.
 | `cadexact/solid.py` | reference solids and proven volume brackets |
 | `cadexact/numeric.py` | numerical integration, the one module with floats, used only to cross-check |
 | `cadexact/fam_*.py` | the families: recipe, reference solid and closed forms side by side |
+| `cadexact/shapes.py` | turned bodies and rounded blocks with their exact volumes: what the feature chains are made of |
 | `cadexact/depth.py` | how deep each family is built: where the 10,000-item budget goes |
 | `cadexact/quad.py` | proven bounds on the integrals that have no closed form |
 | `cadexact/gen.py` | the generator |
@@ -117,20 +122,21 @@ Drag to turn, wheel to zoom, and use *Cut away* to look inside hollow parts.
 | | how |
 |---|---|
 | the corpus is reproducible byte for byte | CI regenerates and compares |
-| every published bound encloses its closed form | integer interval arithmetic; for the 6,308 Tier A volumes and every other value of that form (3,770 theorems), Lean 4 with Mathlib |
+| every published bound encloses its closed form | integer interval arithmetic; for the 7,432 Tier A volumes and every other value of that form (5,239 theorems), Lean 4 with Mathlib |
 | every proven enclosure (Tier P) contains the true value | by hand, in docs/DERIVATIONS.md; **not** machine-checked |
 | the rules used in the derivations (join, cut, contact, move, turn, scale) | Lean 4 with Mathlib |
 | each volume formula matches its reference solid | proven brackets and numerical integration to 0.4% |
 | each moment of inertia matches its reference solid | numerical integration of the second moments, in every placement, to 1% of their sum |
 | the volume two overlapping bodies share | checked as a solid of its own where it is thick enough to sample |
-| area and centre-of-mass formulas | derived by hand; **not** cross-checked here |
+| area and centre-of-mass formulas | derived by hand; **not** cross-checked here. Most feature chains on blocks give only an upper bound on the area |
 | that a formula is the reference solid's volume, formally | **not done**; the ball and the block show the shape of it |
 
 See [DESIGN.md §11](DESIGN.md#11-what-is-verified-and-what-is-not) for the limits.
 
 ## Results
 
-Raw observations live in `results/`. Two programs have been run on all 9,967 items:
+Raw observations live in `results/`. Two programs were run on all 9,967 items of corpus
+0.4.0, the version before the feature chains were added:
 
 | | scored items it could be asked | pass | defects | valid requests refused |
 |---|---|---|---|---|

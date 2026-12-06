@@ -128,7 +128,11 @@ def chamfer(shape, st):
     # Part's chamfer takes two distances and no face. Build it both ways and keep the one
     # whose new edge on the d1 face is d1 from the picked edge.
     pe, pf = P(st["edges"][0]["point"]), P(st["d1_face"]["point"])
-    t = edges[0].tangentAt(edges[0].FirstParameter)
+    # the tangent at the picked point: on a curved edge it is not the tangent at the edge's start
+    try:
+        t = edges[0].tangentAt(edges[0].Curve.parameter(pe))
+    except Exception:
+        t = edges[0].tangentAt(edges[0].FirstParameter)
     u = pf - pe
     u = u - t * u.dot(t)
     u.normalize()
@@ -456,7 +460,17 @@ def run(build):
             b = bodies[st["body"]]
             m = b.mirror(P(st["plane"]["point"]), P(st["plane"]["normal"]))
             if st["join"]:
-                bodies[st["body"]] = checked(b.fuse(m), "the union")
+                # A body joined to its image has every face that crosses the plane in two
+                # halves. Refine it, as the Mirrored feature does by default, so that a later
+                # pick of such a face names the whole face.
+                joined = checked(b.fuse(m), "the union")
+                try:
+                    refined = joined.removeSplitter()
+                    if not refined.isNull() and refined.isValid():
+                        joined = refined
+                except Exception:
+                    pass
+                bodies[st["body"]] = joined
             else:
                 bodies[st["body"] + "_mirror"] = m
         elif op == "split":

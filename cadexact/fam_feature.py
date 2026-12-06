@@ -301,7 +301,7 @@ def offset_shell_cylinder(r, h, t):
                 "A cylinder of radius %s and height %s along Z hollowed to walls %s thick with its top "
                 "face removed." % (fmt(r), fmt(h), fmt(t)),
                 [cyl_step("A", (0, 0, 0), r, h),
-                 {"op": "shell", "body": "A", "t": D(t), "open": [pick((0, 0, h), r)]}],
+                 {"op": "shell", "body": "A", "t": D(t), "open": [pick((0, 0, h), min(r, h))]}],
                 ref=S.diff(S.cyl(r, h), S.cyl(ri, h - t, base=(0, 0, t))), volume=v, area=area,
                 bbox=((-r, -r, 0), (r, r, h)), stages=[v0, v], traps={"noop": v0},
                 deltas=[("cavity", S.cyl(ri, h - t, base=(0, 0, t)), PI * ri * ri * (h - t))],
