@@ -203,37 +203,40 @@ notes on the adapters).
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0.85.0 | 7,161 | 6,724 | 93.9% | 96.1% | 298 | 4.2% | 139 | 30 of 32 | 194 | 1.97% | 176 | 6 | 12 | 0 | 0 | 17 |
 | 0.84.0 | 7,161 | 6,724 | 93.9% | 96.1% | 298 | 4.2% | 139 | 30 of 32 | 195 | 1.98% | 177 | 6 | 12 | 0 | 0 | 17 |
+| 0.83.0 | 7,161 | 6,724 | 93.9% | 96.1% | 298 | 4.2% | 139 | 30 of 32 | 195 | 1.98% | 177 | 6 | 12 | 0 | 0 | 17 |
 
 Must-build items built exactly, by subsystem:
 
-| subsystem | 0.84.0 | 0.85.0 |
-|---|---|---|
-| assembly | 194/200 | 194/200 |
-| blend | 316/316 | 316/316 |
-| boolean | 33/33 | 33/33 |
-| chain | 2124/2220 | 2124/2220 |
-| contact | 501/502 | 501/502 |
-| draft | 40/64 | 40/64 |
-| edit | 188/188 | 188/188 |
-| exchange | 90/91 | 90/91 |
-| feature | 45/48 | 45/48 |
-| interaction | 792/800 | 792/800 |
-| intersection | 1124/1369 | 1124/1369 |
-| mass | 88/88 | 88/88 |
-| offset | 191/192 | 191/192 |
-| pattern | 185/188 | 185/188 |
-| primitive | 69/69 | 69/69 |
-| seam | 384/428 | 384/428 |
-| sketch | 360/365 | 360/365 |
-| validation |  |  |
+| subsystem | 0.83.0 | 0.84.0 | 0.85.0 |
+|---|---|---|---|
+| assembly | 194/200 | 194/200 | 194/200 |
+| blend | 316/316 | 316/316 | 316/316 |
+| boolean | 33/33 | 33/33 | 33/33 |
+| chain | 2124/2220 | 2124/2220 | 2124/2220 |
+| contact | 501/502 | 501/502 | 501/502 |
+| draft | 40/64 | 40/64 | 40/64 |
+| edit | 188/188 | 188/188 | 188/188 |
+| exchange | 90/91 | 90/91 | 90/91 |
+| feature | 45/48 | 45/48 | 45/48 |
+| interaction | 792/800 | 792/800 | 792/800 |
+| intersection | 1124/1369 | 1124/1369 | 1124/1369 |
+| mass | 88/88 | 88/88 | 88/88 |
+| offset | 191/192 | 191/192 | 191/192 |
+| pattern | 185/188 | 185/188 | 185/188 |
+| primitive | 69/69 | 69/69 | 69/69 |
+| seam | 384/428 | 384/428 | 384/428 |
+| sketch | 360/365 | 360/365 | 360/365 |
+| validation |  |  |  |
 
 Paired changes from one release to the next, on the items both were asked, counted as in
 the SolidCraft table above:
 
 | from | to | items both were asked | exact gained | exact lost | defects fixed | new defects |
 |---|---|---|---|---|---|---|
+| 0.83.0 | 0.84.0 | 9,836 | 0 | 0 | 0 | 0 |
 | 0.84.0 | 0.85.0 | 9,836 | 0 | 0 | 1 | 0 |
 
+- 0.83.0 to 0.84.0: no verdict changes.
 - 0.84.0 to 0.85.0: one defect fixed, `pattern.ring_touch.9f2c467749` (`subtol`), where
   0.84.0 leaves 3 of the 6 overlapping holes uncut. Each release gives its own answer
   again when the item is run again.
