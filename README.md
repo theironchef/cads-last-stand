@@ -155,11 +155,11 @@ See [DESIGN.md §11](DESIGN.md#11-what-is-verified-and-what-is-not) for the limi
 ## Results
 
 Raw observations live in `results/`. Two programs were run on all 9,992 items of corpus
-0.5.0, SolidCraft in eleven releases from 0.50.0 to 0.57.0:
+0.5.0, SolidCraft in twelve releases from 0.50.0 to 0.59.0:
 
 | on the 9,696 scored items both were asked | must-build items | built exactly | gaps | defects, all items |
 |---|---|---|---|---|
-| SolidCraft 0.57.0 | 7,077 | 5,956 (84.2%) | 969 (13.7%) | 175 of 9,696 (1.80%) |
+| SolidCraft 0.59.0 | 7,077 | 6,181 (87.3%) | 828 (11.7%) | 89 of 9,696 (0.92%) |
 | FreeCAD 1.1.4 | 7,077 | 5,374 (75.9%) | 645 (9.1%) | 1,425 of 9,696 (14.70%) |
 
 There is no single pass rate. A program may decline a request that mathematics lets it
@@ -170,7 +170,7 @@ body with a wrong number, or no answer). Items with more than one right answer a
 by what the program chose and are not scored. There is no item on which the two programs
 agree with each other against the corpus. This is not a ranking: the adapters differ, and
 both were written by the corpus's author. [results/README.md](results/README.md) has the
-breakdown, the eleven releases side by side, what each program fails on, and what the runs
+breakdown, the twelve releases side by side, what each program fails on, and what the runs
 changed in the corpus.
 
 ## Adding a family

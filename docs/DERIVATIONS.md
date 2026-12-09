@@ -609,6 +609,6 @@ things limit the damage:
    which `cadexact.judge` with two or more results files lists as a corpus dispute.
 
 Two unrelated kernels have been run (results/README.md). One reproduces the area on every
-exact result and the other on all but 4 of 4,702; the centre of mass is reproduced on all
-but 4 of 1,281 by one and all but 35 of 1,336 by the other; and there is no corpus
+exact result and the other on all but 4 of 4,894; the centre of mass is reproduced on all
+but 4 of 1,434 by one and all but 35 of 1,336 by the other; and there is no corpus
 dispute. That is evidence for the formulas, not proof.
