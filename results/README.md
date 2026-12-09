@@ -426,7 +426,12 @@ Families are named as in `corpus/manifest.json`.
   cuts (48); `chain.tray` (48) and `chain.mirror_tray` (24), whose shells fail where a
   round's radius is the wall's thickness or up to 0.3% more; notches at a sphere's pole
   (41); drafts of a box whose walls meet at the top (24); `chain.chamfer_cap` (12);
-  `chain.crown` (12).
+  `chain.crown` (12). One gap, in every release, depends on where the adapter draws a
+  sketch: `sketch.loft_top.469ec2f616` lofts to a square 0.00002 wide that the recipe
+  puts 15,000 from its plane's origin, and in a sketch with that origin MitCad finds no
+  region, so the adapter refuses it. Built by hand with the sketch's origin on the
+  square, MitCad finds the region, and the loft has the expected volume
+  (6,000,000,004,000) and area.
 - No answer took more than 16 s, and nothing crashed. Every must-build primitive, blend,
   boolean, edit and mass item is built exactly, and every non-manifold contact is
   answered in a way the corpus accepts.
@@ -464,8 +469,11 @@ Families are named as in `corpus/manifest.json`.
   cube 0.0002 wide put at the recipe's point and taken away again; the nearest within a
   quarter of the pick's margin is taken (for an edge, with any piece of it split at the
   point), and a point that finds none is refused in the adapter's words ("no edge at
-  the picked point"). Some steps are composed, and those rows test the commands named
-  here:
+  the picked point"; no item came to that). A sketch is drawn in the recipe's plane
+  with the plane's origin, and one in which MitCad finds no region is refused in the
+  adapter's words ("the sketch of the profile has 0 regions": 7 `sketch.loft_top`
+  items in every release, 6 of them `subtol`). Some steps are composed, and those rows
+  test the commands named here:
   - `sweep` of a disc or a ring: MitCad's Pipe along a sketch of the path; of a
     rectangle: its Sweep of a rectangle sketched square to the path at its start;
   - `hole`: its Hole, placed on a plane through the point, square to the direction;
