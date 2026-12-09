@@ -4,8 +4,9 @@ Each file here is what one program did on the corpus: raw observations, no verdi
 Judge them with today's corpus:
 
 ```
-python -m cadexact.judge results/solidcraft-0.59.0.jsonl results/freecad-1.1.4.jsonl
+python -m cadexact.judge results/solidcraft-0.59.0.jsonl results/freecad-1.1.4.jsonl results/mitcad-0.85.0.jsonl
 python -m cadexact.history results/solidcraft-*.jsonl
+python -m cadexact.history results/mitcad-*.jsonl
 ```
 
 The numbers below are those commands' output on corpus 0.5.0 (9,992 items, 9,853 scored).
@@ -29,20 +30,20 @@ A **defect** is a wrong body, a body the program's own check rejects, the right 
 a wrong number reported for it, a crash, or no answer in 120 s. No refusal can hide one.
 Its rate is over every scored item the program was asked.
 
-### The two programs on the same items
+### The three programs on the same items
 
-Only these figures compare like with like: both programs, on the 9,696 scored items that
-both adapters can express.
+Only these figures compare like with like: the three programs, on the 9,696 scored items
+that all three adapters can express.
 
-| | SolidCraft 0.59.0 | FreeCAD 1.1.4 |
-|---|---|---|
-| must-build items asked | 7,077 | 7,077 |
-| **built exactly** | 6,181 (87.3%) | 5,374 (75.9%) |
-| the same, every family weighing the same | 89.2% | 87.8% |
-| **gaps**: valid request refused, or nothing usable built | 828 (11.7%) | 645 (9.1%) |
-| defects among them | 68 (1.0%) | 1,058 (14.9%) |
-| must-refuse items refused | 31 of 31 | 19 of 31 |
-| **defects**, over all scored items asked | 89 of 9,696 (0.92%) | 1,425 of 9,696 (14.70%) |
+| | SolidCraft 0.59.0 | FreeCAD 1.1.4 | MitCad 0.85.0 |
+|---|---|---|---|
+| must-build items asked | 7,077 | 7,077 | 7,077 |
+| **built exactly** | 6,181 (87.3%) | 5,374 (75.9%) | 6,640 (93.8%) |
+| the same, every family weighing the same | 89.2% | 87.8% | 96.0% |
+| **gaps**: valid request refused, or nothing usable built | 828 (11.7%) | 645 (9.1%) | 298 (4.2%) |
+| defects among them | 68 (1.0%) | 1,058 (14.9%) | 139 (2.0%) |
+| must-refuse items refused | 31 of 31 | 19 of 31 | 29 of 31 |
+| **defects**, over all scored items asked | 89 of 9,696 (0.92%) | 1,425 of 9,696 (14.70%) | 194 of 9,696 (2.00%) |
 
 "Every family weighing the same" is the mean of each family's exact rate. The corpus
 holds many variants of some families and few of others, so the item-weighted figure
@@ -55,48 +56,56 @@ Where more than one answer is right, on the same items:
 |---|---|---|---|---|---|---|---|---|---|
 | `subtol` | SolidCraft 0.59.0 | 2,332 | 1,439 | 114 | 0 | 0 | 754 | 4 | 21 |
 | `subtol` | FreeCAD 1.1.4 | 2,332 | 1,707 | 1 | 0 | 0 | 273 | 17 | 334 |
+| `subtol` | MitCad 0.85.0 | 2,332 | 2,094 | 30 | 0 | 0 | 155 | 0 | 53 |
 | `nonmanifold` | SolidCraft 0.59.0 | 193 | 70 | 0 | 99 | 0 | 24 | 0 | 0 |
 | `nonmanifold` | FreeCAD 1.1.4 | 193 | 68 | 0 | 104 | 0 | 0 | 0 | 21 |
+| `nonmanifold` | MitCad 0.85.0 | 193 | 86 | 0 | 104 | 0 | 3 | 0 | 0 |
 | `empty` | SolidCraft 0.59.0 | 63 | 0 | 0 | 0 | 26 | 37 | 0 | 0 |
 | `empty` | FreeCAD 1.1.4 | 63 | 0 | 0 | 0 | 63 | 0 | 0 | 0 |
+| `empty` | MitCad 0.85.0 | 63 | 0 | 0 | 0 | 26 | 37 | 0 | 0 |
 
 ### Each program on everything its adapter can express
 
-| | SolidCraft 0.59.0 | FreeCAD 1.1.4 |
-|---|---|---|
-| must-build items asked | 7,174 | 7,077 |
-| **built exactly** | 6,263 (87.3%) | 5,374 (75.9%) |
-| the same, every family weighing the same | 88.9% | 87.8% |
-| **gaps**: valid request refused, or nothing usable built | 843 (11.8%) | 645 (9.1%) |
-| defects among them | 68 (0.9%) | 1,058 (14.9%) |
-| must-refuse items refused | 32 of 32 | 19 of 31 |
-| **defects**, over all scored items asked | 89 of 9,853 (0.90%) | 1,425 of 9,696 (14.70%) |
+| | SolidCraft 0.59.0 | FreeCAD 1.1.4 | MitCad 0.85.0 |
+|---|---|---|---|
+| must-build items asked | 7,174 | 7,077 | 7,161 |
+| **built exactly** | 6,263 (87.3%) | 5,374 (75.9%) | 6,724 (93.9%) |
+| the same, every family weighing the same | 88.9% | 87.8% | 96.1% |
+| **gaps**: valid request refused, or nothing usable built | 843 (11.8%) | 645 (9.1%) | 298 (4.2%) |
+| defects among them | 68 (0.9%) | 1,058 (14.9%) | 139 (1.9%) |
+| must-refuse items refused | 32 of 32 | 19 of 31 | 30 of 32 |
+| **defects**, over all scored items asked | 89 of 9,853 (0.90%) | 1,425 of 9,696 (14.70%) | 194 of 9,836 (1.97%) |
 
-| | SolidCraft 0.59.0 | FreeCAD 1.1.4 |
-|---|---|---|
-| a wrong body | 1 | 647 |
-| a body the program's own check rejects, or that it cannot measure | 57 | 560 |
-| the right body with a wrong number reported for it | 27 | 215 |
-| no answer in 120 s | 4 | 3 |
-| skipped: no command for the step | 0 | 157 |
-| area agrees, on exact results | 4,890 of 4,894 | 4,681 of 4,681 |
-| centre of mass agrees | 1,430 of 1,434 | 1,301 of 1,336 |
-| bounding box agrees | 2,622 of 2,628 | 2,200 of 2,556 |
-| exported mesh volume agrees | 4,396 of 4,396 (0.55.0) | 539 of 539 |
-| exported mesh is closed | 4,148 of 4,222 (0.55.0) | 426 of 438 |
-| volume digits reproduced, median | 15 | 15 |
+| | SolidCraft 0.59.0 | FreeCAD 1.1.4 | MitCad 0.85.0 |
+|---|---|---|---|
+| a wrong body | 1 | 647 | 176 |
+| a body the program's own check rejects, or that it cannot measure | 57 | 560 | 6 |
+| the right body with a wrong number reported for it | 27 | 215 | 12 |
+| no answer in 120 s | 4 | 3 | 0 |
+| skipped: no command for the step | 0 | 157 | 17 |
+| area agrees, on exact results | 4,890 of 4,894 | 4,681 of 4,681 | 5,238 of 5,242 |
+| centre of mass agrees | 1,430 of 1,434 | 1,301 of 1,336 | 1,658 of 1,660 |
+| bounding box agrees | 2,622 of 2,628 | 2,200 of 2,556 | 3,071 of 3,073 |
+| exported mesh volume agrees | 4,396 of 4,396 (0.55.0) | 539 of 539 | - |
+| exported mesh is closed | 4,148 of 4,222 (0.55.0) | 426 of 438 | - |
+| volume digits reproduced, median | 15 | 15 | 15 |
 
-This is not a ranking. The two adapters do not exercise the same things (see the notes),
-and both were written by the corpus's author. Times are not given: the runs shared one
-machine, and a time measured that way says little.
+This is not a ranking. The three adapters do not exercise the same things (see the
+notes), and all three were written by the corpus's author. FreeCAD and MitCad are both
+built on Open CASCADE, so a defect of that kernel can show in both. Times are not given:
+the runs shared one machine, and a time measured that way says little.
 
 The mesh rows for SolidCraft are from the 0.55.0 run, on the items kept from corpus
-0.4.0. No run exported meshes for the feature chains.
+0.4.0. No run exported meshes for the feature chains, and the MitCad adapter exports
+none: its wrong bodies are judged by the volume MitCad reports.
 
 Of SolidCraft's 1,779 refusals, 842 are gaps (valid must-build requests), 32 are the
 right answer to a request with no solid, 869 are accepted choices where more than one
 answer is right (793 of features thinner than the tolerance, 36 of contacts along a line
 or at a point, 40 of results that are empty), and 36 are on unscored convention items.
+Of MitCad 0.85.0's 636, 297 are gaps, 30 are the right answer to a request with no solid,
+198 are accepted choices (155 thinner than the tolerance, 3 contacts along a line or at a
+point, 40 empty results), and 111 are on unscored convention items.
 
 ## Fourteen SolidCraft releases
 
@@ -184,14 +193,61 @@ machine that was also building, and many of its timeouts were the load: 0.50.0 w
 time; their 4 timeouts, the same 4 items in each, timed out again. The hang column counts
 the scored items that were left.
 
+## MitCad releases
+
+Each file is judged with today's corpus, newest first. Releases before 0.81.0 have no
+`check_geometry` query, and there `valid` says only that every body is a solid (see the
+notes on the adapters).
+
+| version | must build | exact | | by family | gaps | | defects there | must refuse | defects, all asked | | wrong | invalid-body | mismeasured | hang | crash | skipped |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0.85.0 | 7,161 | 6,724 | 93.9% | 96.1% | 298 | 4.2% | 139 | 30 of 32 | 194 | 1.97% | 176 | 6 | 12 | 0 | 0 | 17 |
+
+Must-build items built exactly, by subsystem:
+
+| subsystem | 0.85.0 |
+|---|---|
+| assembly | 194/200 |
+| blend | 316/316 |
+| boolean | 33/33 |
+| chain | 2124/2220 |
+| contact | 501/502 |
+| draft | 40/64 |
+| edit | 188/188 |
+| exchange | 90/91 |
+| feature | 45/48 |
+| interaction | 792/800 |
+| intersection | 1124/1369 |
+| mass | 88/88 |
+| offset | 191/192 |
+| pattern | 185/188 |
+| primitive | 69/69 |
+| seam | 384/428 |
+| sketch | 360/365 |
+| validation |  |
+
+MitCad 0.85.0 was run three items at a time; no item took more than 16 s. It was run
+twice, before and after the adapter's picks were corrected (see "A margin wider than the
+gap" below), and on the 9,920 items the correction did not touch the two observations
+are the same in every field but the time.
+
 ## What the runs say about the corpus
 
-- **No disputes.** There is no scored item on which SolidCraft 0.59.0 and FreeCAD 1.1.4
-  give the same volume and the corpus calls it wrong.
+- **Disputes.** There is no scored item on which SolidCraft 0.59.0 and another program
+  give the same volume and the corpus calls it wrong. FreeCAD 1.1.4 and MitCad 0.85.0,
+  both built on Open CASCADE, agree with each other against the corpus on 13 items. On 12
+  the volume is right and both report the same wrong interference: a ball that overlaps
+  its socket by 0.00002 shares the whole ball with it (10), and two linked rings that
+  touch along a curve share a whole ring (2). On the thirteenth, a cylinder cut by a
+  coaxial one 0.00001 wider, both keep the half that should go as a second body. The
+  expected values were derived again by hand and stand: the ball and the block share a
+  shell 0.00002 thick, the rings' centre circles come no closer than 30, the sum of the
+  tube radii, and the wider cylinder covers the half it cuts.
 - **Area and centre of mass.** These closed forms are derived by hand and not otherwise
   cross-checked (DESIGN.md §11). SolidCraft reproduces the area on all but 4 of 4,894
   exact results and the centre of mass on all but 4 of 1,434; FreeCAD reproduces the area
-  on all 4,681. That is evidence, not proof.
+  on all 4,681; MitCad the area on all but 4 of 5,242 and the centre of mass on all but 2
+  of 1,660. That is evidence, not proof.
 - **Earlier runs corrected the corpus five times**, each for a reason that holds whatever
   any program does: the `far` placement no longer scales with the part; "small feature"
   cases are not built where they shrink to one tolerance while classed `regular`; a round
@@ -205,6 +261,13 @@ the scored items that were left.
   solid, with no closed-form volume here. Both were classed `invalid`, which is for
   requests with no solid at all. The 4 items are now `convention` and are not scored.
   No expected value was changed.
+- **A margin wider than the gap.** A pick's margin is meant as a lower bound on the
+  distance from the point to every other entity of its kind. In every `chain.pocket`
+  item the round of the pocket's floor picks its two long edges with a margin of 0.15 or
+  0.18 (at size 1) where the hole's rim is 0.03 to 0.13 away. A program that picks the
+  nearest edge is not misled. The MitCad adapter at first took every edge within a
+  quarter of the margin, so it rounded the rim as well, and 72 items failed; it was
+  changed to take the nearest before the runs published here. The margins are unchanged.
 
 ## What they say about the programs
 
@@ -258,6 +321,51 @@ Families are named as in `corpus/manifest.json`.
   patterns and all but 2 of 915 contacts.
 - Bounding boxes disagree on 356 exact bodies: the box it reports is not tight.
 
+**MitCad 0.85.0**
+
+- **Every defect was built again by hand** before these results were published: 36
+  items, two or three from each of the 17 groups below, written out as MitCad features
+  from the recipe with none of the adapter's code, gave the adapter's volume, body count,
+  check and interference to the last digit. Where a control could tell the program from
+  the adapter it was run too, and each points at the program; they are given below.
+- **Wrong bodies (176)**, judged by the volume MitCad reports, with no mesh to confirm
+  the body: two cylinders of nearly equal radius crossing (71) and Viviani cuts (65),
+  off by between 1 part in 10^8 and 7 in 10^4, more than the band allows (turning both
+  cylinders about their axes, which changes only where their seams lie, moves one such
+  intersection from 2 parts in 10^8 above the band to 1.4 parts in 10^8 below it); offset
+  cylinders (18), where the cut drops the bridge, 0.00002 or 0.0001 thick, that holds
+  the two halves together and leaves two bodies; a cylinder joined over a cone that lies
+  inside it (6), where MitCad warns that the shape "touches the bodies at most along an
+  edge or at a point", keeps the cone and makes the cylinder a second body (a box joined
+  over a smaller box inside it does the same); a disc cut by a ring of holes that
+  overlap (5), kept as one body, or with holes missing; every edge of a cube rounded
+  almost to a ball (4); a hole through a shell's floor that leaves the shell's volume in
+  two bodies (3); a cylinder cut by a coaxial one, which leaves the cut-off half as a
+  second body (1); a cone cut by a cylinder almost its width (1); and a round too large
+  for the part (2), built where the request has no solid. The coaxial cut, the shell's
+  hole and the subtol rings of holes are exact when the same features are built at the
+  origin; the cone's sliver is the right body measured wrong: built at the origin it
+  measures 5.02655e-5 (4.7 parts in 10^7 low), and after the rigid move that ends the
+  recipe 25 times that, with its area unchanged.
+- **Bodies its own check rejects (6)**: offset cylinders (5) and a cone's apex just
+  inside a ball (1), each with a face the check calls unorientable. Each passes the check
+  where it is built and fails it after the rigid move that ends the recipe.
+- **A wrong number for the right body (12)**: the interference of a ball that overlaps
+  its socket by a hair is the whole ball (10), and MitCad's own intersection of the two
+  gives the whole ball as well; that of linked rings that touch along a curve is a whole
+  ring (2), where at size 30 and at the origin it is 0 as it should be. FreeCAD reports
+  both the same way. Moments of inertia: 88 of 88. Two bodies: 284 of 296.
+- **Capability gaps (298)**, the largest groups: a box that touches the top of a torus or
+  misses it by up to 0.01 (64), refused on purpose (MitCad refuses a cut, join or
+  intersection that reaches no body; the corpus asks for the torus unchanged); Viviani
+  cuts (48); `chain.tray` (48) and `chain.mirror_tray` (24), whose shells fail where a
+  round's radius is the wall's thickness or up to 0.3% more; notches at a sphere's pole
+  (41); drafts of a box whose walls meet at the top (24); `chain.chamfer_cap` (12);
+  `chain.crown` (12).
+- No answer took more than 16 s, and nothing crashed. Every must-build primitive, blend,
+  boolean, edit and mass item is built exactly, and every non-manifold contact is
+  answered in a way the corpus accepts.
+
 ## Notes on the adapters
 
 - `adapters/solidcraft.py` drives the command-line tool, one process per item, and also
@@ -284,7 +392,39 @@ Families are named as in `corpus/manifest.json`.
   `move_face` and `vertex_chamfer` are skipped (157 items).
 - FreeCAD's meshes were exported only for items first judged `wrong`, at a chord of 1e-5
   of the body's size, with 90 s allowed.
+- `adapters/mitcad.py` drives MitCad's MCP server (`mitcad-cli mcp`, no window), one
+  process for each item, with the program's own JSON features and queries: one feature
+  per step, and a sketch before each sketched one, as a person would add them. An edge
+  or a face is picked by measuring, with the `measure` query, from each candidate to a
+  cube 0.0002 wide put at the recipe's point and taken away again; the nearest within a
+  quarter of the pick's margin is taken (for an edge, with any piece of it split at the
+  point), and a point that finds none is refused in the adapter's words ("no edge at
+  the picked point"). Some steps are composed, and those rows test the commands named
+  here:
+  - `sweep` of a disc or a ring: MitCad's Pipe along a sketch of the path; of a
+    rectangle: its Sweep of a rectangle sketched square to the path at its start;
+  - `hole`: its Hole, placed on a plane through the point, square to the direction;
+  - `roundtrip`: `model_export` to STEP, the model closed, `mitcad-cli import
+    --structure base --save` in another process, and the design it saves opened and
+    measured;
+  - inertia: the `properties` query's tensor at density 1, converted with the body's
+    volume over its mass and to the corpus's sign for the products; interference: the
+    `interference` query; clearance: `minimum_distance`.
+
+  `valid` is MitCad's `check_geometry` query (the geometry kernel's checker) together
+  with every body being a solid; releases before 0.81.0 have no such query, and there
+  `valid` says only that every body is a solid. A body MitCad builds and then cannot
+  measure is recorded as built and not valid. `bodies` counts the solid bodies as MitCad
+  lists and divides them. Each MitCad process may use 8 GB, and MitCad stops a command
+  that would pass 85% of it with an error, recorded as a refusal. The time limit is
+  120 s for the build, and 120 s again for the file round trip and for the measures.
+  MitCad refuses on purpose a cut, join or intersection that reaches no body (`the box
+  does not cut into any participant body`); where the corpus asks for the body
+  unchanged, that is a gap. MitCad's only corner chamfer is for sheet metal, and it has
+  no feature that cuts a solid's corner off by a plane, so `vertex_chamfer` is skipped
+  (17 items).
 - Each file up to SolidCraft 0.56.0, and FreeCAD's, joins two runs of one program: the
   items kept from corpus 0.4.0, and the feature chains added in 0.5.0. SolidCraft 0.57.0
-  and later were run on the whole corpus at once. All were run on Windows 11 with a limit
-  of 120 s per item, several processes at a time, on a machine that other work shared.
+  and later, and every MitCad release, were run on the whole corpus at once. All were run
+  on Windows 11 with a limit of 120 s per item, several processes at a time, on a machine
+  that other work shared.

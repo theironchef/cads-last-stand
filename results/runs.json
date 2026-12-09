@@ -6,6 +6,13 @@
       "1.1.4": {}
     }
   },
+  "mitcad": {
+    "name": "MitCad",
+    "url": "https://github.com/mitcad/Mitcad",
+    "versions": {
+      "0.85.0": {"released": "2026-12-09"}
+    }
+  },
   "solidcraft": {
     "name": "SolidCraft",
     "url": "https://github.com/tangency-labs/solidcraft",

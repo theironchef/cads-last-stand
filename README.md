@@ -155,24 +155,27 @@ See [DESIGN.md §11](DESIGN.md#11-what-is-verified-and-what-is-not) for the limi
 
 ## Results
 
-Raw observations live in `results/`. Two programs were run on all 9,992 items of corpus
-0.5.0, SolidCraft in fourteen releases from 0.50.0 to 0.59.0:
+Raw observations live in `results/`. Three programs were run on all 9,992 items of corpus
+0.5.0: SolidCraft in fourteen releases from 0.50.0 to 0.59.0, FreeCAD 1.1.4, and MitCad
+0.85.0:
 
-| on the 9,696 scored items both were asked | must-build items | built exactly | gaps | defects, all items |
+| on the 9,696 scored items all three were asked | must-build items | built exactly | gaps | defects, all items |
 |---|---|---|---|---|
 | SolidCraft 0.59.0 | 7,077 | 6,181 (87.3%) | 828 (11.7%) | 89 of 9,696 (0.92%) |
 | FreeCAD 1.1.4 | 7,077 | 5,374 (75.9%) | 645 (9.1%) | 1,425 of 9,696 (14.70%) |
+| MitCad 0.85.0 | 7,077 | 6,640 (93.8%) | 298 (4.2%) | 194 of 9,696 (2.00%) |
 
 There is no single pass rate. A program may decline a request that mathematics lets it
 decline, so the report gives three things apart: how many of the items that **must
 build** were built exactly, how many were **gaps** (a valid request refused), and how
 many **defects** it handed over (a wrong body, a body its own check rejects, the right
 body with a wrong number, or no answer). Items with more than one right answer are shown
-by what the program chose and are not scored. There is no item on which the two programs
-agree with each other against the corpus. This is not a ranking: the adapters differ, and
-both were written by the corpus's author. [results/README.md](results/README.md) has the
-breakdown, the fourteen releases side by side, what each program fails on, and what the runs
-changed in the corpus.
+by what the program chose and are not scored. SolidCraft agrees with no other program
+against the corpus; FreeCAD and MitCad, both built on Open CASCADE, agree with each other
+against it on 13 items, where the expected values were derived again and stand. This is
+not a ranking: the adapters differ, and all three were written by the corpus's author.
+[results/README.md](results/README.md) has the breakdown, each program's releases side by
+side, what each program fails on, and what the runs changed in the corpus.
 
 ## Adding a family
 
