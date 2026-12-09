@@ -200,8 +200,9 @@ Each file is judged with today's corpus, newest first. Releases before 0.81.0 ha
 notes on the adapters). From 0.76.0 to 0.85.0 the must-build items built exactly rise
 from 6,520 (91.0%) to 6,724 (93.9%), the gaps fall from 493 to 298 and the defects from
 213 to 194. Defects rise once, by 6 at 0.81.0, only because that release adds the check;
-18 items built exactly by one release are not by the next, 5 of them for the same
-reason, and each is listed below.
+18 must-build items built exactly by one release are not by the next, 5 of them for
+the same reason, and each is listed below, with 3 `subtol` items that a later release
+refuses, which the corpus allows.
 
 | version | must build | exact | | by family | gaps | | defects there | must refuse | defects, all asked | | wrong | invalid-body | mismeasured | hang | crash | skipped |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -271,7 +272,8 @@ the SolidCraft table above:
   top, and `isect.sphere_torus` (3, `nonmanifold`). 5 items built exactly are now refused:
   `isect.torus_plane` 5b01e066f7, 8a2f25c550, 9ab4e1de23 and fbc43afcb0 ("the box does
   not cut into any participant body") and `offset.shell_cylinder` 3922bdebfb ("the shell
-  produced an invalid shape").
+  produced an invalid shape"), and one `subtol` item built exactly is now refused, which
+  the corpus allows: `contact.apex` 725bc34ab4.
 - 0.80.0 to 0.81.0: 5 items built exactly are lost and 6 defects are new, all from the
   check that 0.81.0 adds, not from a change in what MitCad builds: the same 6 bodies,
   the same in every measure, which 0.80.0 had no query to check and 0.81.0's check
@@ -286,7 +288,9 @@ the SolidCraft table above:
   a new message that the cut "produced an invalid shape" where the tool meets a curved
   face on its seam: 1a6e4598dd, 2ac649a386, 524fb63111, 7c734fe0b1, ba1fc0a87e,
   c1b2499bb8, c6d024d1e2, cdc3bbbba7.
-- 0.83.0 to 0.84.0: no verdict changes.
+- 0.83.0 to 0.84.0: nothing that is counted changes; two `subtol` items built exactly
+  are now refused, which the corpus allows: `combo.hole_shell` d23d049db9 and
+  `isect.viviani` c33dc19821.
 - 0.84.0 to 0.85.0: one defect fixed, `pattern.ring_touch.9f2c467749` (`subtol`), where
   0.84.0 leaves 3 of the 6 overlapping holes uncut. Each release gives its own answer
   again when the item is run again.
