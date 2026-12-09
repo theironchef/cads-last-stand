@@ -268,8 +268,9 @@ the SolidCraft table above:
   (48) and `combo.draft_hole` (45), whose draft 0.79.0 refused ("the draft produced an
   invalid shape"), `bool.cap` (12), and one each of `contact.cyl_parallel`,
   `contact.torus_stack`, `isect.sphere_torus` and `isect.torus_cyl`; 8 defects fixed, now
-  refused: `sketch.taper` (5), where the taper closes the profile at or just below the
-  top, and `isect.sphere_torus` (3, `nonmanifold`). 5 items built exactly are now refused:
+  refused: `sketch.taper` (5), where the taper shrinks the circle to a point at the top
+  or to a radius of 0.00001 or less there, and `isect.sphere_torus` (3, `nonmanifold`).
+  5 items built exactly are now refused:
   `isect.torus_plane` 5b01e066f7, 8a2f25c550, 9ab4e1de23 and fbc43afcb0 ("the box does
   not cut into any participant body") and `offset.shell_cylinder` 3922bdebfb ("the shell
   produced an invalid shape"), and one `subtol` item built exactly is now refused, which
