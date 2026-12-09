@@ -204,38 +204,48 @@ notes on the adapters).
 | 0.85.0 | 7,161 | 6,724 | 93.9% | 96.1% | 298 | 4.2% | 139 | 30 of 32 | 194 | 1.97% | 176 | 6 | 12 | 0 | 0 | 17 |
 | 0.84.0 | 7,161 | 6,724 | 93.9% | 96.1% | 298 | 4.2% | 139 | 30 of 32 | 195 | 1.98% | 177 | 6 | 12 | 0 | 0 | 17 |
 | 0.83.0 | 7,161 | 6,724 | 93.9% | 96.1% | 298 | 4.2% | 139 | 30 of 32 | 195 | 1.98% | 177 | 6 | 12 | 0 | 0 | 17 |
+| 0.82.0 | 7,161 | 6,692 | 93.5% | 95.9% | 324 | 4.5% | 145 | 30 of 32 | 207 | 2.10% | 189 | 6 | 12 | 0 | 0 | 17 |
 
 Must-build items built exactly, by subsystem:
 
-| subsystem | 0.83.0 | 0.84.0 | 0.85.0 |
-|---|---|---|---|
-| assembly | 194/200 | 194/200 | 194/200 |
-| blend | 316/316 | 316/316 | 316/316 |
-| boolean | 33/33 | 33/33 | 33/33 |
-| chain | 2124/2220 | 2124/2220 | 2124/2220 |
-| contact | 501/502 | 501/502 | 501/502 |
-| draft | 40/64 | 40/64 | 40/64 |
-| edit | 188/188 | 188/188 | 188/188 |
-| exchange | 90/91 | 90/91 | 90/91 |
-| feature | 45/48 | 45/48 | 45/48 |
-| interaction | 792/800 | 792/800 | 792/800 |
-| intersection | 1124/1369 | 1124/1369 | 1124/1369 |
-| mass | 88/88 | 88/88 | 88/88 |
-| offset | 191/192 | 191/192 | 191/192 |
-| pattern | 185/188 | 185/188 | 185/188 |
-| primitive | 69/69 | 69/69 | 69/69 |
-| seam | 384/428 | 384/428 | 384/428 |
-| sketch | 360/365 | 360/365 | 360/365 |
-| validation |  |  |  |
+| subsystem | 0.82.0 | 0.83.0 | 0.84.0 | 0.85.0 |
+|---|---|---|---|---|
+| assembly | 194/200 | 194/200 | 194/200 | 194/200 |
+| blend | 316/316 | 316/316 | 316/316 | 316/316 |
+| boolean | 33/33 | 33/33 | 33/33 | 33/33 |
+| chain | 2124/2220 | 2124/2220 | 2124/2220 | 2124/2220 |
+| contact | 501/502 | 501/502 | 501/502 | 501/502 |
+| draft | 40/64 | 40/64 | 40/64 | 40/64 |
+| edit | 188/188 | 188/188 | 188/188 | 188/188 |
+| exchange | 90/91 | 90/91 | 90/91 | 90/91 |
+| feature | 45/48 | 45/48 | 45/48 | 45/48 |
+| interaction | 760/800 | 792/800 | 792/800 | 792/800 |
+| intersection | 1118/1369 | 1124/1369 | 1124/1369 | 1124/1369 |
+| mass | 88/88 | 88/88 | 88/88 | 88/88 |
+| offset | 191/192 | 191/192 | 191/192 | 191/192 |
+| pattern | 185/188 | 185/188 | 185/188 | 185/188 |
+| primitive | 69/69 | 69/69 | 69/69 | 69/69 |
+| seam | 392/428 | 384/428 | 384/428 | 384/428 |
+| sketch | 358/365 | 360/365 | 360/365 | 360/365 |
+| validation |  |  |  |  |
 
 Paired changes from one release to the next, on the items both were asked, counted as in
 the SolidCraft table above:
 
 | from | to | items both were asked | exact gained | exact lost | defects fixed | new defects |
 |---|---|---|---|---|---|---|
+| 0.82.0 | 0.83.0 | 9,836 | 40 | 8 | 12 | 0 |
 | 0.83.0 | 0.84.0 | 9,836 | 0 | 0 | 0 | 0 |
 | 0.84.0 | 0.85.0 | 9,836 | 0 | 0 | 1 | 0 |
 
+- 0.82.0 to 0.83.0: 40 must-build items built exactly that were not: `combo.hole_shell`
+  (32), whose shell 0.82.0 refused ("the offset faces do not close up"),
+  `isect.cyl_offset` (6) and `sketch.sweep_bend` (2), whose path returns to its start
+  and which 0.82.0 refused ("path: c3 closes on itself"); 12 defects fixed, all
+  `isect.cyl_offset`. 8 items built exactly are now refused, all `seam.pole_notch`, with
+  a new message that the cut "produced an invalid shape" where the tool meets a curved
+  face on its seam: 1a6e4598dd, 2ac649a386, 524fb63111, 7c734fe0b1, ba1fc0a87e,
+  c1b2499bb8, c6d024d1e2, cdc3bbbba7.
 - 0.83.0 to 0.84.0: no verdict changes.
 - 0.84.0 to 0.85.0: one defect fixed, `pattern.ring_touch.9f2c467749` (`subtol`), where
   0.84.0 leaves 3 of the 6 overlapping holes uncut. Each release gives its own answer
