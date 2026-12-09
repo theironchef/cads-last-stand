@@ -156,8 +156,8 @@ See [DESIGN.md §11](DESIGN.md#11-what-is-verified-and-what-is-not) for the limi
 ## Results
 
 Raw observations live in `results/`. Three programs were run on all 9,992 items of corpus
-0.5.0: SolidCraft in fourteen releases from 0.50.0 to 0.59.0, FreeCAD 1.1.4, and MitCad
-0.85.0:
+0.5.0: SolidCraft in fourteen releases from 0.50.0 to 0.59.0, FreeCAD 1.1.4, and MitCad in
+ten releases from 0.76.0 to 0.85.0:
 
 | on the 9,696 scored items all three were asked | must-build items | built exactly | gaps | defects, all items |
 |---|---|---|---|---|
