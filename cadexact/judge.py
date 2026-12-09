@@ -19,7 +19,8 @@ Verdicts for a built result:
   invalid-body  the program's own check says the body it built is not valid
 and otherwise: refused, crash, hang, skipped (the adapter cannot express the item, or
 gives none of the measures it asks for).
-An item passes when its verdict is in its `accept` list.
+A verdict is accepted when it is in the item's `accept` list. The report gives no single
+pass rate: see cadexact.metrics for the three groups it reports and why.
 """
 import json
 import os
@@ -229,7 +230,37 @@ def read_results(path):
         return [json.loads(l) for l in f if l.strip()]
 
 
+def summary_lines(t):
+    """The reported numbers of one tally (cadexact.metrics), as text lines."""
+    from .metrics import LATITUDE, KINDS, pct
+    b, r = t["build"], t["refuse"]
+    lines = [
+        "must build (regular and degenerate items; the only right answer is the solid): %d asked" % b["n"],
+        "  built exactly      %5d  %5.1f%%   (%.1f%% with every family weighing the same)" % (
+            b["exact"], pct(b["exact"], b["n"]), t["exact_by_family"]),
+        "  gaps               %5d  %5.1f%%   a valid request refused (%d) or nothing usable built" % (
+            b["gaps"], pct(b["gaps"], b["n"]), b["refused"]),
+        "  defects            %5d  %5.1f%%" % (b["defects"], pct(b["defects"], b["n"])),
+        "must refuse (no solid answer exists): %d of %d refused, %d built something" % (
+            r["refused"], r["n"], r["defects"]),
+        "defects, over all %d scored items asked: %d (%.2f%%): %s" % (
+            t["asked"], t["defects"], pct(t["defects"], t["asked"]),
+            ", ".join("%s %d" % (k, t["kinds"][k]) for k in KINDS)),
+        "more than one right answer (shown, not scored; only a defect counts):",
+    ]
+    for c in LATITUDE:
+        x = t["latitude"][c]
+        if x["n"]:
+            lines.append("  %-12s %4d asked: exact %d, snapped %d, split %d, empty %d, refused %d, "
+                         "not an accepted answer %d, defects %d" % (
+                             c, x["n"], x["exact"], x["snapped"], x["split"], x["empty"], x["refused"],
+                             x["unaccepted"], x["defects"]))
+    lines.append("skipped (the adapter has no command for the item): %d" % t["skipped"])
+    return lines
+
+
 def report(items, results, out=sys.stdout):
+    from . import metrics
     rows = []
     for obs in results:
         it = items.get(obs["id"])
@@ -238,39 +269,28 @@ def report(items, results, out=sys.stdout):
         rows.append((it, obs, judge(it, obs)))
     w = out.write
     name = results[0].get("adapter", "?") + " " + str(results[0].get("version", "")) if results else "?"
+    by_id = {it["id"]: (it, j) for it, _, j in rows}
+    t = metrics.tally(by_id)
+    w("%s\n" % name)
+    for line in summary_lines(t):
+        w(line + "\n")
     scored = [r for r in rows if r[2]["pass"] is not None and r[2]["verdict"] != "skipped"]
-    passed = [r for r in scored if r[2]["pass"]]
-    w("%s: %d of %d scored items pass (%.1f%%); %d skipped; %d recorded but not scored\n" % (
-        name, len(passed), len(scored), 100.0 * len(passed) / max(1, len(scored)),
-        sum(1 for r in rows if r[2]["verdict"] == "skipped"),
-        sum(1 for r in rows if r[2]["pass"] is None and r[2]["verdict"] != "skipped")))
-    # the plain cases: nothing at or under the tolerance, nothing degenerate. A program can
-    # pass a sub-tolerance item by refusing it, so this is the stricter of the two rates.
-    regular = [r for r in scored if r[0]["class"] == "regular"]
-    fams = {}
-    for it, _, j in scored:
-        f = fams.setdefault(it["family"], [0, 0])
-        f[0] += 1
-        f[1] += bool(j["pass"])
-    w("regular items: %d of %d pass (%.1f%%); families with every scored item passing: %d of %d\n" % (
-        sum(1 for r in regular if r[2]["pass"]), len(regular),
-        100.0 * sum(1 for r in regular if r[2]["pass"]) / max(1, len(regular)),
-        sum(1 for n, p in fams.values() if n == p), len(fams)))
     verdicts = {}
     for _, _, j in rows:
         verdicts[j["verdict"]] = verdicts.get(j["verdict"], 0) + 1
     w("verdicts: %s\n" % ", ".join("%s %d" % kv for kv in sorted(verdicts.items())))
-    for key in ("subsystem", "class"):
-        w("\nby %s\n" % key)
-        tab = {}
-        for it, _, j in scored:
-            t = tab.setdefault(it[key], [0, 0, 0])
-            t[0] += 1
-            t[1] += bool(j["pass"])
-            t[2] += j["verdict"] in FAILS
-        for k in sorted(tab):
-            n, p, bad = tab[k]
-            w("  %-14s %4d of %4d pass   %3d wrong, invalid, crash or hang\n" % (k, p, n, bad))
+    w("\nmust-build items by subsystem\n")
+    tab = {}
+    for it, _, j in scored:
+        if metrics.group(it) != "build":
+            continue
+        x = tab.setdefault(it["subsystem"], [0, 0, 0])
+        x[0] += 1
+        x[1] += bool(j["pass"])
+        x[2] += j["verdict"] in FAILS
+    for k in sorted(tab):
+        n, p, bad = tab[k]
+        w("  %-14s %4d of %4d exact   %3d defects   %3d gaps\n" % (k, p, n, bad, n - p - bad))
     sec = {}
     for _, _, j in rows:
         for k, v in j["secondary"].items():
@@ -286,11 +306,30 @@ def report(items, results, out=sys.stdout):
         w("\nvolume digits on exact results: median %d, lowest %d\n" % (dig[len(dig) // 2], dig[0]))
     fails = [r for r in scored if not r[2]["pass"]]
     if fails:
-        w("\nfailures\n")
+        w("\ngaps, defects and answers not accepted\n")
         for it, obs, j in fails:
             msg = (obs.get("message") or "").replace("\n", " ")[:110]
             w("  %-34s %-11s %-12s %s %s\n" % (it["id"], it["class"], j["verdict"], "; ".join(j["notes"]), msg))
     return rows
+
+
+def common_report(items, named_results, out=sys.stdout):
+    """The same numbers on the scored items every program was asked: the only figures
+    of two programs that are over the same items."""
+    from . import metrics
+    tabs = []
+    for name, results in named_results:
+        tabs.append((name, {o["id"]: (items[o["id"]], judge(items[o["id"]], o)) for o in results if o["id"] in items}))
+    common = None
+    for _, rows in tabs:
+        ids = set(metrics.asked(rows))
+        common = ids if common is None else common & ids
+    out.write("on the %d scored items every program was asked\n" % len(common))
+    for name, rows in tabs:
+        out.write("\n%s\n" % name)
+        for line in summary_lines(metrics.tally(rows, common)):
+            out.write(line + "\n")
+    return common
 
 
 def disputes(items, named_results, out=sys.stdout):
@@ -333,6 +372,7 @@ def main(argv):
         print()
         named.append((os.path.basename(path), results))
     if len(named) > 1:
+        common_report(items, named)
         disputes(items, named)
     return 0
 

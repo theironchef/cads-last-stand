@@ -8,7 +8,9 @@ Every results file is judged with today's corpus, so the numbers on the site are
 The site is plain files:
 
     index.html                 the results page (site/index.html)
-    data/summary.json          one row per program and version, by subsystem and by family
+    data/summary.json          one row per program and version (cadexact.metrics), the paired
+                               changes between versions, and the programs side by side on
+                               the items all of them were asked
     data/item-results.json     what each program did on each item, for the viewer
     viewer/index.html          the item viewer (viewer/index.html)
     corpus/items.jsonl         the corpus, which the viewer reads
@@ -24,9 +26,8 @@ import re
 import shutil
 import sys
 
-from .judge import FAILS, ROOT, judge, load_items, read_results
-
-KINDS = ("wrong", "invalid-body", "mismeasured", "hang", "crash")
+from . import metrics
+from .judge import ROOT, judge, load_items, read_results
 CODES = "0123456789abcdefghijklmnopqrstuvwxyz"
 
 
@@ -52,32 +53,34 @@ def judge_file(path, items):
     return rows
 
 
-def tally(rows):
-    """One version's numbers. `asked` is the scored items the program has a command for."""
-    asked = [r for r in rows.values() if r[1]["pass"] is not None and r[1]["verdict"] != "skipped"]
-    passed = [r for r in asked if r[1]["pass"]]
-    regular = [r for r in asked if r[0]["class"] == "regular"]
-    bad = [r for r in asked if r[1]["verdict"] in FAILS]
+def tally(rows, only=None):
+    """One version's numbers: see cadexact.metrics."""
+    return metrics.tally(rows, only)
 
-    def by(key):
-        tab = {}
-        for it, j in asked:
-            t = tab.setdefault(it[key], [0, 0])
-            t[0] += bool(j["pass"])
-            t[1] += 1
-        return {k: tab[k] for k in sorted(tab)}
 
-    return {
-        "asked": len(asked),
-        "pass": len(passed),
-        "regular": [sum(1 for r in regular if r[1]["pass"]), len(regular)],
-        "defects": len(bad),
-        "kinds": {k: sum(1 for r in bad if r[1]["verdict"] == k) for k in KINDS},
-        "gaps": len(asked) - len(passed) - len(bad),
-        "skipped": sum(1 for it, j in rows.values() if j["verdict"] == "skipped" and it.get("scored")),
-        "subsystems": by("subsystem"),
-        "families": by("family"),
-    }
+def compare(programs):
+    """The newest version of each program, tallied on the scored items every one of them
+    was asked, so the rates are over the same items."""
+    newest = [(name, version, rows) for name, (version, rows) in programs]
+    if len(newest) < 2:
+        return None
+    common = None
+    for _, _, rows in newest:
+        ids = set(metrics.asked(rows))
+        common = ids if common is None else common & ids
+    return {"items": len(common),
+            "rows": [dict({"name": name, "version": version}, **metrics.tally(rows, common))
+                     for name, version, rows in newest]}
+
+
+def item_label(item, j):
+    """What the viewer shows for one program on one item."""
+    v = j["verdict"]
+    if j["pass"] is None:
+        return "not scored"
+    if j["pass"] and v != "exact" and metrics.group(item) == "latitude":
+        return v + " (allowed)"
+    return v
 
 
 def build(paths, out_dir):
@@ -108,7 +111,7 @@ def build(paths, out_dir):
         },
         "programs": [],
     }
-    labels, columns = [], []
+    labels, columns, newest = [], [], []
     for program in sorted(programs):
         info = meta.get(program, {})
         runs = sorted(programs[program], key=lambda r: _key(r[0]))
@@ -117,12 +120,17 @@ def build(paths, out_dir):
             row = {"version": version}
             row.update(info.get("versions", {}).get(version, {}))
             row.update(tally(rows))
+            if entry["runs"]:
+                ch = metrics.changes(runs[len(entry["runs"]) - 1][1], rows)
+                row["changes"] = {k: (v if k == "both" else len(v)) for k, v in ch.items()}
             entry["runs"].append(row)
             labels.append("%s %s" % (entry["name"], version))
             columns.append(rows)
         summary["programs"].append(entry)
+        newest.append((entry["name"], runs[-1]))
+    summary["compare"] = compare(newest)
 
-    verdicts = ["pass"]
+    verdicts = ["exact"]
     per_item = {}
     for iid in sorted(items):
         cells = []
@@ -131,9 +139,7 @@ def build(paths, out_dir):
             if r is None or r[1]["verdict"] == "skipped":
                 cells.append("-")
                 continue
-            v = "pass" if r[1]["pass"] else r[1]["verdict"]
-            if r[1]["pass"] is None:
-                v = "unscored"
+            v = item_label(r[0], r[1])
             if v not in verdicts:
                 verdicts.append(v)
             cells.append(CODES[verdicts.index(v)])
@@ -170,8 +176,10 @@ def main(argv):
     summary = build(paths, out_dir)
     for p in summary["programs"]:
         for r in p["runs"]:
-            print("%-12s %-8s %5d of %5d pass (%.1f%%)" % (
-                p["name"], r["version"], r["pass"], r["asked"], 100.0 * r["pass"] / max(1, r["asked"])))
+            b = r["build"]
+            print("%-12s %-8s must build: %5d of %5d exact (%.1f%%), %4d gaps; defects %4d of %5d asked" % (
+                p["name"], r["version"], b["exact"], b["n"], metrics.pct(b["exact"], b["n"]),
+                b["gaps"], r["defects"], r["asked"]))
     print("site written to " + out_dir)
     return 0
 

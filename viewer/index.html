@@ -45,7 +45,8 @@
 </head>
 <body>
 <div id="side">
-  <h1>CAD's last stand <a id="back" href="../" style="display:none; font-weight:400; font-size:12px; margin-left:8px">Results</a></h1>
+  <h1>CAD's last stand</h1>
+  <p id="back" class="sub" style="display:none; padding-bottom:4px"><a href="../#report">Report</a> &nbsp;·&nbsp; <a href="../#history">History</a> &nbsp;·&nbsp; <b>Shapes</b></p>
   <p class="sub">Each picture is the item's reference solid, traced straight from its definition as unions, cuts and intersections of simple solids. No CAD program drew it.</p>
   <div id="filters">
     <select id="fSub"></select>
@@ -323,7 +324,7 @@ let results = null;
 // On the published site, what each program did on each item (built by cadexact.site).
 fetch("../data/item-results.json").then(r => r.ok ? r.json() : null).then(d => {
   if (!d) return;
-  results = d; $("back").style.display = "inline"; if (current) select(current);
+  results = d; $("back").style.display = "block"; if (current) select(current);
 }).catch(() => {});
 function load(text) {
   items = text.split("\n").filter(Boolean).map(l => JSON.parse(l));

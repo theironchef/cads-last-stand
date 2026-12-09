@@ -73,9 +73,10 @@ Drag to turn, wheel to zoom, and use *Cut away* to look inside hollow parts.
 
 ## The site
 
-`python -m cadexact.site` writes a static site into `_site/`: a results page with every
-program's pass rate version by version (all scored items, regular items, defects by kind,
-by subsystem and by family), and the viewer above with what each program did on the item
+`python -m cadexact.site` writes a static site into `_site/`, three parts under one
+navigation: the **report** on the newest version of each program (and the programs side
+by side on the items all of them were asked), the **history** of every version, and the
+**shapes** viewer above with what each program did on the item
 you are looking at. Every file in `results/` is judged again with today's corpus, so the
 site shows what `python -m cadexact.judge` prints.
 
@@ -156,13 +157,17 @@ See [DESIGN.md §11](DESIGN.md#11-what-is-verified-and-what-is-not) for the limi
 Raw observations live in `results/`. Two programs were run on all 9,992 items of corpus
 0.5.0, SolidCraft in eleven releases from 0.50.0 to 0.57.0:
 
-| | scored items it could be asked | pass | defects | valid requests refused, or nothing built |
+| on the 9,696 scored items both were asked | must-build items | built exactly | gaps | defects, all items |
 |---|---|---|---|---|
-| SolidCraft 0.57.0 | 9,853 | 8,686 (88.2%) | 175 | 992 |
-| FreeCAD 1.1.4 | 9,696 | 7,609 (78.5%) | 1,425 | 662 |
+| SolidCraft 0.57.0 | 7,077 | 5,956 (84.2%) | 969 (13.7%) | 175 of 9,696 (1.80%) |
+| FreeCAD 1.1.4 | 7,077 | 5,374 (75.9%) | 645 (9.1%) | 1,425 of 9,696 (14.70%) |
 
-A defect is a wrong body, a body the program's own check rejects, the right body with a
-wrong number reported for it, or no answer. There is no item on which the two programs
+There is no single pass rate. A program may decline a request that mathematics lets it
+decline, so the report gives three things apart: how many of the items that **must
+build** were built exactly, how many were **gaps** (a valid request refused), and how
+many **defects** it handed over (a wrong body, a body its own check rejects, the right
+body with a wrong number, or no answer). Items with more than one right answer are shown
+by what the program chose and are not scored. There is no item on which the two programs
 agree with each other against the corpus. This is not a ranking: the adapters differ, and
 both were written by the corpus's author. [results/README.md](results/README.md) has the
 breakdown, the eleven releases side by side, what each program fails on, and what the runs

@@ -143,6 +143,11 @@ Three rules carry most of the weight:
 3. **Declining a `regular` or `degenerate` request fails, but is reported apart from
    defects.** The report separates *capability gaps* (refusals of valid requests) from
    *defects* (rule 1). They call for different work and must not be averaged.
+4. **No single pass rate is reported.** A rate that counts an allowed refusal as a pass
+   rewards declining, and it moves with τ. `regular` and `degenerate` items *must build*:
+   they are reported as built exactly, gap or defect. `invalid` items *must be refused*.
+   On `subtol`, `nonmanifold` and `empty` items what the program chose is shown and not
+   scored; only a defect counts there. See §12.
 
 `degenerate` is deliberately strict. A full round, a tangent boss, a pyramid's apex are
 ordinary engineering shapes, the answer is a perfectly good solid, and they are where
@@ -296,13 +301,32 @@ family's integral. The ball and the block are done as examples of what that look
 ## 12. Reading a report
 
 ```
-by subsystem      pass / scored, and how many were defects
-by class          the same, by what the mathematics says
+must build        regular and degenerate items: built exactly / gaps / defects
+                  (and the exact rate with every family weighing the same)
+must refuse       invalid items: how many were refused
+defects           over every scored item asked, by kind
+more than one     subtol, nonmanifold, empty: what the program chose; not scored
+  right answer
+by subsystem      must-build items: exact, defects, gaps
 secondary         area, centre of mass, box, mesh: agreement on exact results
 volume digits     how many digits of the expected volume were reproduced
-failures          one line each, with the program's own message
+the rest          one line per gap, defect or unaccepted answer, with the program's message
 ```
 
-A pass rate is the least useful line. Read the defects first (`wrong`, `mismeasured`,
-`invalid-body`, `crash`, `hang`), then the refusals of `regular` and `degenerate` items, then the
-secondary disagreements.
+`cadexact/metrics.py` is the one place these are computed; the judge, the history and
+the site all use it. Four choices keep the numbers from flattering anyone:
+
+- **No pass rate.** Read the defects first (`wrong`, `mismeasured`, `invalid-body`,
+  `crash`, `hang`): no choice of tolerance moves them and no refusal hides them. Then the
+  gaps. An accepted refusal is never added to either.
+- **The same items.** Two programs are compared only on the scored items both adapters
+  can express (`python -m cadexact.judge a.jsonl b.jsonl` prints that block), and the
+  skipped items are counted beside it.
+- **Families weighing the same.** The corpus holds 2,220 must-build chain items and 33
+  boolean ones; that mix is the author's. The exact rate is given per item and as the
+  mean over families.
+- **Paired changes.** Between two versions the report gives the items gained and the
+  items lost, on the items both were asked, never only the net.
+
+One bias is left that no number removes: every adapter was written by the corpus's
+author, so a weak adapter can look like a weak program.

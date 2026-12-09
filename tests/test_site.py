@@ -59,18 +59,41 @@ class Site(unittest.TestCase):
         (program,) = summary["programs"]
         self.assertEqual([r["version"] for r in program["runs"]], ["1.9.0", "1.10.0"])
         old, new = program["runs"]
-        self.assertEqual((old["asked"], old["pass"], old["defects"], old["kinds"]["wrong"]), (2, 1, 1, 1))
-        self.assertEqual((new["asked"], new["pass"], new["defects"]), (2, 2, 0))
+        self.assertEqual((old["asked"], old["build"]["exact"], old["defects"], old["kinds"]["wrong"]), (2, 1, 1, 1))
+        self.assertEqual((new["asked"], new["build"]["exact"], new["build"]["gaps"], new["defects"]), (2, 2, 0, 0))
+        self.assertEqual(old["build"], {"n": 2, "exact": 1, "gaps": 0, "refused": 0, "defects": 1})
+        self.assertNotIn("pass", new)                      # no single pass rate is published
+        self.assertEqual(new["changes"], {"both": 2, "exact_gained": 1, "exact_lost": 0,
+                                          "defects_fixed": 1, "defects_new": 0})
         self.assertEqual(old["families"]["prim.box"], [1, 2])
         self.assertEqual(new["subsystems"][good["subsystem"]], [2, 2])
+        self.assertIsNone(summary["compare"])               # one program: nothing to put side by side
 
         self.assertEqual(per_item["runs"], ["demo 1.9.0", "demo 1.10.0"])
         verdict = lambda iid, k: per_item["verdicts"][int(per_item["items"][iid][k], 36)]
-        self.assertEqual(verdict(good["id"], 0), "pass")
+        self.assertEqual(verdict(good["id"], 0), "exact")
         self.assertEqual(verdict(bad["id"], 0), "wrong")
-        self.assertEqual(verdict(bad["id"], 1), "pass")
+        self.assertEqual(verdict(bad["id"], 1), "exact")
         untouched = next(i for i in ITEMS if i not in (good["id"], bad["id"]))
         self.assertEqual(per_item["items"][untouched], "--")
+
+
+    def test_groups(self):
+        """A refusal is a gap on a must-build item, the right answer on a must-refuse item,
+        and one of several accepted choices, never a score, where the mathematics allows it."""
+        from cadexact import metrics
+        pick = lambda cls: next(i for i in ITEMS.values() if i["class"] == cls and i.get("scored")
+                                and "refused" in i["accept"] + ["refused"] * (cls == "regular"))
+        reg, inv, sub = pick("regular"), pick("invalid"), pick("subtol")
+        rows = {i["id"]: (i, judge.judge(i, {"id": i["id"], "status": "refused"})) for i in (reg, inv, sub)}
+        t = metrics.tally(rows)
+        self.assertEqual((t["build"]["n"], t["build"]["exact"], t["build"]["gaps"]), (1, 0, 1))
+        self.assertEqual((t["refuse"]["n"], t["refuse"]["refused"]), (1, 1))
+        self.assertEqual((t["latitude"]["subtol"]["n"], t["latitude"]["subtol"]["refused"]), (1, 1))
+        self.assertEqual(t["defects"], 0)
+        crash = {i: (it, judge.judge(it, {"id": i, "status": "crash"})) for i, (it, _) in rows.items()}
+        self.assertEqual(metrics.tally(crash)["defects"], 3)
+        self.assertEqual(metrics.tally(rows, only={reg["id"]})["asked"], 1)
 
 
 if __name__ == "__main__":

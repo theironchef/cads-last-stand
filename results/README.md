@@ -10,16 +10,74 @@ python -m cadexact.history results/solidcraft-*.jsonl
 
 The numbers below are those commands' output on corpus 0.5.0 (9,992 items, 9,853 scored).
 
+### What is reported, and why there is no pass rate
+
+A program may decline a request that mathematics lets it decline. A single pass rate
+counts those refusals as passes, so it rewards declining and it moves with where the
+tolerance is put: of the 8,686 "passes" this page used to give SolidCraft 0.57.0, 960
+were refusals. The items are reported in three groups instead (`cadexact/metrics.py`):
+
+- **Must build** (`regular` and `degenerate`): a solid exists and the only right answer
+  is that solid. Each item is **built exactly**, or is a **gap** (a valid request refused,
+  or nothing usable built), or is a **defect**. The three add up to the group.
+- **Must refuse** (`invalid`): no solid answer exists; refusing is the only right answer.
+- **More than one right answer** (`subtol`, `nonmanifold`, `empty`): the program may
+  build it, merge a sliver away, split the bodies or refuse. What it chose is shown and
+  **not scored**. Only a defect counts against it.
+
+A **defect** is a wrong body, a body the program's own check rejects, the right body with
+a wrong number reported for it, a crash, or no answer in 120 s. No refusal can hide one.
+Its rate is over every scored item the program was asked.
+
+### The two programs on the same items
+
+Only these figures compare like with like: both programs, on the 9,696 scored items that
+both adapters can express.
+
 | | SolidCraft 0.57.0 | FreeCAD 1.1.4 |
 |---|---|---|
-| scored items the adapter could express | 9,853 | 9,696 |
-| pass | 8,686 (88.2%) | 7,609 (78.5%) |
-| **defects** | 175 | 1,425 |
+| must-build items asked | 7,077 | 7,077 |
+| **built exactly** | 5,956 (84.2%) | 5,374 (75.9%) |
+| the same, every family weighing the same | 86.1% | 87.8% |
+| **gaps**: valid request refused, or nothing usable built | 969 (13.7%) | 645 (9.1%) |
+| defects among them | 152 (2.1%) | 1,058 (14.9%) |
+| must-refuse items refused | 31 of 31 | 19 of 31 |
+| **defects**, over all scored items asked | 175 of 9,696 (1.80%) | 1,425 of 9,696 (14.70%) |
+
+"Every family weighing the same" is the mean of each family's exact rate. The corpus
+holds many variants of some families and few of others, so the item-weighted figure
+follows that mix; FreeCAD's two figures differ by twelve points because 1,194 of its
+1,703 misses sit in the two largest subsystems, the feature chains and the intersections.
+
+Where more than one answer is right, on the same items:
+
+| class | program | asked | built exactly | sliver merged away | split into bodies | returned nothing | refused | not an accepted answer | defects |
+|---|---|---|---|---|---|---|---|---|---|
+| `subtol` | SolidCraft 0.57.0 | 2,332 | 1,389 | 103 | 0 | 0 | 813 | 4 | 23 |
+| `subtol` | FreeCAD 1.1.4 | 2,332 | 1,707 | 1 | 0 | 0 | 273 | 17 | 334 |
+| `nonmanifold` | SolidCraft 0.57.0 | 193 | 70 | 0 | 99 | 0 | 24 | 0 | 0 |
+| `nonmanifold` | FreeCAD 1.1.4 | 193 | 68 | 0 | 104 | 0 | 0 | 0 | 21 |
+| `empty` | SolidCraft 0.57.0 | 63 | 0 | 0 | 0 | 26 | 37 | 0 | 0 |
+| `empty` | FreeCAD 1.1.4 | 63 | 0 | 0 | 0 | 63 | 0 | 0 | 0 |
+
+### Each program on everything its adapter can express
+
+| | SolidCraft 0.57.0 | FreeCAD 1.1.4 |
+|---|---|---|
+| must-build items asked | 7,174 | 7,077 |
+| **built exactly** | 6,034 (84.1%) | 5,374 (75.9%) |
+| the same, every family weighing the same | 85.8% | 87.8% |
+| **gaps**: valid request refused, or nothing usable built | 988 (13.8%) | 645 (9.1%) |
+| defects among them | 152 (2.1%) | 1,058 (14.9%) |
+| must-refuse items refused | 32 of 32 | 19 of 31 |
+| **defects**, over all scored items asked | 175 of 9,853 (1.78%) | 1,425 of 9,696 (14.70%) |
+
+| | SolidCraft 0.57.0 | FreeCAD 1.1.4 |
+|---|---|---|
 | a wrong body | 5 | 647 |
 | a body the program's own check rejects, or that it cannot measure | 63 | 560 |
 | the right body with a wrong number reported for it | 103 | 215 |
 | no answer in 120 s | 4 | 3 |
-| **capability gaps**: a valid request refused, or nothing built | 992 | 662 |
 | skipped: no command for the step | 0 | 157 |
 | area agrees, on exact results | 4,698 of 4,702 | 4,681 of 4,681 |
 | centre of mass agrees | 1,277 of 1,281 | 1,301 of 1,336 |
@@ -35,67 +93,70 @@ machine, and a time measured that way says little.
 The mesh rows for SolidCraft are from the 0.55.0 run, on the items kept from corpus
 0.4.0. No run exported meshes for the feature chains.
 
-A refusal is a pass where the mathematics allows it and a gap where it does not. Of
-SolidCraft's 1,983 refusals, 960 are passes (852 of features thinner than the tolerance,
-36 of contacts along a line or at a point, 40 of results that are empty, 32 of requests
-with no solid answer), 987 are gaps, and 36 are on unscored convention items.
+Of SolidCraft's 1,983 refusals, 987 are gaps (valid must-build requests), 32 are the
+right answer to a request with no solid, 928 are accepted choices where more than one
+answer is right (852 of features thinner than the tolerance, 36 of contacts along a line
+or at a point, 40 of results that are empty), and 36 are on unscored convention items.
 
 ## Eleven SolidCraft releases
 
 Every results file is judged with today's corpus, so a row changes only when the program
 does.
 
-| version | asked | pass | | defects | wrong | invalid-body | mismeasured | hang | crash | gaps | skipped |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0.57.0 | 9,853 | 8,686 | 88.2% | 175 | 5 | 63 | 103 | 4 | 0 | 992 | 0 |
-| 0.56.0 | 9,853 | 8,685 | 88.1% | 175 | 5 | 63 | 103 | 4 | 0 | 993 | 0 |
-| 0.55.0 | 9,853 | 8,682 | 88.1% | 177 | 5 | 65 | 103 | 4 | 0 | 994 | 0 |
-| 0.54.1 | 9,853 | 8,689 | 88.2% | 168 | 35 | 18 | 111 | 4 | 0 | 996 | 0 |
-| 0.54.0 | 9,853 | 8,689 | 88.2% | 168 | 35 | 18 | 111 | 4 | 0 | 996 | 0 |
-| 0.53.0 | 9,836 | 8,604 | 87.5% | 151 | 34 | 3 | 111 | 3 | 0 | 1,081 | 17 |
-| 0.52.0 | 9,836 | 8,483 | 86.2% | 158 | 43 | 2 | 109 | 4 | 0 | 1,195 | 17 |
-| 0.51.2 | 9,764 | 8,408 | 86.1% | 152 | 41 | 2 | 103 | 6 | 0 | 1,204 | 89 |
-| 0.51.1 | 9,764 | 8,373 | 85.8% | 150 | 41 | 2 | 103 | 4 | 0 | 1,241 | 89 |
-| 0.51.0 | 9,764 | 8,373 | 85.8% | 150 | 41 | 2 | 103 | 4 | 0 | 1,241 | 89 |
-| 0.50.0 | 9,768 | 8,071 | 82.6% | 192 | 65 | 1 | 101 | 25 | 0 | 1,505 | 85 |
+| version | must build | exact | | by family | gaps | | defects there | must refuse | defects, all asked | | wrong | invalid-body | mismeasured | hang | crash | skipped |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0.57.0 | 7,174 | 6,034 | 84.1% | 85.8% | 988 | 13.8% | 152 | 32 of 32 | 175 | 1.78% | 5 | 63 | 103 | 4 | 0 | 0 |
+| 0.56.0 | 7,174 | 6,033 | 84.1% | 85.8% | 989 | 13.8% | 152 | 32 of 32 | 175 | 1.78% | 5 | 63 | 103 | 4 | 0 | 0 |
+| 0.55.0 | 7,174 | 6,030 | 84.1% | 85.8% | 990 | 13.8% | 154 | 32 of 32 | 177 | 1.80% | 5 | 65 | 103 | 4 | 0 | 0 |
+| 0.54.1 | 7,174 | 6,035 | 84.1% | 85.8% | 992 | 13.8% | 147 | 32 of 32 | 168 | 1.71% | 35 | 18 | 111 | 4 | 0 | 0 |
+| 0.54.0 | 7,174 | 6,035 | 84.1% | 85.8% | 992 | 13.8% | 147 | 32 of 32 | 168 | 1.71% | 35 | 18 | 111 | 4 | 0 | 0 |
+| 0.53.0 | 7,161 | 5,949 | 83.1% | 85.3% | 1,077 | 15.0% | 135 | 32 of 32 | 151 | 1.54% | 34 | 3 | 111 | 3 | 0 | 17 |
+| 0.52.0 | 7,161 | 5,830 | 81.4% | 84.6% | 1,195 | 16.7% | 136 | 32 of 32 | 158 | 1.61% | 43 | 2 | 109 | 4 | 0 | 17 |
+| 0.51.2 | 7,129 | 5,789 | 81.2% | 84.5% | 1,204 | 16.9% | 136 | 32 of 32 | 152 | 1.56% | 41 | 2 | 103 | 6 | 0 | 89 |
+| 0.51.1 | 7,129 | 5,753 | 80.7% | 83.6% | 1,241 | 17.4% | 135 | 32 of 32 | 150 | 1.54% | 41 | 2 | 103 | 4 | 0 | 89 |
+| 0.51.0 | 7,129 | 5,753 | 80.7% | 83.6% | 1,241 | 17.4% | 135 | 32 of 32 | 150 | 1.54% | 41 | 2 | 103 | 4 | 0 | 89 |
+| 0.50.0 | 7,130 | 5,455 | 76.5% | 79.1% | 1,505 | 21.1% | 170 | 32 of 32 | 192 | 1.97% | 65 | 1 | 101 | 25 | 0 | 85 |
 
-"Asked" leaves out the items a version has no command for (skipped). Passes by subsystem:
+Skipped items are the ones a version has no command for, so the rows are not over quite
+the same items. Must-build items built exactly, by subsystem:
 
 | subsystem | 0.50.0 | 0.51.0 | 0.51.1 | 0.51.2 | 0.52.0 | 0.53.0 | 0.54.0 | 0.54.1 | 0.55.0 | 0.56.0 | 0.57.0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| assembly | 227/296 | 239/296 | 239/296 | 240/296 | 242/296 | 239/296 | 242/296 | 242/296 | 242/296 | 242/296 | 242/296 |
-| blend | 356/404 | 364/404 | 364/404 | 364/404 | 364/404 | 363/404 | 361/404 | 361/404 | 372/404 | 373/404 | 373/404 |
+| assembly | 141/200 | 153/200 | 153/200 | 154/200 | 156/200 | 153/200 | 156/200 | 156/200 | 156/200 | 156/200 | 156/200 |
+| blend | 271/316 | 276/316 | 276/316 | 276/316 | 276/316 | 277/316 | 277/316 | 277/316 | 287/316 | 287/316 | 287/316 |
 | boolean | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 |
-| chain | 2259/2868 | 2388/2868 | 2388/2868 | 2388/2868 | 2388/2868 | 2416/2868 | 2475/2868 | 2475/2868 | 2475/2868 | 2475/2868 | 2475/2868 |
-| contact | 829/915 | 843/915 | 843/915 | 851/915 | 845/915 | 854/915 | 844/915 | 844/915 | 842/915 | 842/915 | 844/915 |
-| draft | 40/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 | 51/76 |
-| edit | 154/161 | 154/157 | 154/157 | 154/157 | 214/229 | 214/229 | 228/246 | 228/246 | 228/246 | 228/246 | 228/246 |
+| chain | 1611/2220 | 1740/2220 | 1740/2220 | 1740/2220 | 1740/2220 | 1768/2220 | 1830/2220 | 1830/2220 | 1830/2220 | 1830/2220 | 1830/2220 |
+| contact | 417/502 | 431/502 | 431/502 | 439/502 | 440/502 | 443/502 | 433/502 | 433/502 | 431/502 | 431/502 | 433/502 |
+| draft | 28/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 |
+| edit | 150/157 | 153/156 | 153/156 | 153/156 | 173/188 | 173/188 | 183/201 | 183/201 | 183/201 | 183/201 | 183/201 |
 | exchange | 80/91 | 84/91 | 84/91 | 85/91 | 85/91 | 83/91 | 83/91 | 83/91 | 82/91 | 84/91 | 84/91 |
-| feature | 53/60 | 56/60 | 56/60 | 56/60 | 56/60 | 56/60 | 56/60 | 56/60 | 56/60 | 56/60 | 54/60 |
-| interaction | 1033/1204 | 1084/1204 | 1084/1204 | 1084/1204 | 1096/1204 | 1104/1204 | 1121/1204 | 1121/1204 | 1121/1204 | 1122/1204 | 1123/1204 |
-| intersection | 1656/1979 | 1705/1979 | 1705/1979 | 1720/1979 | 1723/1979 | 1802/1979 | 1802/1979 | 1802/1979 | 1787/1979 | 1786/1979 | 1786/1979 |
+| feature | 41/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 42/48 |
+| interaction | 629/800 | 680/800 | 680/800 | 680/800 | 692/800 | 700/800 | 717/800 | 717/800 | 717/800 | 718/800 | 719/800 |
+| intersection | 1049/1369 | 1097/1369 | 1097/1369 | 1113/1369 | 1115/1369 | 1196/1369 | 1196/1369 | 1196/1369 | 1184/1369 | 1184/1369 | 1184/1369 |
 | mass | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 |
-| offset | 208/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 | 212/256 |
-| pattern | 280/320 | 291/320 | 291/320 | 300/320 | 300/320 | 300/320 | 301/320 | 301/320 | 301/320 | 301/320 | 301/320 |
+| offset | 144/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 |
+| pattern | 148/188 | 159/188 | 159/188 | 168/188 | 168/188 | 168/188 | 169/188 | 169/188 | 169/188 | 169/188 | 169/188 |
 | primitive | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 |
 | seam | 368/428 | 372/428 | 372/428 | 372/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 |
-| sketch | 401/507 | 403/507 | 403/507 | 404/507 | 404/507 | 407/507 | 410/507 | 410/507 | 410/507 | 410/507 | 410/507 |
-| validation | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 | 13/13 |
+| sketch | 264/365 | 263/365 | 263/365 | 264/365 | 264/365 | 267/365 | 270/365 | 270/365 | 270/365 | 270/365 | 270/365 |
+| validation |  |  |  |  |  |  |  |  |  |  |  |
 
-Items that changed sides from one release to the next:
+Paired changes from one release to the next, on the items both were asked. Exact changes
+are on must-build items, defects on all items; gained and lost are given apart because a
+net change near zero can hide both:
 
-| from | to | stop passing | start passing |
-|---|---|---|---|
-| 0.50.0 | 0.51.0 | 83 | 388 |
-| 0.51.0 | 0.51.1 | 0 | 0 |
-| 0.51.1 | 0.51.2 | 1 | 36 |
-| 0.51.2 | 0.52.0 | 7 | 22 |
-| 0.52.0 | 0.53.0 | 26 | 147 |
-| 0.53.0 | 0.54.0 | 18 | 89 |
-| 0.54.0 | 0.54.1 | 0 | 0 |
-| 0.54.1 | 0.55.0 | 36 | 29 |
-| 0.55.0 | 0.56.0 | 2 | 5 |
-| 0.56.0 | 0.57.0 | 5 | 6 |
+| from | to | items both were asked | exact gained | exact lost | defects fixed | new defects |
+|---|---|---|---|---|---|---|
+| 0.50.0 | 0.51.0 | 9,764 | 381 | 83 | 50 | 8 |
+| 0.51.0 | 0.51.1 | 9,764 | 0 | 0 | 0 | 0 |
+| 0.51.1 | 0.51.2 | 9,764 | 36 | 0 | 0 | 2 |
+| 0.51.2 | 0.52.0 | 9,764 | 21 | 0 | 2 | 8 |
+| 0.52.0 | 0.53.0 | 9,836 | 139 | 20 | 11 | 4 |
+| 0.53.0 | 0.54.0 | 9,836 | 89 | 13 | 4 | 21 |
+| 0.54.0 | 0.54.1 | 9,853 | 0 | 0 | 0 | 0 |
+| 0.54.1 | 0.55.0 | 9,853 | 28 | 33 | 2 | 11 |
+| 0.55.0 | 0.56.0 | 9,853 | 3 | 0 | 4 | 2 |
+| 0.56.0 | 0.57.0 | 9,853 | 6 | 5 | 0 | 0 |
 
 `python -m cadexact.history` lists them by family, with what each item did before and
 after. Between 0.54.1 and 0.55.0 the wrong bodies fall from 35 to 5 and the bodies the
