@@ -10,6 +10,7 @@
     "name": "MitCad",
     "url": "https://github.com/mitcad/Mitcad",
     "versions": {
+      "0.80.0": {"released": "2026-12-03"},
       "0.81.0": {"released": "2026-12-04"},
       "0.82.0": {"released": "2026-12-05"},
       "0.83.0": {"released": "2026-12-06"},
