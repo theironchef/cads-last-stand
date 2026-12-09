@@ -155,7 +155,7 @@ See [DESIGN.md §11](DESIGN.md#11-what-is-verified-and-what-is-not) for the limi
 ## Results
 
 Raw observations live in `results/`. Two programs were run on all 9,992 items of corpus
-0.5.0, SolidCraft in twelve releases from 0.50.0 to 0.59.0:
+0.5.0, SolidCraft in thirteen releases from 0.50.0 to 0.59.0:
 
 | on the 9,696 scored items both were asked | must-build items | built exactly | gaps | defects, all items |
 |---|---|---|---|---|
@@ -170,7 +170,7 @@ body with a wrong number, or no answer). Items with more than one right answer a
 by what the program chose and are not scored. There is no item on which the two programs
 agree with each other against the corpus. This is not a ranking: the adapters differ, and
 both were written by the corpus's author. [results/README.md](results/README.md) has the
-breakdown, the twelve releases side by side, what each program fails on, and what the runs
+breakdown, the thirteen releases side by side, what each program fails on, and what the runs
 changed in the corpus.
 
 ## Adding a family

@@ -98,7 +98,7 @@ right answer to a request with no solid, 869 are accepted choices where more tha
 answer is right (793 of features thinner than the tolerance, 36 of contacts along a line
 or at a point, 40 of results that are empty), and 36 are on unscored convention items.
 
-## Twelve SolidCraft releases
+## Thirteen SolidCraft releases
 
 Every results file is judged with today's corpus, so a row changes only when the program
 does.
@@ -106,6 +106,7 @@ does.
 | version | must build | exact | | by family | gaps | | defects there | must refuse | defects, all asked | | wrong | invalid-body | mismeasured | hang | crash | skipped |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0.59.0 | 7,174 | 6,263 | 87.3% | 88.9% | 843 | 11.8% | 68 | 32 of 32 | 89 | 0.90% | 1 | 57 | 27 | 4 | 0 | 0 |
+| 0.58.3 | 7,174 | 6,193 | 86.3% | 88.5% | 913 | 12.7% | 68 | 32 of 32 | 89 | 0.90% | 1 | 57 | 27 | 4 | 0 | 0 |
 | 0.57.0 | 7,174 | 6,034 | 84.1% | 85.8% | 988 | 13.8% | 152 | 32 of 32 | 175 | 1.78% | 5 | 63 | 103 | 4 | 0 | 0 |
 | 0.56.0 | 7,174 | 6,033 | 84.1% | 85.8% | 989 | 13.8% | 152 | 32 of 32 | 175 | 1.78% | 5 | 63 | 103 | 4 | 0 | 0 |
 | 0.55.0 | 7,174 | 6,030 | 84.1% | 85.8% | 990 | 13.8% | 154 | 32 of 32 | 177 | 1.80% | 5 | 65 | 103 | 4 | 0 | 0 |
@@ -121,26 +122,26 @@ does.
 Skipped items are the ones a version has no command for, so the rows are not over quite
 the same items. Must-build items built exactly, by subsystem:
 
-| subsystem | 0.50.0 | 0.51.0 | 0.51.1 | 0.51.2 | 0.52.0 | 0.53.0 | 0.54.0 | 0.54.1 | 0.55.0 | 0.56.0 | 0.57.0 | 0.59.0 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| assembly | 141/200 | 153/200 | 153/200 | 154/200 | 156/200 | 153/200 | 156/200 | 156/200 | 156/200 | 156/200 | 156/200 | 164/200 |
-| blend | 271/316 | 276/316 | 276/316 | 276/316 | 276/316 | 277/316 | 277/316 | 277/316 | 287/316 | 287/316 | 287/316 | 287/316 |
-| boolean | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 |
-| chain | 1611/2220 | 1740/2220 | 1740/2220 | 1740/2220 | 1740/2220 | 1768/2220 | 1830/2220 | 1830/2220 | 1830/2220 | 1830/2220 | 1830/2220 | 1852/2220 |
-| contact | 417/502 | 431/502 | 431/502 | 439/502 | 440/502 | 443/502 | 433/502 | 433/502 | 431/502 | 431/502 | 433/502 | 438/502 |
-| draft | 28/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 |
-| edit | 150/157 | 153/156 | 153/156 | 153/156 | 173/188 | 173/188 | 183/201 | 183/201 | 183/201 | 183/201 | 183/201 | 183/201 |
-| exchange | 80/91 | 84/91 | 84/91 | 85/91 | 85/91 | 83/91 | 83/91 | 83/91 | 82/91 | 84/91 | 84/91 | 85/91 |
-| feature | 41/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 42/48 | 42/48 |
-| interaction | 629/800 | 680/800 | 680/800 | 680/800 | 692/800 | 700/800 | 717/800 | 717/800 | 717/800 | 718/800 | 719/800 | 720/800 |
-| intersection | 1049/1369 | 1097/1369 | 1097/1369 | 1113/1369 | 1115/1369 | 1196/1369 | 1196/1369 | 1196/1369 | 1184/1369 | 1184/1369 | 1184/1369 | 1260/1369 |
-| mass | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 88/88 |
-| offset | 144/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 178/192 |
-| pattern | 148/188 | 159/188 | 159/188 | 168/188 | 168/188 | 168/188 | 169/188 | 169/188 | 169/188 | 169/188 | 169/188 | 176/188 |
-| primitive | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 |
-| seam | 368/428 | 372/428 | 372/428 | 372/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 380/428 |
-| sketch | 264/365 | 263/365 | 263/365 | 264/365 | 264/365 | 267/365 | 270/365 | 270/365 | 270/365 | 270/365 | 270/365 | 270/365 |
-| validation |  |  |  |  |  |  |  |  |  |  |  |  |
+| subsystem | 0.50.0 | 0.51.0 | 0.51.1 | 0.51.2 | 0.52.0 | 0.53.0 | 0.54.0 | 0.54.1 | 0.55.0 | 0.56.0 | 0.57.0 | 0.58.3 | 0.59.0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| assembly | 141/200 | 153/200 | 153/200 | 154/200 | 156/200 | 153/200 | 156/200 | 156/200 | 156/200 | 156/200 | 156/200 | 164/200 | 164/200 |
+| blend | 271/316 | 276/316 | 276/316 | 276/316 | 276/316 | 277/316 | 277/316 | 277/316 | 287/316 | 287/316 | 287/316 | 287/316 | 287/316 |
+| boolean | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 |
+| chain | 1611/2220 | 1740/2220 | 1740/2220 | 1740/2220 | 1740/2220 | 1768/2220 | 1830/2220 | 1830/2220 | 1830/2220 | 1830/2220 | 1830/2220 | 1853/2220 | 1852/2220 |
+| contact | 417/502 | 431/502 | 431/502 | 439/502 | 440/502 | 443/502 | 433/502 | 433/502 | 431/502 | 431/502 | 433/502 | 438/502 | 438/502 |
+| draft | 28/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 |
+| edit | 150/157 | 153/156 | 153/156 | 153/156 | 173/188 | 173/188 | 183/201 | 183/201 | 183/201 | 183/201 | 183/201 | 183/201 | 183/201 |
+| exchange | 80/91 | 84/91 | 84/91 | 85/91 | 85/91 | 83/91 | 83/91 | 83/91 | 82/91 | 84/91 | 84/91 | 85/91 | 85/91 |
+| feature | 41/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 42/48 | 42/48 | 42/48 |
+| interaction | 629/800 | 680/800 | 680/800 | 680/800 | 692/800 | 700/800 | 717/800 | 717/800 | 717/800 | 718/800 | 719/800 | 720/800 | 720/800 |
+| intersection | 1049/1369 | 1097/1369 | 1097/1369 | 1113/1369 | 1115/1369 | 1196/1369 | 1196/1369 | 1196/1369 | 1184/1369 | 1184/1369 | 1184/1369 | 1189/1369 | 1260/1369 |
+| mass | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 88/88 | 88/88 |
+| offset | 144/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 178/192 | 178/192 |
+| pattern | 148/188 | 159/188 | 159/188 | 168/188 | 168/188 | 168/188 | 169/188 | 169/188 | 169/188 | 169/188 | 169/188 | 176/188 | 176/188 |
+| primitive | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 |
+| seam | 368/428 | 372/428 | 372/428 | 372/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 380/428 | 380/428 |
+| sketch | 264/365 | 263/365 | 263/365 | 264/365 | 264/365 | 267/365 | 270/365 | 270/365 | 270/365 | 270/365 | 270/365 | 270/365 | 270/365 |
+| validation |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 Paired changes from one release to the next, on the items both were asked. Exact changes
 are on must-build items, defects on all items; gained and lost are given apart because a
@@ -158,25 +159,26 @@ net change near zero can hide both:
 | 0.54.1 | 0.55.0 | 9,853 | 28 | 33 | 2 | 11 |
 | 0.55.0 | 0.56.0 | 9,853 | 3 | 0 | 4 | 2 |
 | 0.56.0 | 0.57.0 | 9,853 | 6 | 5 | 0 | 0 |
-| 0.57.0 | 0.59.0 | 9,853 | 231 | 2 | 87 | 1 |
+| 0.57.0 | 0.58.3 | 9,853 | 159 | 0 | 87 | 1 |
+| 0.58.3 | 0.59.0 | 9,853 | 72 | 2 | 0 | 0 |
 
 `python -m cadexact.history` lists them by family, with what each item did before and
 after. Between 0.54.1 and 0.55.0 the wrong bodies fall from 35 to 5 and the bodies the
 program's own check rejects rise from 18 to 65. Between 0.56.0 and 0.57.0 five items
 that were built are refused: a draft and a hole together (2), a counterbore as deep as
 its through hole (2) and two cubes that overlap along a bar 0.00002 wide (1). Between
-0.57.0 and 0.59.0 the moments of inertia come right (75 items), and so do two cylinders
-of nearly equal radius crossing (53), offset cylinders (18), shells of a box (15) and
-shells of a sphere (11); two `chain.chamfer_cap` items that were built exactly are
-refused, and one shell of a sphere that was refused is now built as a body the program
-cannot measure.
+0.57.0 and 0.58.3 the moments of inertia come right (75 items), and so do shells of a box
+(15) and shells of a sphere (11); one shell of a sphere that was refused is now built as
+a body the program cannot measure. Between 0.58.3 and 0.59.0 two cylinders of nearly
+equal radius crossing (53) and offset cylinders (18) come right, and two
+`chain.chamfer_cap` items that were built exactly are refused.
 
 Every item that got no answer in 120 s was run again, two processes at a time, and the
 second observation replaced the first. The first pass ran with more processes on a
 machine that was also building, and many of its timeouts were the load: 0.50.0 went from
-51 to 26, 0.56.0 from 13 to 4. 0.57.0 and 0.59.0 were run three at a time; their 4
-timeouts, the same 4 items, timed out again. The hang column counts the scored items that
-were left.
+51 to 26, 0.56.0 from 13 to 4. 0.57.0, 0.58.3 and 0.59.0 were run three at a time; their
+4 timeouts, the same 4 items in each, timed out again. The hang column counts the scored
+items that were left.
 
 ## What the runs say about the corpus
 
