@@ -15,7 +15,8 @@ when the corpus's rules change, and nobody can tune an adapter to the answers.
 Anything that can drive a CAD program can be an adapter: a Python script, a macro in the
 program's own language that reads the JSON, or a person with a spreadsheet. `solidcraft.py`
 drives a command-line tool; `freecad.py` starts the program's own Python console on
-`freecad_worker.py`, which is handed the recipe and nothing else.
+`freecad_worker.py`, which is handed the recipe and nothing else; `mitcad.py` talks to the
+program's MCP server, JSON-RPC over its standard input and output, with no window.
 
 ## The recipe
 
@@ -133,6 +134,7 @@ start it again with `--missing`.
 ```
 python adapters/solidcraft.py --cli PATH/solidcraft-cli --stages --mesh
 python adapters/freecad.py --cmd PATH/freecadcmd
+python adapters/mitcad.py --cli PATH/mitcad-cli
 python -m cadexact.judge results/solidcraft-0.55.0.jsonl
 python -m cadexact.judge results/a.jsonl results/b.jsonl     # also lists corpus disputes
 ```

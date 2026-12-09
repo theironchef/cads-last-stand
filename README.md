@@ -55,8 +55,9 @@ python -m cadexact.judge A.jsonl B.jsonl       # and list where programs agree a
 ```
 
 To run a program, write an adapter: [adapters/README.md](adapters/README.md) is the whole
-contract. `adapters/solidcraft.py` and `adapters/freecad.py` are working ones, for two
-unrelated kernels.
+contract. `adapters/solidcraft.py`, `adapters/freecad.py` and `adapters/mitcad.py` are
+working ones. SolidCraft and FreeCAD have unrelated kernels; MitCad, like FreeCAD, is
+built on Open CASCADE.
 
 ## See an item
 

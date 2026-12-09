@@ -1,0 +1,919 @@
+"""Run the corpus on MitCad through its headless MCP server.
+
+    python adapters/mitcad.py --cli PATH/mitcad-cli [--out results/FILE.jsonl] [--jobs 3]
+        [--only PREFIX] [--ids FILE] [--merge] [--missing] [--timeout 120] [--memory 8192]
+
+An adapter turns the neutral build recipe into one program's commands, runs them, and
+writes down what the program did (adapters/README.md). It never reads the expected
+values and never decides whether a result is right.
+
+How MitCad is driven. `mitcad-cli run` replays a script but cannot answer the queries a
+pick by point needs, so each item gets its own `mitcad-cli mcp --workspace DIR` process
+(no UI), and its tools `model_command` and `model_query` take MitCad's native JSON
+feature definitions and queries, one feature per step, as a user's commands would add
+them. The process is ended after the item; a crash or a hang loses only that item.
+
+- Picks. An edge or a face is picked by a point on it: the `edges` or `faces` query gives
+  every item's name and box; for the items whose box holds the point, the `measure` query
+  gives the distance from the item to a cube 0.0002 wide at the point (added as a body for
+  the purpose and undone at once). The nearest edge within a quarter of the pick's margin
+  is taken, with any other edge no more than 0.0001 farther from the cube (the pieces of
+  an edge split at the point), and the nearest face within it. Where nothing is that
+  near, the item is refused with the adapter's words "no edge (face) at the picked
+  point": the steps before did not leave the entity the recipe picks.
+- Sketched features (extrude, revolve, loft, the path of a sweep) are drawn in a sketch
+  whose frame is the recipe's plane; the region comes from the `profiles` query. A sketch
+  in which MitCad finds no region is refused with the adapter's words "the sketch of the
+  profile has 0 regions".
+- A sweep of a disc or a ring is MitCad's Pipe (a circular section, `thickness` the wall
+  of a ring); a sweep of a rectangle is MitCad's Sweep of a rectangle sketched square to
+  the path at its start.
+- A hole is MitCad's Hole placed on a plane through the picked point square to the hole,
+  cutting the body named.
+- Fillets, chamfers, shells and drafts act on the picked edges and faces only
+  (`tangent_chain` false), as the recipe asks.
+- vertex_chamfer has no MitCad feature: unsupported.
+- roundtrip: the bodies are written to a STEP file (`model_export`), the model is closed,
+  and another process reads the file back (`mitcad-cli import --structure base --save`);
+  the design it writes is opened and measured.
+- Measures: the `properties` query at density 1 (its inertia is in kg mm^2 about the
+  centre of mass, its products of inertia negated; both converted, and divided by the
+  mass over the volume); `interference` with no smallest volume left out; and
+  `minimum_distance` between the two bodies for the clearance.
+- `valid` is MitCad's own check (`check_geometry`, the kernel's checker, without the
+  slow face-crossing test) and every body a solid. A body that is built and that the
+  `properties` query or the check then cannot read is `built` and not valid.
+- Each MitCad process may use `--memory` MiB (default 8192): MitCad stops a command that
+  would pass 85 % of it, with an error that says so, and the item is refused.
+
+A version that lacks a feature type, a value or a field the adapter uses answers that it
+does not know it: that item is `unsupported` for that version, not refused. Fields that only
+shorten an answer (`hints`, `timeline`) or that a query can do without (`density`, whose
+units the conversion cancels; `intersections`; `min_volume`; `geometry`) are left out
+where a version does not know them.
+"""
+import argparse
+import json
+import math
+import os
+import queue
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+import _run  # noqa: E402
+
+AXES = {"+x": [1.0, 0.0, 0.0], "+y": [0.0, 1.0, 0.0], "+z": [0.0, 0.0, 1.0]}
+PROBE = 0.0001          # half the side of the cube a pick is measured against
+NO_COMMAND = {"vertex_chamfer": "MitCad has no feature that cuts a corner off by three distances"}
+# what a version says about a type, a value, a field, a command or a query it does not know
+UNKNOWN = ("unknown variant `", "unknown field `", "unknown command ", "unknown query ", "unknown argument ")
+
+
+class Unsupported(Exception):
+    pass
+
+
+class Refused(Exception):
+    pass
+
+
+class Died(Exception):
+    pass
+
+
+class Late(Exception):
+    pass
+
+
+class MCPError(Exception):
+    pass
+
+
+def F(v):
+    return float(v)
+
+
+def V(v):
+    return [float(x) for x in v]
+
+
+def _axis(a):
+    return list(AXES[a]) if isinstance(a, str) else V(a)
+
+
+def _cross(a, b):
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def _frame(pl):
+    """A sketch plane's origin, x, y and normal: y is normal x x."""
+    o, x, n = V(pl["point"]), V(pl["x"]), V(pl["normal"])
+    return o, x, _cross(n, x), n
+
+
+def _perp(n):
+    """A unit vector square to n."""
+    a = [1.0, 0.0, 0.0] if abs(n[0]) < 0.9 else [0.0, 1.0, 0.0]
+    d = sum(p * q for p, q in zip(a, n)) / sum(q * q for q in n)
+    v = [a[i] - d * n[i] for i in range(3)]
+    s = math.sqrt(sum(c * c for c in v))
+    return [c / s for c in v]
+
+
+def _fixed_plane(origin, normal, x_axis=None):
+    n = list(normal)
+    return {"origin": list(origin), "normal": n, "x_axis": list(x_axis) if x_axis else _perp(n)}
+
+
+# ------------------------------------------------------------------ the MCP server, one per item
+class Server:
+    """`mitcad-cli mcp`: newline-delimited JSON-RPC 2.0 over stdin and stdout."""
+
+    def __init__(self, cli, workspace, errfile, memory_mb=None):
+        args = [cli, "mcp", "--workspace", os.path.abspath(workspace)]
+        if memory_mb:
+            args += ["--memory-limit", str(memory_mb)]
+        self.err = open(errfile, "wb")
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        self.p = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.err,
+                                  cwd=os.path.abspath(workspace), creationflags=flags)
+        self.q, self.n = queue.Queue(), 0
+        threading.Thread(target=self._read, daemon=True).start()
+        self.errfile = errfile
+
+    def start(self, deadline):
+        self.rpc("initialize", {"protocolVersion": "2025-11-25", "capabilities": {},
+                                "clientInfo": {"name": "cadexact", "version": "1"}}, deadline)
+        self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+
+    def _read(self):
+        for line in self.p.stdout:
+            line = line.strip()
+            if line:
+                try:
+                    self.q.put(json.loads(line))
+                except ValueError:
+                    pass
+        self.q.put(None)
+
+    def _send(self, obj):
+        try:
+            self.p.stdin.write((json.dumps(obj) + "\n").encode("utf-8"))
+            self.p.stdin.flush()
+        except OSError:
+            raise Died(self.died())
+
+    def died(self):
+        code = self.p.poll()
+        tail = ""
+        try:
+            self.err.flush()
+            with open(self.errfile, "rb") as f:
+                tail = f.read()[-1500:].decode("utf-8", "replace").strip()
+        except OSError:
+            pass
+        lines = [l for l in tail.splitlines() if l.strip()]
+        return "the MitCad process ended (exit code %s)%s" % (code, (": " + " | ".join(lines[-4:]))[:600] if lines else "")
+
+    def rpc(self, method, params, deadline):
+        self.n += 1
+        rid = self.n
+        self._send({"jsonrpc": "2.0", "id": rid, "method": method, "params": params})
+        while True:
+            left = deadline - time.perf_counter()
+            if left <= 0:
+                raise Late()
+            try:
+                msg = self.q.get(timeout=left)
+            except queue.Empty:
+                raise Late()
+            if msg is None:
+                raise Died(self.died())
+            if msg.get("id") == rid:
+                if "error" in msg:
+                    raise MCPError(msg["error"].get("message", json.dumps(msg["error"])))
+                return msg["result"]
+
+    def tool(self, name, deadline, **args):
+        res = self.rpc("tools/call", {"name": name, "arguments": args}, deadline)
+        sc = res.get("structuredContent")
+        if sc is None:
+            txt = "".join(c.get("text", "") for c in res.get("content", []) if c.get("type") == "text")
+            try:
+                sc = json.loads(txt)
+            except ValueError:
+                sc = {"text": txt}
+        if res.get("isError"):
+            raise MCPError(_error_text(sc))
+        return sc
+
+    def close(self):
+        try:
+            self.p.stdin.close()
+            self.p.wait(timeout=20)
+        except Exception:  # noqa: BLE001
+            self.kill()
+        self.err.close()
+
+    def kill(self):
+        try:
+            self.p.kill()
+            self.p.wait(timeout=20)
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            self.err.close()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _error_text(sc):
+    """The program's own words for a refused command or a failed feature."""
+    if not isinstance(sc, dict):
+        return str(sc)[:600]
+    for f in sc.get("failed_features") or []:
+        if isinstance(f, dict) and f.get("error"):
+            return str(f["error"])
+    res = sc.get("result")
+    if isinstance(res, dict) and res.get("error"):
+        return str(res["error"])
+    for key in ("error_detail", "error", "message", "text"):
+        if sc.get(key):
+            return str(sc[key])
+    return json.dumps(sc)[:600]
+
+
+def _unknown(msg):
+    m = msg.lower()
+    return any(u in m for u in UNKNOWN)
+
+
+def _unknown_name(msg):
+    """The field or argument a version says it does not know, if that is what it says."""
+    m = msg.lower()
+    for mark in ("unknown field `", "unknown argument arguments."):
+        if mark in m:
+            rest = msg[m.index(mark) + len(mark):]
+            return rest.split("`")[0].split()[0].rstrip(".,;")
+    return None
+
+
+# ------------------------------------------------------------------ one document
+class Doc:
+    # arguments of model_command that only make its answer shorter: left out where a version
+    # does not know them
+    ARGS = {"timeline": "none", "hints": False}
+
+    def __init__(self, srv, deadline, doc=None):
+        self.srv, self.deadline = srv, deadline
+        self.args = dict(self.ARGS)
+        self.D = doc or self.srv.tool("document_create", deadline)["document"]
+
+    def cmd(self, c):
+        while True:
+            try:
+                r = self.srv.tool("model_command", self.deadline, document=self.D, command=c, **self.args)
+                break
+            except MCPError as e:
+                msg = str(e)
+                name = _unknown_name(msg)
+                if name in self.args:
+                    del self.args[name]
+                    continue
+                if _unknown(msg):
+                    raise Unsupported("this version does not take it: " + msg)
+                raise Refused(msg)
+        res = r.get("result")
+        failed = r.get("failed_features") or []
+        err = res.get("error") if isinstance(res, dict) else None
+        if failed or err:
+            raise Refused(_error_text(r))
+        return r
+
+    def add(self, d):
+        r = self.cmd({"cmd": "add_feature", "def": d})
+        res = r.get("result")
+        if isinstance(res, list):
+            res = res[-1]
+        return res["uid"]
+
+    def q(self, query, optional=()):
+        """A query's result; fields in `optional` are left out where the version does not know them."""
+        while True:
+            try:
+                return self.srv.tool("model_query", self.deadline, document=self.D, query=query)["result"]
+            except MCPError as e:
+                msg = str(e)
+                name = _unknown_name(msg)
+                if name in optional and name in query:
+                    query = {k: v for k, v in query.items() if k != name}
+                    continue
+                if _unknown(msg):
+                    raise Unsupported("this version does not take it: " + msg)
+                raise Refused("the %s query: %s" % (query.get("query"), msg))
+
+    def bodies(self):
+        return self.q({"query": "bodies", "properties": True})
+
+    def uids(self):
+        return [b["uid"] for b in self.q({"query": "bodies"})]
+
+    def new_body(self, uid):
+        """The body a new-body feature made."""
+        mine = [u for u in self.uids() if u.split(".")[0] == uid]
+        if not mine:
+            raise Refused("%s made no body" % uid)
+        return uid + ".b0" if uid + ".b0" in mine else mine[0]
+
+    # ---- picks by a point on the edge or face
+    def _probe_def(self, p):
+        h = PROBE
+        return {"type": "box", "plane": {"origin": [p[0], p[1], p[2] - h], "normal": [0, 0, 1], "x_axis": [1, 0, 0]},
+                "corner": [-h, -h], "length": 2 * h, "width": 2 * h, "height": 2 * h, "operation": "new_body"}
+
+    def _distances(self, kind, body, cands):
+        """[(distance, item)] for each (point, items) in cands, measured against a cube at the point."""
+        cmds = [{"cmd": "add_feature", "def": self._probe_def(p)} for p, _ in cands]
+        r = self.cmd(cmds)
+        rows = r.get("results") if isinstance(r.get("results"), list) else [r.get("result")]
+        probes = []
+        for row in rows:
+            if isinstance(row, dict) and "uid" not in row and isinstance(row.get("result"), dict):
+                row = row["result"]
+            probes.append(row["uid"] + ".b0")
+        if len(probes) != len(cands):
+            self.cmd({"cmd": "undo"})
+            raise Refused("the picks' probes were not all made")
+        out = []
+        try:
+            for (p, items), probe in zip(cands, probes):
+                got = []
+                for it in items:
+                    sel = {"body": body, "edge": it["name"]} if kind == "edge" else {"body": body, "face": it["names"][0]}
+                    m = self.q({"query": "measure", "a": sel, "b": {"body": probe}})
+                    got.append((m["between"]["distance"], it))
+                out.append(got)
+        finally:
+            self.cmd({"cmd": "undo"})
+        return out
+
+    def picks(self, kind, body, picks):
+        """The names of the edges or faces the points pick: for each point the nearest one
+        within a quarter of its margin, and for an edge also any other no more than PROBE
+        farther from the cube (the pieces of an edge split at the point). Not every edge
+        within the margin: a margin can be wider than the gap to a neighbouring edge, and
+        a program that picks the nearest entity is what the margin is written for."""
+        items = self.q({"query": kind + "s", "body": body, "geometry": True}, optional=("geometry",))
+        boxed = all(it.get("bbox") for it in items)
+        cands = []
+        for pk in picks:
+            p, tol = V(pk["point"]), max(1e-9, F(pk["margin"]) / 4)
+            grow = tol + 1e-9 * max(1.0, max(abs(c) for c in p))
+            near = [it for it in items if not boxed or
+                    all(it["bbox"]["min"][k] - grow <= p[k] <= it["bbox"]["max"][k] + grow for k in range(3))]
+            cands.append((p, near))
+        if not all(near for _, near in cands):
+            p = [p for p, near in cands if not near][0]
+            raise Refused("no %s at the picked point %r" % (kind, p))
+        names = []
+        for (p, _), (pk, got) in zip(cands, zip(picks, self._distances(kind, body, cands))):
+            tol = max(1e-9, F(pk["margin"]) / 4)
+            hit = sorted([g for g in got if g[0] <= tol], key=lambda g: g[0])
+            if not hit:
+                raise Refused("no %s at the picked point %r" % (kind, p))
+            if kind == "edge":
+                chosen = [it["name"] for d, it in hit if d <= hit[0][0] + PROBE]
+            else:
+                chosen = [hit[0][1]["names"][0]]
+            for n in chosen:
+                if n not in names:
+                    names.append(n)
+        return names
+
+
+# ------------------------------------------------------------------ the steps
+def _ref(st, names):
+    return names[st["body"]]
+
+
+def _operation(st, names, d):
+    if st["mode"] == "new":
+        d["operation"] = "new_body"
+    else:
+        d["operation"] = st["mode"]
+        d["participants"] = [names[st["target"]]]
+    return d
+
+
+def _sketch(doc, pl, prof):
+    """A sketch of one profile on the recipe's plane; returns (sketch uid, region)."""
+    o, x, y, _ = _frame(pl)
+    return _sketch_frame(doc, o, x, y, prof)
+
+
+def _sketch_frame(doc, o, x, y, prof):
+    """A sketch of one profile whose (u, v) are the point o + u x + v y."""
+    ents, n = [], [0]
+
+    def nid(c):
+        n[0] += 1
+        return "%s%d" % (c, n[0])
+
+    def point(u, v):
+        i = nid("p")
+        ents.append({"id": i, "type": "point", "at": [u, v]})
+        return i
+
+    kind = prof["kind"]
+    if kind == "polygon":
+        pts = [point(F(u), F(v)) for u, v in prof["points"]]
+        for k in range(len(pts)):
+            ents.append({"id": nid("c"), "type": "line", "start": pts[k], "end": pts[(k + 1) % len(pts)]})
+    elif kind == "circle":
+        c = point(F(prof["center"][0]), F(prof["center"][1]))
+        ents.append({"id": nid("c"), "type": "circle", "center": c, "radius": F(prof["r"])})
+    elif kind == "halfdisc":
+        cu, cv, r = F(prof["center"][0]), F(prof["center"][1]), F(prof["r"])
+        c, a, b = point(cu, cv), point(cu, cv - r), point(cu, cv + r)
+        ents.append({"id": nid("c"), "type": "arc", "center": c, "start": a, "end": b})
+        ents.append({"id": nid("c"), "type": "line", "start": b, "end": a})
+    else:
+        raise Unsupported("a %s profile" % kind)
+    uid = doc.add({"type": "sketch", "plane": "xy", "frame": {"origin": o, "x_axis": x, "y_axis": y},
+                   "entities": ents})
+    regs = doc.q({"query": "profiles", "sketch": uid})
+    if len(regs) != 1:
+        raise Refused("the sketch of the profile has %d regions" % len(regs))
+    return uid, regs[0]["region"]
+
+
+def _extrude(doc, st, names):
+    sk, reg = _sketch(doc, st["plane"], st["profile"])
+    d1, d2 = F(st["d1"]), F(st["d2"])
+
+    def side(d):
+        s = {"type": "distance", "distance": d}
+        if "taper" in st:
+            s["taper"] = math.atan(F(st["taper"]))
+        return s
+
+    d = {"type": "extrude", "profiles": [{"sketch": sk, "region": reg}]}
+    if d1 > 0 and d2 > 0:
+        d["extent"] = {"type": "two_sides", "side1": side(d1), "side2": side(d2)}
+    elif d2 > 0:
+        d.update(extent=side(d2), flip=True)
+    else:
+        d["extent"] = side(d1)
+    return doc.add(_operation(st, names, d))
+
+
+def _revolve(doc, st, names):
+    sk, reg = _sketch(doc, st["plane"], st["profile"])
+    ax = {"origin": V(st["axis"]["point"]), "direction": V(st["axis"]["dir"])}
+    ext = {"type": "full"} if F(st["angle"]) == 360 else {"type": "angle", "angle": math.radians(F(st["angle"]))}
+    return doc.add(_operation(st, names, {"type": "revolve", "profiles": [{"sketch": sk, "region": reg}],
+                                          "axis": ax, "extent": ext}))
+
+
+def _sweep(doc, st, names):
+    path, sec = st["path"], st["section"]
+    o, x, y, _ = _frame(path["plane"])
+    ents, n = [], [0]
+
+    def nid(c):
+        n[0] += 1
+        return "%s%d" % (c, n[0])
+
+    def point(u, v):
+        i = nid("p")
+        ents.append({"id": i, "type": "point", "at": [u, v]})
+        return i
+
+    s0 = [F(path["start"][0]), F(path["start"][1])]
+    first = point(*s0)
+    cur, at, curves, tangent = first, s0, [], None
+    for j, seg in enumerate(path["segments"]):
+        to = [F(seg["to"][0]), F(seg["to"][1])]
+        nxt = first if (j > 0 and to == s0) else point(*to)
+        cid = nid("c")
+        if seg["kind"] == "line":
+            ents.append({"id": cid, "type": "line", "start": cur, "end": nxt})
+            t = [to[0] - at[0], to[1] - at[1]]
+        else:
+            cc = [F(seg["center"][0]), F(seg["center"][1])]
+            c = point(*cc)
+            if seg["turn"] == "left":
+                ents.append({"id": cid, "type": "arc", "center": c, "start": cur, "end": nxt})
+                t = [cc[1] - at[1], at[0] - cc[0]]
+            else:
+                # a sketch arc runs counter-clockwise: the same arc from its far end
+                ents.append({"id": cid, "type": "arc", "center": c, "start": nxt, "end": cur})
+                t = [at[1] - cc[1], cc[0] - at[0]]
+        tangent = tangent or t
+        curves.append(cid)
+        cur, at = nxt, to
+    pa = doc.add({"type": "sketch", "plane": "xy", "frame": {"origin": o, "x_axis": x, "y_axis": y}, "entities": ents})
+    pref = {"sketch": pa, "curves": curves}
+    if sec["kind"] in ("disc", "ring"):
+        d = {"type": "pipe", "path": pref, "section": "circular", "size": 2 * F(sec["r"])}
+        if sec["kind"] == "ring":
+            d["thickness"] = F(sec["t"])
+        return doc.add(_operation(st, names, d))
+    if sec["kind"] != "rect":
+        raise Unsupported("a sweep of a %s section" % sec["kind"])
+    # a rectangle sketched on the plane through the start of the path, square to it:
+    # w across the path in its plane, h along the plane's normal
+    ln = math.hypot(*tangent)
+    t = [tangent[0] / ln, tangent[1] / ln]
+    across = [-t[1] * x[i] + t[0] * y[i] for i in range(3)]
+    start = [o[i] + s0[0] * x[i] + s0[1] * y[i] for i in range(3)]
+    w, h = F(sec["w"]) / 2, F(sec["h"]) / 2
+    sk, reg = _sketch_frame(doc, start, across, list(_frame(path["plane"])[3]),
+                            {"kind": "polygon", "points": [[-w, -h], [w, -h], [w, h], [-w, h]]})
+    return doc.add(_operation(st, names, {"type": "sweep", "profiles": [{"sketch": sk, "region": reg}], "path": pref,
+                                          "orientation": "perpendicular"}))
+
+
+def _loft(doc, st, names):
+    secs = []
+    for sec in st["sections"]:
+        if "apex" in sec:
+            secs.append({"type": "point", "point": {"point": V(sec["apex"]["point"])}})
+        else:
+            sk, reg = _sketch(doc, sec["plane"], sec["profile"])
+            secs.append({"type": "profile", "sketch": sk, "region": reg})
+    return doc.add(_operation(st, names, {"type": "loft", "sections": secs, "ruled": True}))
+
+
+def _primitive(doc, st, names):
+    op = st["op"]
+    if op == "box":
+        s = V(st["size"])
+        d = {"type": "box", "plane": _fixed_plane(V(st["min"]), [0, 0, 1], [1, 0, 0]), "corner": [0, 0],
+             "length": s[0], "width": s[1], "height": s[2]}
+    elif op == "cylinder":
+        d = {"type": "cylinder", "plane": _fixed_plane(V(st["base"]), _axis(st["axis"])), "center": [0, 0],
+             "diameter": 2 * F(st["r"]), "height": F(st["h"])}
+    elif op == "cone":
+        d = {"type": "cone", "plane": _fixed_plane(V(st["base"]), _axis(st["axis"])), "center": [0, 0],
+             "radius": F(st["r0"]), "top_radius": F(st["r1"]), "height": F(st["h"])}
+    elif op == "sphere":
+        d = {"type": "sphere", "plane": _fixed_plane(V(st["center"]), [0, 0, 1], [1, 0, 0]), "center": [0, 0],
+             "diameter": 2 * F(st["r"])}
+    else:
+        d = {"type": "torus", "plane": _fixed_plane(V(st["center"]), _axis(st["axis"])), "center": [0, 0],
+             "diameter": 2 * F(st["R"]), "section_diameter": 2 * F(st["r"]), "position": "on_center"}
+    return doc.add(_operation(st, names, d))
+
+
+def _hole(doc, st, names):
+    at, dr = V(st["at"]["point"]), V(st["dir"])
+    s = math.sqrt(sum(c * c for c in dr))
+    up = [-c / s for c in dr]
+    d = {"type": "hole", "placement": {"type": "plane", "plane": _fixed_plane(at, up), "points": [at]},
+         "diameter": F(st["d"]), "participants": [names[st["body"]]]}
+    if st["depth"] is None:
+        d["extent"] = {"type": "through_all"}
+    else:
+        d["extent"] = {"type": "distance", "depth": F(st["depth"])}
+        if st.get("tip") == "cone":
+            d["tip_angle"] = math.pi / 2
+        else:
+            d["flat"] = True
+    if st["kind"] == "counterbore":
+        d["kind"] = {"type": "counterbore", "diameter": F(st["cb_d"]), "depth": F(st["cb_depth"])}
+    elif st["kind"] == "countersink":
+        d["kind"] = {"type": "countersink", "diameter": F(st["cs_d"]), "angle": math.pi / 2}
+    return doc.add(d)
+
+
+def step(doc, st, names, feats):
+    """One recipe step as one MitCad feature (a sketched one also adds its sketch)."""
+    op = st["op"]
+    if op in NO_COMMAND:
+        raise Unsupported(NO_COMMAND[op])
+    if op in ("box", "cylinder", "cone", "sphere", "torus", "extrude", "revolve", "sweep", "loft"):
+        uid = {"extrude": _extrude, "revolve": _revolve, "sweep": _sweep, "loft": _loft}.get(op, _primitive)(doc, st, names)
+        if st["mode"] == "new":
+            names[st["name"]] = doc.new_body(uid)
+        feats[st["name"]] = uid
+        return
+    if op == "hole":
+        _hole(doc, st, names)
+        return
+    if op == "fillet":
+        b = _ref(st, names)
+        edges = doc.picks("edge", b, st["edges"])
+        doc.add({"type": "fillet", "body": b, "sets": [{"edges": edges, "size": {"type": "constant", "radius": F(st["r"])},
+                                                        "tangent_chain": False}]})
+        return
+    if op == "chamfer":
+        b = _ref(st, names)
+        edges = doc.picks("edge", b, st["edges"])
+        s = {"edges": edges, "tangent_chain": False}
+        if F(st["d1"]) == F(st["d2"]):
+            s["size"] = {"type": "equal_distance", "distance": F(st["d1"])}
+        else:
+            s["size"] = {"type": "two_distances", "distance1": F(st["d1"]), "distance2": F(st["d2"])}
+            s["reference_face"] = doc.picks("face", b, [st["d1_face"]])[0]
+        doc.add({"type": "chamfer", "body": b, "sets": [s]})
+        return
+    if op == "shell":
+        b = _ref(st, names)
+        faces = doc.picks("face", b, st["open"]) if st["open"] else []
+        doc.add({"type": "shell", "body": b, "faces": faces, "inside": F(st["t"]), "outside": 0, "tangent_chain": False})
+        return
+    if op == "offset_face":
+        b = _ref(st, names)
+        doc.add({"type": "offset_face", "body": b, "faces": doc.picks("face", b, [st["face"]]), "distance": F(st["d"])})
+        return
+    if op == "draft":
+        b = _ref(st, names)
+        faces = doc.picks("face", b, st["faces"])
+        nu = st["neutral"]
+        doc.add({"type": "draft", "body": b, "faces": faces, "plane": _fixed_plane(V(nu["point"]), V(nu["normal"])),
+                 "angle": math.atan(F(st["slope"])), "tangent_chain": False})
+        return
+    if op == "delete_face":
+        b = _ref(st, names)
+        doc.add({"type": "delete_face", "body": b, "faces": doc.picks("face", b, st["faces"])})
+        return
+    if op == "move_face":
+        b = _ref(st, names)
+        by = V(st["by"])
+        doc.add({"type": "move_face", "body": b, "faces": doc.picks("face", b, st["faces"]),
+                 "transform": {"type": "translate_xyz", "x": by[0], "y": by[1], "z": by[2]}})
+        return
+    if op == "pattern_linear":
+        doc.add({"type": "rectangular_pattern", "objects": {"type": "features", "features": [feats[st["feature"]]]},
+                 "direction1": {"axis": {"origin": [0, 0, 0], "direction": V(st["dir"])}, "quantity": int(st["count"]),
+                                "distance": F(st["pitch"])}, "distance_type": "spacing"})
+        return
+    if op == "pattern_circular":
+        doc.add({"type": "circular_pattern", "objects": {"type": "features", "features": [feats[st["feature"]]]},
+                 "axis": {"origin": V(st["axis"]["point"]), "direction": V(st["axis"]["dir"])},
+                 "quantity": int(st["count"]), "angle": 2 * math.pi})
+        return
+    if op == "mirror":
+        pl = st["plane"]
+        doc.add({"type": "mirror", "objects": {"type": "bodies", "bodies": [_ref(st, names)]},
+                 "plane": _fixed_plane(V(pl["point"]), V(pl["normal"])), "combine": bool(st["join"])})
+        return
+    if op == "split":
+        pl = st["plane"]
+        doc.add({"type": "split_body", "bodies": [_ref(st, names)], "tool": _fixed_plane(V(pl["point"]), V(pl["normal"]))})
+        return
+    if op == "scale":
+        f = V(st["factors"])
+        sc = {"type": "uniform", "factor": f[0]} if f[0] == f[1] == f[2] else \
+            {"type": "non_uniform", "x": f[0], "y": f[1], "z": f[2]}
+        doc.add({"type": "scale", "bodies": [names[b] for b in st["bodies"]], "point": {"point": V(st["about"]["point"])},
+                 "scale": sc})
+        return
+    if op == "move":
+        r, t = st["rotation"], V(st["translation"])
+        doc.add({"type": "move", "bodies": doc.uids(), "copy": False,
+                 "transform": {"type": "free", "matrix": [V(r[i]) + [t[i]] for i in range(3)]}})
+        return
+    raise Unsupported("no command for %r" % op)
+
+
+# ------------------------------------------------------------------ what was built
+def measure(doc):
+    """The neutral measures of every body in the document."""
+    bodies = doc.bodies()
+    obs = {"bodies": sum(1 for b in bodies if b.get("kind") == "solid")}
+    if not bodies:
+        obs.update(volume=0.0, area=0.0, valid=True)
+        return obs
+    try:
+        props = doc.q({"query": "properties", "density": 1}, optional=("density",))
+    except Refused as e:
+        # every step succeeded and the program then failed to measure what it built: a body
+        # its own measure does not accept, not a refusal
+        obs.update(valid=False, message=str(e)[:600])
+        return obs
+    tot = props.get("total") or {}
+    obs["volume"] = tot.get("volume")
+    obs["area"] = tot.get("area")
+    if tot.get("center_of_mass") is not None:
+        obs["centroid"] = tot["center_of_mass"]
+    if tot.get("bbox"):
+        obs["bbox"] = {"min": tot["bbox"]["min"], "max": tot["bbox"]["max"]}
+    solid = all(b.get("kind") == "solid" for b in bodies)
+    try:
+        chk = doc.q({"query": "check_geometry", "bodies": [b["uid"] for b in bodies], "intersections": False},
+                    optional=("intersections",))
+    except Unsupported:
+        obs["valid"] = solid              # a version without the check: its own word that each body is a solid
+        if not solid:
+            obs["message"] = _not_valid({}, bodies)
+        return obs
+    except Refused as e:
+        obs.update(valid=False, message=str(e)[:600])
+        return obs
+    rows = chk.get("bodies") or []
+    ok = len(rows) == len(bodies) and all(b.get("valid") for b in rows)
+    obs["valid"] = bool(ok and solid)
+    if not obs["valid"]:
+        obs["message"] = _not_valid(chk, bodies)
+    return obs
+
+
+def _not_valid(chk, bodies):
+    """MitCad's own words on why what it built is not a valid solid."""
+    said = ["%s is a %s, not a solid" % (b.get("name") or b["uid"], b.get("kind"))
+            for b in bodies if b.get("kind") != "solid"]
+    for f in chk.get("findings") or []:
+        if f.get("severity") == "invalid":
+            where = ", ".join(p.get("name", "") for p in f.get("places") or [])
+            said.append("%s, %s %s: %s" % (f.get("name") or f.get("body"), f.get("part", ""), where, f.get("detail", "")))
+    if not said:
+        return "MitCad's check says a body is not valid"
+    return ("MitCad's check: " + "; ".join(said))[:600]
+
+
+def inertia(doc, uid):
+    p = doc.q({"query": "properties", "bodies": [uid], "density": 1}, optional=("density",))
+    rows = p.get("bodies") or []
+    if len(rows) != 1:
+        raise Refused("the properties of %d bodies" % len(rows))
+    b = rows[0]
+    t, k = b["inertia"], b["volume"] / b["mass"]          # kg mm^2, about the centre of mass; mm^3 per kg
+    return {"ixx": t[0][0] * k, "iyy": t[1][1] * k, "izz": t[2][2] * k,
+            "pxy": -t[0][1] * k, "pyz": -t[1][2] * k, "pzx": -t[2][0] * k}
+
+
+def two_bodies(doc):
+    uids = doc.uids()
+    if len(uids) != 2:
+        raise Refused("the measure is of two bodies; there are %d" % len(uids))
+    a, b = uids
+    r = doc.q({"query": "interference", "bodies": [a, b], "min_volume": 0}, optional=("min_volume",))
+    got = {"interference": sum(p.get("volume", 0.0) for p in r.get("pairs") or [])}
+    m = doc.q({"query": "minimum_distance", "first": [{"body": a}], "second": [{"body": b}]})
+    if m.get("error") or m.get("distance") is None:
+        raise Refused("no distance between the bodies was reported" + (": " + str(m["error"]) if m.get("error") else ""))
+    got["clearance"] = m["distance"]
+    return got
+
+
+def read_back(cli, tmp, step_path, deadline):
+    """Another process reads the STEP file and saves what came back as a design."""
+    out = os.path.join(os.path.dirname(step_path), "back.mitcad")
+    left = deadline - time.perf_counter()
+    if left <= 0:
+        raise Late()
+    try:
+        p = subprocess.run([cli, "import", step_path, "--structure", "base", "--save", out], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=left,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except subprocess.TimeoutExpired:
+        raise Late()
+    if p.returncode != 0 or not os.path.exists(out):
+        text = (p.stderr + p.stdout).strip()
+        lines = [l for l in text.splitlines() if "error" in l.lower()] or text.splitlines() or ["exit %d" % p.returncode]
+        raise Refused("the STEP file was not read back: " + lines[0].strip()[:400])
+    return os.path.basename(out)
+
+
+# ------------------------------------------------------------------ one item
+def observe(cli, version, item, opts, workdir):
+    obs = _observe(cli, version, item, opts, workdir)
+    if isinstance(obs.get("message"), str):
+        obs["message"] = scrub(obs["message"], workdir)
+    return obs
+
+
+def scrub(msg, workdir):
+    """The message without the adapter's own working folder."""
+    for w in (workdir, workdir.replace("\\", "/"), workdir.replace("/", "\\")):
+        while w and w in msg:
+            i = msg.index(w)
+            j = i + len(w)
+            while j < len(msg) and msg[j] in "/\\":
+                j += 1
+            if msg.startswith("item-", j):
+                ends = [msg.find(c, j) for c in "/\\" if msg.find(c, j) != -1]
+                j = (min(ends) + 1) if ends else len(msg)
+                if msg.startswith("ws", j) and msg[j + 2:j + 3] in ("/", "\\"):
+                    j += 3
+            msg = msg[:i] + msg[j:]
+    return msg
+
+
+def _observe(cli, version, item, opts, workdir):
+    obs = {"id": item["id"], "adapter": "mitcad", "version": version}
+    build = item["build"]
+    if isinstance(build, str):
+        build = json.loads(build)
+    filed = bool(build) and build[-1]["op"] == "roundtrip"
+    asked = build[-1] if build and build[-1]["op"] == "measure" else None
+    steps = build[:-1] if filed or asked else build
+    for st in steps:
+        if st["op"] in NO_COMMAND:
+            obs.update(status="unsupported", message=NO_COMMAND[st["op"]])
+            return obs
+    tmp = tempfile.mkdtemp(prefix="item-", dir=workdir)
+    ws = os.path.join(tmp, "ws")
+    os.makedirs(ws)
+    t0 = time.perf_counter()
+    srv, stage, got = None, "start", {}
+    head = {k: obs[k] for k in ("id", "adapter", "version")}
+    try:
+        srv = Server(cli, ws, os.path.join(tmp, "stderr.txt"), opts.memory)
+        deadline = t0 + opts.timeout
+        srv.start(deadline)
+        doc = Doc(srv, deadline)
+        names, feats = {}, {}
+        stage = "build"
+        for st in steps:
+            step(doc, st, names, feats)
+        if filed:
+            # the file is written by this process and read back by another
+            stage = "file"
+            doc.deadline = time.perf_counter() + opts.timeout
+            try:
+                srv.tool("model_export", doc.deadline, document=doc.D, path="filed.step", format="step", overwrite=True)
+            except MCPError as e:
+                raise Refused("the STEP file was not written: %s" % e)
+            srv.tool("document_close", doc.deadline, document=doc.D, discard=True)
+            back = read_back(cli, tmp, os.path.join(ws, "filed.step"), doc.deadline)
+            try:
+                opened = srv.tool("document_open", doc.deadline, path=back)["document"]
+            except MCPError as e:
+                raise Refused("the design read back from the STEP file did not open: %s" % e)
+            doc = Doc(srv, doc.deadline, opened)
+        stage = "measure"
+        obs.update(measure(doc))
+        if asked:
+            stage = "ask"
+            doc.deadline = time.perf_counter() + opts.timeout
+            for w in asked["what"]:
+                if w == "inertia":
+                    got.update(inertia(doc, names[asked["body"]]))
+                elif w in ("interference", "clearance") and "interference" not in got:
+                    got.update(two_bodies(doc))
+            obs["measures"] = got
+        obs["status"] = "built"
+        obs.setdefault("message", "")
+    except Unsupported as e:
+        obs = dict(head, status="unsupported", message=str(e)[:600])
+    except Refused as e:
+        msg = str(e)
+        if stage == "ask":
+            msg = "the measure failed: " + msg
+        obs = dict(head, status="refused", message=msg[:600])
+    except Late:
+        obs = dict(head, status="timeout", message="no result in %d s" % opts.timeout)
+        if srv:
+            srv.kill()
+            srv = None
+    except Died as e:
+        obs = dict(head, status="crash", message=str(e)[:600])
+    except MCPError as e:
+        # a tool other than a model command or query failed (a document could not be made)
+        obs = dict(head, status="crash", message=("%s: %s" % (stage, e))[:600])
+    finally:
+        obs["seconds"] = round(time.perf_counter() - t0, 3)
+        if srv:
+            srv.close()
+        shutil.rmtree(tmp, ignore_errors=True)
+    return obs
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--cli", required=True)
+    ap.add_argument("--items", default=os.path.join(ROOT, "corpus", "items.jsonl"))
+    ap.add_argument("--out")
+    ap.add_argument("--jobs", type=int, default=3)
+    _run.add_arguments(ap)
+    ap.add_argument("--timeout", type=int, default=120)
+    ap.add_argument("--memory", type=int, default=8192, help="MiB of memory each MitCad process may use")
+    opts = ap.parse_args()
+    version = subprocess.run([opts.cli, "--version"], capture_output=True, text=True).stdout.strip() or "unknown"
+    with open(opts.items, encoding="utf-8") as f:
+        items = [json.loads(l) for l in f]
+    order = [i["id"] for i in items]
+    items = _run.select(items, opts)
+    out = opts.out or os.path.join(ROOT, "results", "mitcad-%s.jsonl" % version.split()[-1])
+    workdir = tempfile.mkdtemp(prefix="cadexact-mitcad-")
+    try:
+        results, ran = _run.run(items, order, out, lambda it: observe(opts.cli, version, it, opts, workdir), opts)
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+    counts = {}
+    for r in results:
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
+    print("%s: ran %d, %d items -> %s  %s" % (version, ran, len(results), out, counts))
+
+
+if __name__ == "__main__":
+    main()
