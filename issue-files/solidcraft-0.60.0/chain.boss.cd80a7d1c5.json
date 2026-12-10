@@ -1,0 +1,108 @@
+{
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 0.3,
+    "height": 0.08,
+    "base": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "operation": "new",
+    "name": "A",
+    "body_name": "A"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 0.14,
+    "height": 0.2,
+    "base": [
+     0.0,
+     0.0,
+     0.08
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "operation": "join",
+    "name": "B",
+    "targets": [
+     "A"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0.084,
+      0.112,
+      0.08
+     ]
+    ],
+    "radius": 0.04,
+    "body": "A"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0.084,
+      0.112,
+      0.28
+     ]
+    ],
+    "radius": 0.03,
+    "body": "A"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     0.0,
+     0.0,
+     0.28
+    ],
+    "direction": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "diameter": 0.2,
+    "targets": [
+     "A"
+    ],
+    "type": "simple"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      0.06,
+      0.08,
+      0.28
+     ]
+    ],
+    "distance": 0.01,
+    "body": "A"
+   }
+  }
+ ]
+}
