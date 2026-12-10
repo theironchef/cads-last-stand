@@ -1,0 +1,64 @@
+{
+ "commands": [
+  {
+   "command": "solid.sphere",
+   "params": {
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 0.1,
+    "operation": "new",
+    "name": "A",
+    "body_name": "A"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "A"
+    ],
+    "factors": [
+     1.0,
+     1.0,
+     1.25
+    ],
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "A"
+    ],
+    "matrix": [
+     [
+      0.6,
+      -0.224,
+      0.768,
+      100000.0
+     ],
+     [
+      0.8,
+      0.168,
+      -0.576,
+      -200000.0
+     ],
+     [
+      0.0,
+      0.96,
+      0.28,
+      50000.0
+     ]
+    ]
+   }
+  }
+ ]
+}
