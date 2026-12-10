@@ -1,0 +1,38 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 0.6,
+    "width": 0.4,
+    "height": 0.25,
+    "corner": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "operation": "new",
+    "name": "A",
+    "body_name": "A"
+   }
+  },
+  {
+   "command": "solid.split_body",
+   "params": {
+    "body": "A",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      0.24998
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   }
+  }
+ ]
+}
