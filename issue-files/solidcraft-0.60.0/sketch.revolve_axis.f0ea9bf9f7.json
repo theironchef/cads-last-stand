@@ -1,0 +1,73 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      100000.0,
+      -200000.0,
+      50000.0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_dir": [
+      0.0,
+      -0.0,
+      -1.0
+     ]
+    },
+    "name": "sk0"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0.0001,
+      -0.0
+     ],
+     [
+      15.0001,
+      -0.0
+     ],
+     [
+      0.0001,
+      -20.0
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "sk0",
+    "axis": {
+     "origin": [
+      100000.0,
+      -200000.0,
+      50000.0
+     ],
+     "dir": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "angle": "360.0 deg",
+    "operation": "new",
+    "name": "A",
+    "body_name": "A"
+   }
+  }
+ ]
+}
