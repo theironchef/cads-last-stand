@@ -1,0 +1,54 @@
+{
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 20.0,
+    "height": 30.0,
+    "base": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "operation": "new",
+    "name": "A",
+    "body_name": "A"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      12.0,
+      16.0,
+      30.0
+     ]
+    ],
+    "distance": 3.0,
+    "body": "A",
+    "distance2": 4.0,
+    "flip": false
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "faces": [
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "thickness": 6.5,
+    "body": "A"
+   }
+  }
+ ]
+}
