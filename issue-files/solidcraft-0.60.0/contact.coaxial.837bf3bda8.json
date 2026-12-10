@@ -1,0 +1,46 @@
+{
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 10000.0,
+    "height": 30000.0,
+    "base": [
+     100000.0,
+     -200000.0,
+     50000.0
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "operation": "new",
+    "name": "A",
+    "body_name": "A"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 9999.99999,
+    "height": 15000.0,
+    "base": [
+     100000.0,
+     -200000.0,
+     65000.0
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "operation": "cut",
+    "name": "K",
+    "targets": [
+     "A"
+    ]
+   }
+  }
+ ]
+}
