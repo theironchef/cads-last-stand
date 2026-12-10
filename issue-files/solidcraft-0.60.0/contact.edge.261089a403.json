@@ -1,0 +1,38 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 20000.0,
+    "width": 20000.0,
+    "height": 20000.0,
+    "corner": [
+     100000.0,
+     -200000.0,
+     50000.0
+    ],
+    "operation": "new",
+    "name": "A",
+    "body_name": "A"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 20000.0,
+    "width": 20000.0,
+    "height": 20000.0,
+    "corner": [
+     119999.99998,
+     -180000.00002,
+     50000.0
+    ],
+    "operation": "join",
+    "name": "B",
+    "targets": [
+     "A"
+    ]
+   }
+  }
+ ]
+}
