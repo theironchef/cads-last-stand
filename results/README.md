@@ -40,10 +40,10 @@ that all three adapters can express.
 | must-build items asked | 7,077 | 7,077 | 7,077 |
 | **built exactly** | 6,184 (87.4%) | 5,374 (75.9%) | 6,640 (93.8%) |
 | the same, every family weighing the same | 89.2% | 87.8% | 96.0% |
-| **gaps**: valid request refused, or nothing usable built | 823 (11.6%) | 645 (9.1%) | 298 (4.2%) |
-| defects among them | 70 (1.0%) | 1,058 (14.9%) | 139 (2.0%) |
+| **gaps**: valid request refused, or nothing usable built | 835 (11.8%) | 645 (9.1%) | 298 (4.2%) |
+| defects among them | 58 (0.8%) | 1,058 (14.9%) | 139 (2.0%) |
 | must-refuse items refused | 31 of 31 | 19 of 31 | 29 of 31 |
-| **defects**, over all scored items asked | 91 of 9,696 (0.94%) | 1,425 of 9,696 (14.70%) | 194 of 9,696 (2.00%) |
+| **defects**, over all scored items asked | 76 of 9,696 (0.78%) | 1,425 of 9,696 (14.70%) | 194 of 9,696 (2.00%) |
 
 "Every family weighing the same" is the mean of each family's exact rate. The corpus
 holds many variants of some families and few of others, so the item-weighted figure
@@ -54,7 +54,7 @@ Where more than one answer is right, on the same items:
 
 | class | program | asked | built exactly | sliver merged away | split into bodies | returned nothing | refused | not an accepted answer | defects |
 |---|---|---|---|---|---|---|---|---|---|
-| `subtol` | SolidCraft 0.60.0 | 2,332 | 1,440 | 114 | 0 | 0 | 757 | 0 | 21 |
+| `subtol` | SolidCraft 0.60.0 | 2,332 | 1,440 | 114 | 0 | 0 | 760 | 0 | 18 |
 | `subtol` | FreeCAD 1.1.4 | 2,332 | 1,707 | 1 | 0 | 0 | 273 | 17 | 334 |
 | `subtol` | MitCad 0.85.0 | 2,332 | 2,094 | 30 | 0 | 0 | 155 | 0 | 53 |
 | `nonmanifold` | SolidCraft 0.60.0 | 193 | 70 | 0 | 99 | 0 | 24 | 0 | 0 |
@@ -71,15 +71,15 @@ Where more than one answer is right, on the same items:
 | must-build items asked | 7,174 | 7,077 | 7,161 |
 | **built exactly** | 6,266 (87.3%) | 5,374 (75.9%) | 6,724 (93.9%) |
 | the same, every family weighing the same | 88.9% | 87.8% | 96.1% |
-| **gaps**: valid request refused, or nothing usable built | 838 (11.7%) | 645 (9.1%) | 298 (4.2%) |
-| defects among them | 70 (1.0%) | 1,058 (14.9%) | 139 (1.9%) |
+| **gaps**: valid request refused, or nothing usable built | 850 (11.8%) | 645 (9.1%) | 298 (4.2%) |
+| defects among them | 58 (0.8%) | 1,058 (14.9%) | 139 (1.9%) |
 | must-refuse items refused | 32 of 32 | 19 of 31 | 30 of 32 |
-| **defects**, over all scored items asked | 91 of 9,853 (0.92%) | 1,425 of 9,696 (14.70%) | 194 of 9,836 (1.97%) |
+| **defects**, over all scored items asked | 76 of 9,853 (0.77%) | 1,425 of 9,696 (14.70%) | 194 of 9,836 (1.97%) |
 
 | | SolidCraft 0.60.0 | FreeCAD 1.1.4 | MitCad 0.85.0 |
 |---|---|---|---|
 | a wrong body | 1 | 647 | 176 |
-| a body the program's own check rejects, or that it cannot measure | 59 | 560 | 6 |
+| a body the program's own check rejects, or that it cannot measure | 44 | 560 | 6 |
 | the right body with a wrong number reported for it | 27 | 215 | 12 |
 | no answer in 120 s | 4 | 3 | 0 |
 | skipped: no command for the step | 0 | 157 | 17 |
@@ -99,9 +99,9 @@ The mesh rows for SolidCraft are from the 0.55.0 run, on the items kept from cor
 0.4.0. No run exported meshes for the feature chains, and the MitCad adapter exports
 none: its wrong bodies are judged by the volume MitCad reports.
 
-Of SolidCraft's 1,777 refusals, 837 are gaps (valid must-build requests), 32 are the
-right answer to a request with no solid, 872 are accepted choices where more than one
-answer is right (796 of features thinner than the tolerance, 36 of contacts along a line
+Of SolidCraft's 1,792 refusals, 849 are gaps (valid must-build requests), 32 are the
+right answer to a request with no solid, 875 are accepted choices where more than one
+answer is right (799 of features thinner than the tolerance, 36 of contacts along a line
 or at a point, 40 of results that are empty), and 36 are on unscored convention items.
 Of MitCad 0.85.0's 636, 297 are gaps, 30 are the right answer to a request with no solid,
 198 are accepted choices (155 thinner than the tolerance, 3 contacts along a line or at a
@@ -114,15 +114,15 @@ does.
 
 | version | must build | exact | | by family | gaps | | defects there | must refuse | defects, all asked | | wrong | invalid-body | mismeasured | hang | crash | skipped |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0.60.0 | 7,174 | 6,266 | 87.3% | 88.9% | 838 | 11.7% | 70 | 32 of 32 | 91 | 0.92% | 1 | 59 | 27 | 4 | 0 | 0 |
-| 0.59.0 | 7,174 | 6,263 | 87.3% | 88.9% | 843 | 11.8% | 68 | 32 of 32 | 89 | 0.90% | 1 | 57 | 27 | 4 | 0 | 0 |
-| 0.58.3 | 7,174 | 6,193 | 86.3% | 88.5% | 913 | 12.7% | 68 | 32 of 32 | 89 | 0.90% | 1 | 57 | 27 | 4 | 0 | 0 |
-| 0.58.0 | 7,174 | 6,194 | 86.3% | 88.5% | 911 | 12.7% | 69 | 32 of 32 | 90 | 0.91% | 2 | 57 | 27 | 4 | 0 | 0 |
-| 0.57.0 | 7,174 | 6,034 | 84.1% | 85.8% | 988 | 13.8% | 152 | 32 of 32 | 175 | 1.78% | 5 | 63 | 103 | 4 | 0 | 0 |
-| 0.56.0 | 7,174 | 6,033 | 84.1% | 85.8% | 989 | 13.8% | 152 | 32 of 32 | 175 | 1.78% | 5 | 63 | 103 | 4 | 0 | 0 |
-| 0.55.0 | 7,174 | 6,030 | 84.1% | 85.8% | 990 | 13.8% | 154 | 32 of 32 | 177 | 1.80% | 5 | 65 | 103 | 4 | 0 | 0 |
-| 0.54.1 | 7,174 | 6,035 | 84.1% | 85.8% | 992 | 13.8% | 147 | 32 of 32 | 168 | 1.71% | 35 | 18 | 111 | 4 | 0 | 0 |
-| 0.54.0 | 7,174 | 6,035 | 84.1% | 85.8% | 992 | 13.8% | 147 | 32 of 32 | 168 | 1.71% | 35 | 18 | 111 | 4 | 0 | 0 |
+| 0.60.0 | 7,174 | 6,266 | 87.3% | 88.9% | 850 | 11.8% | 58 | 32 of 32 | 76 | 0.77% | 1 | 44 | 27 | 4 | 0 | 0 |
+| 0.59.0 | 7,174 | 6,263 | 87.3% | 88.9% | 855 | 11.9% | 56 | 32 of 32 | 74 | 0.75% | 1 | 42 | 27 | 4 | 0 | 0 |
+| 0.58.3 | 7,174 | 6,193 | 86.3% | 88.5% | 925 | 12.9% | 56 | 32 of 32 | 74 | 0.75% | 1 | 42 | 27 | 4 | 0 | 0 |
+| 0.58.0 | 7,174 | 6,194 | 86.3% | 88.5% | 923 | 12.9% | 57 | 32 of 32 | 75 | 0.76% | 2 | 42 | 27 | 4 | 0 | 0 |
+| 0.57.0 | 7,174 | 6,034 | 84.1% | 85.8% | 1,000 | 13.9% | 140 | 32 of 32 | 160 | 1.62% | 5 | 48 | 103 | 4 | 0 | 0 |
+| 0.56.0 | 7,174 | 6,033 | 84.1% | 85.8% | 1,001 | 14.0% | 140 | 32 of 32 | 160 | 1.62% | 5 | 48 | 103 | 4 | 0 | 0 |
+| 0.55.0 | 7,174 | 6,030 | 84.1% | 85.8% | 1,002 | 14.0% | 142 | 32 of 32 | 164 | 1.66% | 5 | 52 | 103 | 4 | 0 | 0 |
+| 0.54.1 | 7,174 | 6,035 | 84.1% | 85.8% | 1,004 | 14.0% | 135 | 32 of 32 | 153 | 1.55% | 35 | 3 | 111 | 4 | 0 | 0 |
+| 0.54.0 | 7,174 | 6,035 | 84.1% | 85.8% | 1,004 | 14.0% | 135 | 32 of 32 | 153 | 1.55% | 35 | 3 | 111 | 4 | 0 | 0 |
 | 0.53.0 | 7,161 | 5,949 | 83.1% | 85.3% | 1,077 | 15.0% | 135 | 32 of 32 | 151 | 1.54% | 34 | 3 | 111 | 3 | 0 | 17 |
 | 0.52.0 | 7,161 | 5,830 | 81.4% | 84.6% | 1,195 | 16.7% | 136 | 32 of 32 | 158 | 1.61% | 43 | 2 | 109 | 4 | 0 | 17 |
 | 0.51.2 | 7,129 | 5,789 | 81.2% | 84.5% | 1,204 | 16.9% | 136 | 32 of 32 | 152 | 1.56% | 41 | 2 | 103 | 6 | 0 | 89 |
@@ -165,10 +165,10 @@ net change near zero can hide both:
 | 0.51.1 | 0.51.2 | 9,764 | 36 | 0 | 0 | 2 |
 | 0.51.2 | 0.52.0 | 9,764 | 21 | 0 | 2 | 8 |
 | 0.52.0 | 0.53.0 | 9,836 | 139 | 20 | 11 | 4 |
-| 0.53.0 | 0.54.0 | 9,836 | 89 | 13 | 4 | 21 |
+| 0.53.0 | 0.54.0 | 9,836 | 89 | 13 | 4 | 6 |
 | 0.54.0 | 0.54.1 | 9,853 | 0 | 0 | 0 | 0 |
-| 0.54.1 | 0.55.0 | 9,853 | 28 | 33 | 2 | 11 |
-| 0.55.0 | 0.56.0 | 9,853 | 3 | 0 | 4 | 2 |
+| 0.54.1 | 0.55.0 | 9,853 | 28 | 33 | 1 | 12 |
+| 0.55.0 | 0.56.0 | 9,853 | 3 | 0 | 4 | 0 |
 | 0.56.0 | 0.57.0 | 9,853 | 6 | 5 | 0 | 0 |
 | 0.57.0 | 0.58.0 | 9,853 | 160 | 0 | 86 | 1 |
 | 0.58.0 | 0.58.3 | 9,853 | 1 | 2 | 1 | 0 |
@@ -177,7 +177,7 @@ net change near zero can hide both:
 
 `python -m cadexact.history` lists them by family, with what each item did before and
 after. Between 0.54.1 and 0.55.0 the wrong bodies fall from 35 to 5 and the bodies the
-program's own check rejects rise from 18 to 65. Between 0.56.0 and 0.57.0 five items
+program's own check rejects rise from 3 to 52. Between 0.56.0 and 0.57.0 five items
 that were built are refused: a draft and a hole together (2), a counterbore as deep as
 its through hole (2) and two cubes that overlap along a bar 0.00002 wide (1). Between
 0.57.0 and 0.58.0 the moments of inertia come right (75 items), and so do shells of a box
@@ -360,18 +360,18 @@ Families are named as in `corpus/manifest.json`.
   its socket is reported 1 clear of it, not overlapping (3). One each of `asm.balls` and
   `asm.ball_plate` reports a wrong number. The interference check leaves 19 pairs
   unchecked.
-- **Bodies it builds and cannot measure, or that fail its own check (59)**:
-  `chain.cup` (9); profiles turned about an axis they nearly touch (9); a cone's apex
-  just inside a block (8); `chain.crown` (5); Viviani cuts (4); `chain.tray` (4);
-  `chain.mirror_tray` (4); `chain.cone_cap` (3); and 13 in ten other families.
+- **Bodies it builds and cannot measure, or that fail its own check (44)**: profiles
+  turned about an axis they nearly touch (9); a cone's apex just inside a block (8);
+  Viviani cuts (4); `chain.tray` (4); `chain.mirror_tray` (4); and 15 in eleven other
+  families.
 - **A wrong body (1)**: one coaxial cut.
 - **No answer in 120 s (4)**: `chain.crown` (3) and a sphere against a torus (1).
-- **Capability gaps (838)**, the largest groups: `chain.chamfer_cap` (103); a tapered
-  extrusion (66); `chain.draft_tub` (60); `chain.tray` (38); `chain.crown` (38); Viviani's
+- **Capability gaps (850)**, the largest groups: `chain.chamfer_cap` (103); a tapered
+  extrusion (66); `chain.draft_tub` (60); `chain.crown` (41); `chain.tray` (38); Viviani's
   curve (31); a notch at a sphere's pole (28); holes in a shell (28); every edge rounded
   (27); drafts of a box (25); `chain.cone_boss` (25); a draft and a hole together (23).
 - Every non-manifold contact (205), every empty result (66), every request with no solid
-  answer (32), every primitive (69) and all but 21 of 2,376 sub-tolerance items pass.
+  answer (32), every primitive (69) and all but 18 of 2,376 sub-tolerance items pass.
 
 **FreeCAD 1.1.4**
 
@@ -457,7 +457,16 @@ Families are named as in `corpus/manifest.json`.
   products; interference and clearance from `inspect.interference` and
   `inspect.clearance`. A pair the program leaves unchecked is reported as refused, with
   its reason. A command a version does not have is recorded as unsupported, and the item
-  is skipped for that version.
+  is skipped for that version. A body the tool builds and then reports it cannot measure
+  ("1 body(s) could not be measured") is recorded as built and not valid; any other error
+  is a refusal, whatever its words. The adapter once took every error that said "could
+  not be measured" for that report, so a shell refused with "its length across the side
+  could not be measured to the kernel's stop" was recorded as a body it cannot measure:
+  15 items (`chain.cup`, `chain.cone_cap`, `chain.crown`) in each release from 0.54.0. The
+  files now record them as refused, with the messages they had; one item of each family,
+  run again on each release's tool, exits with that error and nothing else. Two 0.55.0
+  items recorded as refused, whose message is the report itself, are now built and not
+  valid, which is what the adapter records when they are run again.
 - `adapters/freecad.py` runs `freecadcmd`, one process per item, on the Part module and
   PartDesign's Draft. Where the Part module has no command for a step the adapter
   composes it, and those rows test the commands named here, not a feature of their own:

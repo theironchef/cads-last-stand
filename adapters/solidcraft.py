@@ -12,6 +12,7 @@ import argparse
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -297,6 +298,25 @@ def first_error(text):
     return text.strip()[:400]
 
 
+# The tool's own report that every step ran and then a body it built could not be measured:
+# "error: 1 body(s) could not be measured, so eval exits with status 1 (...)". A step's own
+# error can say that something could not be measured too ("error: step 3 (solid.shell): ...
+# its length across the side could not be measured to the kernel's stop ..."): that step
+# refused, so only the report itself counts.
+UNMEASURED = re.compile(r"^\s*error: \d+ body\(s\) could not be measured", re.M)
+
+
+def classify(code, text):
+    """(status, message) of an `eval` that exited with code `code` (not 0) and wrote `text`."""
+    if UNMEASURED.search(text):
+        # every step succeeded and the tool then failed to measure the body it built:
+        # that is a body its own check does not accept, not a refusal
+        return "unmeasured", first_error(text)
+    if "panick" in text.lower() or code not in (1, 2):
+        return "crash", first_error(text) or "exit %d" % code
+    return "refused", first_error(text)
+
+
 def run(cli, tmp, name, scr, timeout, extra=()):
     """(status, message, measurement, seconds) of one script, or of a file whose path is
     given in place of a script."""
@@ -316,13 +336,8 @@ def run(cli, tmp, name, scr, timeout, extra=()):
     secs = time.perf_counter() - t0
     text = p.stderr + p.stdout
     if p.returncode != 0:
-        if "could not be measured" in text:
-            # every step succeeded and the tool then failed to measure the body it built:
-            # that is a body its own check does not accept, not a refusal
-            return "unmeasured", first_error(text), None, secs
-        if "panick" in text.lower() or p.returncode not in (1, 2):
-            return "crash", first_error(text) or "exit %d" % p.returncode, None, secs
-        return "refused", first_error(text), None, secs
+        status, msg = classify(p.returncode, text)
+        return status, msg, None, secs
     try:
         with open(out, encoding="utf-8") as f:
             data = json.load(f)
