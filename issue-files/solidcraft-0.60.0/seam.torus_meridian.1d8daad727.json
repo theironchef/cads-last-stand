@@ -1,0 +1,37 @@
+{
+ "commands": [
+  {
+   "command": "solid.torus",
+   "params": {
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "major": 30.0,
+    "minor": 8.0,
+    "operation": "new",
+    "name": "A",
+    "body_name": "A"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 92.0,
+    "width": 46.00002,
+    "height": 92.0,
+    "corner": [
+     -46.0,
+     -2e-05,
+     -46.0
+    ],
+    "operation": "cut",
+    "name": "K",
+    "targets": [
+     "A"
+    ]
+   }
+  }
+ ]
+}
