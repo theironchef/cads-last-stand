@@ -1,0 +1,68 @@
+{
+ "commands": [
+  {
+   "command": "solid.sphere",
+   "params": {
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 0.1,
+    "operation": "new",
+    "name": "A",
+    "body_name": "A"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 0.05,
+    "height": 0.3,
+    "base": [
+     0.05001,
+     0.0,
+     -0.15
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "operation": "cut",
+    "name": "B",
+    "targets": [
+     "A"
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "A"
+    ],
+    "matrix": [
+     [
+      0.6,
+      -0.224,
+      0.768,
+      100000.0
+     ],
+     [
+      0.8,
+      0.168,
+      -0.576,
+      -200000.0
+     ],
+     [
+      0.0,
+      0.96,
+      0.28,
+      50000.0
+     ]
+    ]
+   }
+  }
+ ]
+}
