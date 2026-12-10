@@ -1,0 +1,66 @@
+{
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 10.0,
+    "height": 30.0,
+    "base": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "operation": "new",
+    "name": "A",
+    "body_name": "A"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      6.0,
+      8.0,
+      30.0
+     ]
+    ],
+    "radius": 9.99999,
+    "body": "A"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "A"
+    ],
+    "matrix": [
+     [
+      0.6,
+      -0.224,
+      0.768,
+      0.0
+     ],
+     [
+      0.8,
+      0.168,
+      -0.576,
+      0.0
+     ],
+     [
+      0.0,
+      0.96,
+      0.28,
+      0.0
+     ]
+    ]
+   }
+  }
+ ]
+}
