@@ -1,0 +1,41 @@
+{
+ "commands": [
+  {
+   "command": "solid.torus",
+   "params": {
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "major": 20000.0,
+    "minor": 12000.00002,
+    "operation": "new",
+    "name": "A",
+    "body_name": "A"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 40000.0,
+    "height": 40000.0,
+    "base": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "axis": [
+     0.6,
+     0.0,
+     0.8
+    ],
+    "operation": "cut",
+    "name": "K",
+    "targets": [
+     "A"
+    ]
+   }
+  }
+ ]
+}
