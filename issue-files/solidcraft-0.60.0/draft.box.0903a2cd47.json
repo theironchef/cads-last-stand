@@ -1,0 +1,66 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 0.6,
+    "width": 0.4,
+    "height": 0.25,
+    "corner": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "operation": "new",
+    "name": "A",
+    "body_name": "A"
+   }
+  },
+  {
+   "command": "solid.draft",
+   "params": {
+    "faces": [
+     [
+      0.0,
+      0.2,
+      0.125
+     ],
+     [
+      0.6,
+      0.2,
+      0.125
+     ],
+     [
+      0.3,
+      0.0,
+      0.125
+     ],
+     [
+      0.3,
+      0.4,
+      0.125
+     ]
+    ],
+    "angle": "38.65841076878546 deg",
+    "neutral": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "pull": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "body": "A"
+   }
+  }
+ ]
+}
