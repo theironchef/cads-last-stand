@@ -4,7 +4,7 @@ Each file here is what one program did on the corpus: raw observations, no verdi
 Judge them with today's corpus:
 
 ```
-python -m cadexact.judge results/solidcraft-0.59.0.jsonl results/freecad-1.1.4.jsonl results/mitcad-0.85.0.jsonl
+python -m cadexact.judge results/solidcraft-0.60.0.jsonl results/freecad-1.1.4.jsonl results/mitcad-0.85.0.jsonl
 python -m cadexact.history results/solidcraft-*.jsonl
 python -m cadexact.history results/mitcad-*.jsonl
 ```
@@ -35,15 +35,15 @@ Its rate is over every scored item the program was asked.
 Only these figures compare like with like: the three programs, on the 9,696 scored items
 that all three adapters can express.
 
-| | SolidCraft 0.59.0 | FreeCAD 1.1.4 | MitCad 0.85.0 |
+| | SolidCraft 0.60.0 | FreeCAD 1.1.4 | MitCad 0.85.0 |
 |---|---|---|---|
 | must-build items asked | 7,077 | 7,077 | 7,077 |
-| **built exactly** | 6,181 (87.3%) | 5,374 (75.9%) | 6,640 (93.8%) |
+| **built exactly** | 6,184 (87.4%) | 5,374 (75.9%) | 6,640 (93.8%) |
 | the same, every family weighing the same | 89.2% | 87.8% | 96.0% |
-| **gaps**: valid request refused, or nothing usable built | 828 (11.7%) | 645 (9.1%) | 298 (4.2%) |
-| defects among them | 68 (1.0%) | 1,058 (14.9%) | 139 (2.0%) |
+| **gaps**: valid request refused, or nothing usable built | 823 (11.6%) | 645 (9.1%) | 298 (4.2%) |
+| defects among them | 70 (1.0%) | 1,058 (14.9%) | 139 (2.0%) |
 | must-refuse items refused | 31 of 31 | 19 of 31 | 29 of 31 |
-| **defects**, over all scored items asked | 89 of 9,696 (0.92%) | 1,425 of 9,696 (14.70%) | 194 of 9,696 (2.00%) |
+| **defects**, over all scored items asked | 91 of 9,696 (0.94%) | 1,425 of 9,696 (14.70%) | 194 of 9,696 (2.00%) |
 
 "Every family weighing the same" is the mean of each family's exact rate. The corpus
 holds many variants of some families and few of others, so the item-weighted figure
@@ -54,38 +54,38 @@ Where more than one answer is right, on the same items:
 
 | class | program | asked | built exactly | sliver merged away | split into bodies | returned nothing | refused | not an accepted answer | defects |
 |---|---|---|---|---|---|---|---|---|---|
-| `subtol` | SolidCraft 0.59.0 | 2,332 | 1,439 | 114 | 0 | 0 | 754 | 4 | 21 |
+| `subtol` | SolidCraft 0.60.0 | 2,332 | 1,440 | 114 | 0 | 0 | 757 | 0 | 21 |
 | `subtol` | FreeCAD 1.1.4 | 2,332 | 1,707 | 1 | 0 | 0 | 273 | 17 | 334 |
 | `subtol` | MitCad 0.85.0 | 2,332 | 2,094 | 30 | 0 | 0 | 155 | 0 | 53 |
-| `nonmanifold` | SolidCraft 0.59.0 | 193 | 70 | 0 | 99 | 0 | 24 | 0 | 0 |
+| `nonmanifold` | SolidCraft 0.60.0 | 193 | 70 | 0 | 99 | 0 | 24 | 0 | 0 |
 | `nonmanifold` | FreeCAD 1.1.4 | 193 | 68 | 0 | 104 | 0 | 0 | 0 | 21 |
 | `nonmanifold` | MitCad 0.85.0 | 193 | 86 | 0 | 104 | 0 | 3 | 0 | 0 |
-| `empty` | SolidCraft 0.59.0 | 63 | 0 | 0 | 0 | 26 | 37 | 0 | 0 |
+| `empty` | SolidCraft 0.60.0 | 63 | 0 | 0 | 0 | 26 | 37 | 0 | 0 |
 | `empty` | FreeCAD 1.1.4 | 63 | 0 | 0 | 0 | 63 | 0 | 0 | 0 |
 | `empty` | MitCad 0.85.0 | 63 | 0 | 0 | 0 | 26 | 37 | 0 | 0 |
 
 ### Each program on everything its adapter can express
 
-| | SolidCraft 0.59.0 | FreeCAD 1.1.4 | MitCad 0.85.0 |
+| | SolidCraft 0.60.0 | FreeCAD 1.1.4 | MitCad 0.85.0 |
 |---|---|---|---|
 | must-build items asked | 7,174 | 7,077 | 7,161 |
-| **built exactly** | 6,263 (87.3%) | 5,374 (75.9%) | 6,724 (93.9%) |
+| **built exactly** | 6,266 (87.3%) | 5,374 (75.9%) | 6,724 (93.9%) |
 | the same, every family weighing the same | 88.9% | 87.8% | 96.1% |
-| **gaps**: valid request refused, or nothing usable built | 843 (11.8%) | 645 (9.1%) | 298 (4.2%) |
-| defects among them | 68 (0.9%) | 1,058 (14.9%) | 139 (1.9%) |
+| **gaps**: valid request refused, or nothing usable built | 838 (11.7%) | 645 (9.1%) | 298 (4.2%) |
+| defects among them | 70 (1.0%) | 1,058 (14.9%) | 139 (1.9%) |
 | must-refuse items refused | 32 of 32 | 19 of 31 | 30 of 32 |
-| **defects**, over all scored items asked | 89 of 9,853 (0.90%) | 1,425 of 9,696 (14.70%) | 194 of 9,836 (1.97%) |
+| **defects**, over all scored items asked | 91 of 9,853 (0.92%) | 1,425 of 9,696 (14.70%) | 194 of 9,836 (1.97%) |
 
-| | SolidCraft 0.59.0 | FreeCAD 1.1.4 | MitCad 0.85.0 |
+| | SolidCraft 0.60.0 | FreeCAD 1.1.4 | MitCad 0.85.0 |
 |---|---|---|---|
 | a wrong body | 1 | 647 | 176 |
-| a body the program's own check rejects, or that it cannot measure | 57 | 560 | 6 |
+| a body the program's own check rejects, or that it cannot measure | 59 | 560 | 6 |
 | the right body with a wrong number reported for it | 27 | 215 | 12 |
 | no answer in 120 s | 4 | 3 | 0 |
 | skipped: no command for the step | 0 | 157 | 17 |
 | area agrees, on exact results | 4,890 of 4,894 | 4,681 of 4,681 | 5,238 of 5,242 |
 | centre of mass agrees | 1,430 of 1,434 | 1,301 of 1,336 | 1,658 of 1,660 |
-| bounding box agrees | 2,622 of 2,628 | 2,200 of 2,556 | 3,071 of 3,073 |
+| bounding box agrees | 2,625 of 2,631 | 2,200 of 2,556 | 3,071 of 3,073 |
 | exported mesh volume agrees | 4,396 of 4,396 (0.55.0) | 539 of 539 | - |
 | exported mesh is closed | 4,148 of 4,222 (0.55.0) | 426 of 438 | - |
 | volume digits reproduced, median | 15 | 15 | 15 |
@@ -99,21 +99,22 @@ The mesh rows for SolidCraft are from the 0.55.0 run, on the items kept from cor
 0.4.0. No run exported meshes for the feature chains, and the MitCad adapter exports
 none: its wrong bodies are judged by the volume MitCad reports.
 
-Of SolidCraft's 1,779 refusals, 842 are gaps (valid must-build requests), 32 are the
-right answer to a request with no solid, 869 are accepted choices where more than one
-answer is right (793 of features thinner than the tolerance, 36 of contacts along a line
+Of SolidCraft's 1,777 refusals, 837 are gaps (valid must-build requests), 32 are the
+right answer to a request with no solid, 872 are accepted choices where more than one
+answer is right (796 of features thinner than the tolerance, 36 of contacts along a line
 or at a point, 40 of results that are empty), and 36 are on unscored convention items.
 Of MitCad 0.85.0's 636, 297 are gaps, 30 are the right answer to a request with no solid,
 198 are accepted choices (155 thinner than the tolerance, 3 contacts along a line or at a
 point, 40 empty results), and 111 are on unscored convention items.
 
-## Fourteen SolidCraft releases
+## Fifteen SolidCraft releases
 
 Every results file is judged with today's corpus, so a row changes only when the program
 does.
 
 | version | must build | exact | | by family | gaps | | defects there | must refuse | defects, all asked | | wrong | invalid-body | mismeasured | hang | crash | skipped |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0.60.0 | 7,174 | 6,266 | 87.3% | 88.9% | 838 | 11.7% | 70 | 32 of 32 | 91 | 0.92% | 1 | 59 | 27 | 4 | 0 | 0 |
 | 0.59.0 | 7,174 | 6,263 | 87.3% | 88.9% | 843 | 11.8% | 68 | 32 of 32 | 89 | 0.90% | 1 | 57 | 27 | 4 | 0 | 0 |
 | 0.58.3 | 7,174 | 6,193 | 86.3% | 88.5% | 913 | 12.7% | 68 | 32 of 32 | 89 | 0.90% | 1 | 57 | 27 | 4 | 0 | 0 |
 | 0.58.0 | 7,174 | 6,194 | 86.3% | 88.5% | 911 | 12.7% | 69 | 32 of 32 | 90 | 0.91% | 2 | 57 | 27 | 4 | 0 | 0 |
@@ -132,26 +133,26 @@ does.
 Skipped items are the ones a version has no command for, so the rows are not over quite
 the same items. Must-build items built exactly, by subsystem:
 
-| subsystem | 0.50.0 | 0.51.0 | 0.51.1 | 0.51.2 | 0.52.0 | 0.53.0 | 0.54.0 | 0.54.1 | 0.55.0 | 0.56.0 | 0.57.0 | 0.58.0 | 0.58.3 | 0.59.0 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| assembly | 141/200 | 153/200 | 153/200 | 154/200 | 156/200 | 153/200 | 156/200 | 156/200 | 156/200 | 156/200 | 156/200 | 164/200 | 164/200 | 164/200 |
-| blend | 271/316 | 276/316 | 276/316 | 276/316 | 276/316 | 277/316 | 277/316 | 277/316 | 287/316 | 287/316 | 287/316 | 287/316 | 287/316 | 287/316 |
-| boolean | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 |
-| chain | 1611/2220 | 1740/2220 | 1740/2220 | 1740/2220 | 1740/2220 | 1768/2220 | 1830/2220 | 1830/2220 | 1830/2220 | 1830/2220 | 1830/2220 | 1855/2220 | 1853/2220 | 1852/2220 |
-| contact | 417/502 | 431/502 | 431/502 | 439/502 | 440/502 | 443/502 | 433/502 | 433/502 | 431/502 | 431/502 | 433/502 | 438/502 | 438/502 | 438/502 |
-| draft | 28/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 |
-| edit | 150/157 | 153/156 | 153/156 | 153/156 | 173/188 | 173/188 | 183/201 | 183/201 | 183/201 | 183/201 | 183/201 | 183/201 | 183/201 | 183/201 |
-| exchange | 80/91 | 84/91 | 84/91 | 85/91 | 85/91 | 83/91 | 83/91 | 83/91 | 82/91 | 84/91 | 84/91 | 84/91 | 85/91 | 85/91 |
-| feature | 41/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 42/48 | 42/48 | 42/48 | 42/48 |
-| interaction | 629/800 | 680/800 | 680/800 | 680/800 | 692/800 | 700/800 | 717/800 | 717/800 | 717/800 | 718/800 | 719/800 | 720/800 | 720/800 | 720/800 |
-| intersection | 1049/1369 | 1097/1369 | 1097/1369 | 1113/1369 | 1115/1369 | 1196/1369 | 1196/1369 | 1196/1369 | 1184/1369 | 1184/1369 | 1184/1369 | 1189/1369 | 1189/1369 | 1260/1369 |
-| mass | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 88/88 | 88/88 | 88/88 |
-| offset | 144/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 178/192 | 178/192 | 178/192 |
-| pattern | 148/188 | 159/188 | 159/188 | 168/188 | 168/188 | 168/188 | 169/188 | 169/188 | 169/188 | 169/188 | 169/188 | 176/188 | 176/188 | 176/188 |
-| primitive | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 |
-| seam | 368/428 | 372/428 | 372/428 | 372/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 380/428 | 380/428 | 380/428 |
-| sketch | 264/365 | 263/365 | 263/365 | 264/365 | 264/365 | 267/365 | 270/365 | 270/365 | 270/365 | 270/365 | 270/365 | 270/365 | 270/365 | 270/365 |
-| validation |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| subsystem | 0.50.0 | 0.51.0 | 0.51.1 | 0.51.2 | 0.52.0 | 0.53.0 | 0.54.0 | 0.54.1 | 0.55.0 | 0.56.0 | 0.57.0 | 0.58.0 | 0.58.3 | 0.59.0 | 0.60.0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| assembly | 141/200 | 153/200 | 153/200 | 154/200 | 156/200 | 153/200 | 156/200 | 156/200 | 156/200 | 156/200 | 156/200 | 164/200 | 164/200 | 164/200 | 164/200 |
+| blend | 271/316 | 276/316 | 276/316 | 276/316 | 276/316 | 277/316 | 277/316 | 277/316 | 287/316 | 287/316 | 287/316 | 287/316 | 287/316 | 287/316 | 287/316 |
+| boolean | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 | 32/33 |
+| chain | 1611/2220 | 1740/2220 | 1740/2220 | 1740/2220 | 1740/2220 | 1768/2220 | 1830/2220 | 1830/2220 | 1830/2220 | 1830/2220 | 1830/2220 | 1855/2220 | 1853/2220 | 1852/2220 | 1855/2220 |
+| contact | 417/502 | 431/502 | 431/502 | 439/502 | 440/502 | 443/502 | 433/502 | 433/502 | 431/502 | 431/502 | 433/502 | 438/502 | 438/502 | 438/502 | 438/502 |
+| draft | 28/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 | 39/64 |
+| edit | 150/157 | 153/156 | 153/156 | 153/156 | 173/188 | 173/188 | 183/201 | 183/201 | 183/201 | 183/201 | 183/201 | 183/201 | 183/201 | 183/201 | 183/201 |
+| exchange | 80/91 | 84/91 | 84/91 | 85/91 | 85/91 | 83/91 | 83/91 | 83/91 | 82/91 | 84/91 | 84/91 | 84/91 | 85/91 | 85/91 | 85/91 |
+| feature | 41/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 44/48 | 42/48 | 42/48 | 42/48 | 42/48 | 42/48 |
+| interaction | 629/800 | 680/800 | 680/800 | 680/800 | 692/800 | 700/800 | 717/800 | 717/800 | 717/800 | 718/800 | 719/800 | 720/800 | 720/800 | 720/800 | 720/800 |
+| intersection | 1049/1369 | 1097/1369 | 1097/1369 | 1113/1369 | 1115/1369 | 1196/1369 | 1196/1369 | 1196/1369 | 1184/1369 | 1184/1369 | 1184/1369 | 1189/1369 | 1189/1369 | 1260/1369 | 1260/1369 |
+| mass | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 13/88 | 88/88 | 88/88 | 88/88 | 88/88 |
+| offset | 144/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 148/192 | 178/192 | 178/192 | 178/192 | 178/192 |
+| pattern | 148/188 | 159/188 | 159/188 | 168/188 | 168/188 | 168/188 | 169/188 | 169/188 | 169/188 | 169/188 | 169/188 | 176/188 | 176/188 | 176/188 | 176/188 |
+| primitive | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 | 69/69 |
+| seam | 368/428 | 372/428 | 372/428 | 372/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 376/428 | 380/428 | 380/428 | 380/428 | 380/428 |
+| sketch | 264/365 | 263/365 | 263/365 | 264/365 | 264/365 | 267/365 | 270/365 | 270/365 | 270/365 | 270/365 | 270/365 | 270/365 | 270/365 | 270/365 | 270/365 |
+| validation |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 Paired changes from one release to the next, on the items both were asked. Exact changes
 are on must-build items, defects on all items; gained and lost are given apart because a
@@ -172,6 +173,7 @@ net change near zero can hide both:
 | 0.57.0 | 0.58.0 | 9,853 | 160 | 0 | 86 | 1 |
 | 0.58.0 | 0.58.3 | 9,853 | 1 | 2 | 1 | 0 |
 | 0.58.3 | 0.59.0 | 9,853 | 72 | 2 | 0 | 0 |
+| 0.59.0 | 0.60.0 | 9,853 | 3 | 0 | 0 | 2 |
 
 `python -m cadexact.history` lists them by family, with what each item did before and
 after. Between 0.54.1 and 0.55.0 the wrong bodies fall from 35 to 5 and the bodies the
@@ -185,13 +187,18 @@ a body the program cannot measure. Between 0.58.0 and 0.58.3 two `chain.tray` it
 back from a STEP file comes right; its volume had been wrong since 0.55.0. Between 0.58.3
 and 0.59.0 two cylinders of nearly equal radius crossing (53) and offset cylinders (18)
 come right, and two `chain.chamfer_cap` items that were built exactly are refused.
+Between 0.59.0 and 0.60.0 the two `chain.tray` items that 0.58.0 built exactly and 0.58.3
+refused come right again, and so does one `chain.mirror_tray` item; the same
+`chain.mirror_tray` shape turned, refused before, is now built as a body the program
+cannot measure (2). Four Villarceau cuts thinner than the tolerance that came back with
+no body, which the corpus does not accept, are refused, which it does.
 
 Every item that got no answer in 120 s was run again, two processes at a time, and the
 second observation replaced the first. The first pass ran with more processes on a
 machine that was also building, and many of its timeouts were the load: 0.50.0 went from
-51 to 26, 0.56.0 from 13 to 4. 0.57.0, 0.58.0, 0.58.3 and 0.59.0 were run three at a
-time; their 4 timeouts, the same 4 items in each, timed out again. The hang column counts
-the scored items that were left.
+51 to 26, 0.56.0 from 13 to 4. 0.57.0, 0.58.0, 0.58.3, 0.59.0 and 0.60.0 were run three
+at a time; their 4 timeouts, the same 4 items in each, timed out again. The hang column
+counts the scored items that were left.
 
 ## Ten MitCad releases
 
@@ -303,7 +310,7 @@ observations are the same in every field but the time.
 
 ## What the runs say about the corpus
 
-- **Disputes.** There is no scored item on which SolidCraft 0.59.0 and another program
+- **Disputes.** There is no scored item on which SolidCraft 0.60.0 and another program
   give the same volume and the corpus calls it wrong. FreeCAD 1.1.4 and MitCad 0.85.0,
   both built on Open CASCADE, agree with each other against the corpus on 13 items. On 12
   the volume is right and both report the same wrong interference: a ball that overlaps
@@ -343,7 +350,7 @@ observations are the same in every field but the time.
 
 Families are named as in `corpus/manifest.json`.
 
-**SolidCraft 0.59.0**
+**SolidCraft 0.60.0**
 
 - **Moments of inertia: 88 of 88**, where 0.57.0 had 13. Every moment and product of
   inertia is inside its band, in the far placements too, and no moment is negative.
@@ -353,18 +360,18 @@ Families are named as in `corpus/manifest.json`.
   its socket is reported 1 clear of it, not overlapping (3). One each of `asm.balls` and
   `asm.ball_plate` reports a wrong number. The interference check leaves 19 pairs
   unchecked.
-- **Bodies it builds and cannot measure, or that fail its own check (57)**:
+- **Bodies it builds and cannot measure, or that fail its own check (59)**:
   `chain.cup` (9); profiles turned about an axis they nearly touch (9); a cone's apex
   just inside a block (8); `chain.crown` (5); Viviani cuts (4); `chain.tray` (4);
-  `chain.cone_cap` (3); and 15 in eleven other families.
+  `chain.mirror_tray` (4); `chain.cone_cap` (3); and 13 in ten other families.
 - **A wrong body (1)**: one coaxial cut.
 - **No answer in 120 s (4)**: `chain.crown` (3) and a sphere against a torus (1).
-- **Capability gaps (847)**, the largest groups: `chain.chamfer_cap` (103); a tapered
-  extrusion (66); `chain.draft_tub` (60); `chain.tray` (40); `chain.crown` (38); Viviani's
+- **Capability gaps (838)**, the largest groups: `chain.chamfer_cap` (103); a tapered
+  extrusion (66); `chain.draft_tub` (60); `chain.tray` (38); `chain.crown` (38); Viviani's
   curve (31); a notch at a sphere's pole (28); holes in a shell (28); every edge rounded
   (27); drafts of a box (25); `chain.cone_boss` (25); a draft and a hole together (23).
 - Every non-manifold contact (205), every empty result (66), every request with no solid
-  answer (32), every primitive (69) and all but 25 of 2,376 sub-tolerance items pass.
+  answer (32), every primitive (69) and all but 21 of 2,376 sub-tolerance items pass.
 
 **FreeCAD 1.1.4**
 
