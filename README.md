@@ -156,12 +156,12 @@ See [DESIGN.md §11](DESIGN.md#11-what-is-verified-and-what-is-not) for the limi
 ## Results
 
 Raw observations live in `results/`. Three programs were run on all 9,992 items of corpus
-0.5.0: SolidCraft in fifteen releases from 0.50.0 to 0.60.0, FreeCAD 1.1.4, and MitCad in
+0.5.0: SolidCraft in sixteen releases from 0.50.0 to 0.61.0, FreeCAD 1.1.4, and MitCad in
 ten releases from 0.76.0 to 0.85.0:
 
 | on the 9,696 scored items all three were asked | must-build items | built exactly | gaps | defects, all items |
 |---|---|---|---|---|
-| SolidCraft 0.60.0 | 7,077 | 6,184 (87.4%) | 835 (11.8%) | 76 of 9,696 (0.78%) |
+| SolidCraft 0.61.0 | 7,077 | 6,326 (89.4%) | 691 (9.8%) | 76 of 9,696 (0.78%) |
 | FreeCAD 1.1.4 | 7,077 | 5,374 (75.9%) | 645 (9.1%) | 1,425 of 9,696 (14.70%) |
 | MitCad 0.85.0 | 7,077 | 6,640 (93.8%) | 298 (4.2%) | 194 of 9,696 (2.00%) |
 
