@@ -9,12 +9,14 @@
     --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --axis:#c3c2b7;
     --exact:#2a78d6; --gap:#eda100; --defect:#e34948; --snapped:#1baf7a; --split:#6250d6; --none:#a9a8a0;
     --shade:42,120,214; --link:#1c5cab;
+    --p1:#6250d6; --p2:#1baf7a; --p3:#eb6834; --p4:#e87ba4; --p5:#008300;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#898781; --grid:#2c2c2a; --axis:#383835;
       --exact:#3987e5; --gap:#c98500; --defect:#d03b3b; --snapped:#199e70; --split:#9085e9; --none:#6f6e69;
       --shade:57,135,229; --link:#86b6ef;
+      --p1:#9085e9; --p2:#199e70; --p3:#d95926; --p4:#d55181; --p5:#0ca30c;
     }
   }
   * { box-sizing:border-box; }
@@ -76,42 +78,58 @@
   .note { color:var(--ink2); font-size:13.5px; }
   code { font-family:ui-monospace, Consolas, monospace; font-size:13px; }
   summary { cursor:pointer; font-weight:600; }
+  .duo { display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:18px; align-items:center; }
+  @media (max-width: 820px) { .duo { grid-template-columns:1fr; } }
+  .score { display:grid; grid-template-columns:1fr; gap:10px; }
+  .score .row { border:1px solid var(--grid); border-left:5px solid var(--grid); border-radius:8px; padding:9px 12px; }
+  .score .row b.nm { font-size:15px; } .score .row small { color:var(--ink2); }
+  .score .big { font-size:30px; font-weight:600; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .score .rest { color:var(--ink2); font-size:13px; font-variant-numeric:tabular-nums; }
+  .lead { font-size:16.5px; max-width:760px; }
+  ol.how { margin:8px 0; padding-left:22px; max-width:760px; } ol.how li { margin:5px 0; }
+  details.more { margin:12px 0; } details.more > summary { color:var(--link); font-weight:400; }
   #err { color:var(--ink2); }
 </style>
 </head>
 <body>
 <header class="top"><div>
   <b>CAD's last stand</b>
-  <a href="#report">Report</a>
+  <a href="#compare">Side by side</a>
+  <a href="#scoring">How it is scored</a>
+  <a href="#report">Each program</a>
   <a href="#history">History</a>
   <a href="viewer/">Shapes</a>
-  <a href="#reading">How to read this</a>
   <a href="https://github.com/theironchef/cads-last-stand">Repository</a>
 </div></header>
 <main>
   <h1>CAD's last stand</h1>
-  <p class="sub">A stress corpus for CAD programs in which every answer is known exactly. This site has the report on the newest version of each program, every version's history, and the expected shape of every item.</p>
+  <p class="lead">Each item asks a CAD program to build one shape whose volume is known exactly from mathematics. The program either builds it right, refuses, or hands over something wrong.</p>
   <div id="corpus" class="tiles"></div>
 
-  <p class="note"><b>There is no single pass rate here.</b> A program may decline a request that mathematics lets it decline, so a rate that counts those as passes rewards declining and moves with where the tolerance is put. The items are reported in three groups instead:</p>
-  <div class="groups">
-    <div class="card"><h3>Must build</h3><p>A solid exists and nothing about it is at or under the tolerance. The only right answer is that solid. Each item ends as exactly one of:</p>
-      <p><span class="chip" style="background:var(--exact)"></span><b>built exactly</b>: right body count, volume inside its band<br>
-         <span class="chip" style="background:var(--gap)"></span><b>gap</b>: a valid request refused, or nothing usable built<br>
-         <span class="chip" style="background:var(--defect)"></span><b>defect</b>: see below</p></div>
-    <div class="card"><h3>Must refuse</h3><p>The request has no solid answer (a radius of zero, a shell thicker than the body). Refusing is the only right answer. Building anything is a defect.</p></div>
-    <div class="card"><h3>More than one right answer</h3><p>A feature thinner than the tolerance, a contact along a line or at a point, a result that is nothing. A program may build it, merge the sliver away, split the bodies or refuse. What it chose is <b>shown, not scored</b>. Only a defect counts.</p></div>
-  </div>
-  <p class="note">A <b>defect</b> is a wrong body, a body the program's own check rejects, a right body with a wrong number reported for it, a crash, or no answer in 120 s. A refusal can never hide one, and it is never accepted in any group. The defect rate is over every scored item the program was asked.</p>
+  <h2 id="compare">The newest releases, side by side</h2>
+  <div id="compare-body"><p id="err">Loading the results…</p></div>
 
-  <h2 id="report">Report</h2>
-  <div id="report-body"><p id="err">Loading the results…</p></div>
+  <h2 id="scoring">How it is scored</h2>
+  <ol class="how">
+    <li><b>Most items must build.</b> A solid exists and nothing about it is near the tolerance. Each ends as
+      <span class="chip" style="background:var(--exact)"></span><b>built exactly</b> (right body count, volume inside its band),
+      a <span class="chip" style="background:var(--gap)"></span><b>gap</b> (a valid request refused), or
+      a <span class="chip" style="background:var(--defect)"></span><b>defect</b>.</li>
+    <li><b>A defect is a bad answer handed over as good</b>: a wrong body, a body the program's own check rejects, a right body with a wrong number reported, a crash, or no answer in 120 s. Refusing is never a defect on a must-build item, and never a pass either.</li>
+    <li><b>A few items must be refused</b> (a radius of zero, a shell thicker than the body). Building anything there is a defect.</li>
+    <li><b>Some items have more than one right answer</b> (a feature thinner than the tolerance, bodies touching along a line). What a program chose is shown, not scored.</li>
+  </ol>
+  <p class="note">So there is no single pass rate: "built exactly", "gaps" and "defects" are reported apart. <a href="#reading">More on reading the numbers</a>.</p>
+
+  <h2 id="report">Each program</h2>
+  <p class="sub">The newest version of each, on every scored item its adapter can express.</p>
+  <div id="report-body"></div>
 
   <h2 id="history">History</h2>
   <p class="sub">Every version of each program, judged again with today's corpus, so a line moves only when the program does.</p>
   <div id="history-body"></div>
 
-  <h2 id="reading">How to read this</h2>
+  <h2 id="reading">Reading the numbers</h2>
   <p class="note"><b>This is not a ranking.</b> Each program is driven by its own adapter, the adapters do not exercise the same commands, and all of them were written by the corpus's author, so a weak adapter can look like a weak program. Programs are compared only on the items every one of them was asked.</p>
   <p class="note"><b>Two exact rates.</b> "Built exactly" counts items. The corpus holds many variants of some families and few of others, so that figure follows the corpus's own mix. "Families weighing the same" is the mean of each family's exact rate, which does not. Where the two differ a lot, a few large families are deciding the first one.</p>
   <p class="note"><b>The tolerance.</b> An item is in the "more than one right answer" group when a gap, overlap or feature in it is no larger than 1e-5 mm, the corpus's reference tolerance. A program with a finer tolerance may build those exactly and one with a coarser tolerance may refuse items just above it. That is why those items are shown and not scored.</p>
@@ -278,6 +296,66 @@ function heat(runs, key, names) {
   const d = el("div", { class: "scroll" }); d.append(t); return d;
 }
 
+// A radar chart: one spoke per name, one outline per row. The centre is LOW percent, the rim 100.
+function radar(rows, key, names, colors) {
+  const W = 620, H = 500, cx = 310, cy = 252, R = 170, LOW = 40;
+  const n = names.length, ang = i => -Math.PI / 2 + i * 2 * Math.PI / n;
+  const rad = v => R * Math.max(0, v - LOW) / (100 - LOW);
+  const val = (r, nm) => pct(r[key][nm][0], r[key][nm][1]);
+  const pt = (i, d) => [cx + d * Math.cos(ang(i)), cy + d * Math.sin(ang(i))];
+  const wrap = el("div", { class: "plot" });
+  const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Radar chart of built exactly by subsystem for " + rows.map(r => r.name).join(", ") + "; the table below has the same numbers" });
+  [60, 80, 100].forEach(v => svg.append(sv("circle", { cx: cx, cy: cy, r: rad(v), fill: "none", stroke: v === 100 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 })));
+  const spokes = names.map((nm, i) => { const [x, y] = pt(i, R); const l = sv("line", { x1: cx, y1: cy, x2: x, y2: y, stroke: "var(--grid)", "stroke-width": 1 }); svg.append(l); return l; });
+  names.forEach((nm, i) => {
+    const c = Math.cos(ang(i)), sn = Math.sin(ang(i)), [x, y] = pt(i, R + 12);
+    svg.append(sv("text", { x: x, y: y + 4 + 5 * sn, class: "lab", "text-anchor": Math.abs(c) < 0.2 ? "middle" : c > 0 ? "start" : "end" }, nm));
+  });
+  rows.forEach((r, k) => {
+    const pts = names.map((nm, i) => pt(i, rad(val(r, nm))));
+    svg.append(sv("polygon", { points: pts.map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" "), fill: colors[k], "fill-opacity": 0.08, stroke: colors[k], "stroke-width": 2, "stroke-linejoin": "round" }));
+    pts.forEach(q => svg.append(sv("circle", { cx: q[0], cy: q[1], r: 3.5, fill: colors[k], stroke: "var(--surface)", "stroke-width": 1.5 })));
+  });
+  [[LOW, 0], [60, rad(60)], [80, rad(80)], [100, R]].forEach(([v, d]) => {
+    svg.append(sv("rect", { x: cx + 3, y: cy - d - 8, width: 34, height: 15, fill: "var(--surface)", "fill-opacity": 0.8, rx: 3 }));
+    svg.append(sv("text", { x: cx + 6, y: cy - d + 4 }, v + "%"));
+  });
+  const tip = el("div", { class: "tip" });
+  const hit = sv("circle", { cx: cx, cy: cy, r: R + 45, fill: "transparent" });
+  svg.append(hit);
+  const move = ev => {
+    const box = svg.getBoundingClientRect(), px = (ev.clientX - box.left) * W / box.width, py = (ev.clientY - box.top) * H / box.height;
+    let a = Math.atan2(py - cy, px - cx) + Math.PI / 2; if (a < 0) a += 2 * Math.PI;
+    const i = Math.round(a / (2 * Math.PI / n)) % n, nm = names[i];
+    spokes.forEach((l, k) => { l.setAttribute("stroke", k === i ? "var(--ink2)" : "var(--grid)"); l.setAttribute("stroke-width", k === i ? 1.5 : 1); });
+    tip.textContent = ""; tip.append(el("b", {}, nm), document.createTextNode("  " + num(rows[0][key][nm][1]) + " must-build items"));
+    rows.forEach((r, k) => { const row = el("div"), dot = el("i", { class: "chip" }); dot.style.background = colors[k]; row.append(dot, document.createTextNode(r.name + ": " + f1(val(r, nm)) + "  (" + num(r[key][nm][0]) + ")")); tip.append(row); });
+    tip.style.display = "block";
+    const [sx, sy] = pt(i, R * 0.55);
+    tip.style.left = Math.max(0, Math.min(sx * box.width / W + 12, box.width - tip.offsetWidth - 4)) + "px";
+    tip.style.top = Math.max(0, sy * box.height / H - 20) + "px";
+  };
+  hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move);
+  hit.addEventListener("pointerleave", () => { tip.style.display = "none"; spokes.forEach(l => { l.setAttribute("stroke", "var(--grid)"); l.setAttribute("stroke-width", 1); }); });
+  wrap.append(svg, tip);
+  return wrap;
+}
+
+// The programs side by side on one breakdown: one row per name, one column per program.
+function cmpTable(rows, key, names, first) {
+  const t = el("table", { class: "heat" }), head = el("tr");
+  head.append(el("th", {}, first), el("th", {}, "Must-build items"));
+  rows.forEach(r => head.append(el("th", {}, r.name + " " + r.version)));
+  t.append(head);
+  names.forEach(nm => {
+    const tr = el("tr"); tr.append(el("td", {}, nm), el("td", { class: "pre" }, num(rows[0][key][nm][1])));
+    rows.forEach(r => { const c = r[key][nm], td = el("td", {}, f1(pct(c[0], c[1])));
+      td.style.background = "rgba(var(--shade)," + (0.05 + 0.5 * Math.pow(Math.max(0, (c[0] / c[1] - 0.4) / 0.6), 1.5)).toFixed(3) + ")"; td.title = c[0] + " of " + c[1] + " built exactly"; tr.append(td); });
+    t.append(tr);
+  });
+  const d = el("div", { class: "scroll" }); d.append(t); return d;
+}
+
 fetch("data/summary.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
   const c = data.corpus, top = document.getElementById("corpus");
   tile(top, "Corpus version", c.version || "");
@@ -285,18 +363,42 @@ fetch("data/summary.json").then(r => { if (!r.ok) throw new Error(r.status); ret
   tile(top, "Families", String(c.families), c.subsystems.length + " subsystems");
   tile(top, "Programs", String(data.programs.length), data.programs.map(p => p.name + " (" + p.runs.length + ")").join(", "));
 
-  // ---- Report: the newest version of each program
-  const rep = document.getElementById("report-body"); rep.textContent = "";
+  // ---- Side by side: the newest version of each program, on the items all were asked
+  const cmpBody = document.getElementById("compare-body"); cmpBody.textContent = "";
+  const rep = document.getElementById("report-body");
   if (data.compare) {
-    const cmp = data.compare;
-    rep.append(el("h4", {}, "Side by side, on the same items"));
-    rep.append(el("p", { class: "sub" }, "The newest version of each program, counted only on the " + num(cmp.items) + " scored items every one of them was asked. These are the only figures here that compare like with like."));
+    const cmp = data.compare, rows = cmp.rows;
+    const colorOf = {}; data.programs.forEach((p, i) => { colorOf[p.name] = "var(--p" + (i % 5 + 1) + ")"; });
+    const colors = rows.map(r => colorOf[r.name]);
+    cmpBody.append(el("p", { class: "sub" }, rows.map(r => r.name + " " + r.version).join(", ") + ", counted only on the " + num(cmp.items) + " scored items every one of them was asked."));
+    const shared = key => Object.keys(rows[0][key]).filter(nm => rows.every(r => r[key][nm] && r[key][nm][1] > 0));
+    const mean = (key, nm) => rows.reduce((a, r) => a + r[key][nm][0] / r[key][nm][1], 0) / rows.length;
+    const subs = shared("subsystems").sort((x, y) => mean("subsystems", y) - mean("subsystems", x));
+    const card0 = el("div", { class: "card" });
+    card0.append(el("h3", {}, "Built exactly, by kind of work"), el("p", { class: "sub" }, "One spoke for each of the corpus's " + subs.length + " subsystems with must-build items (the " + c.families + " families, grouped). Farther out is better: the rim is 100% built exactly, the centre " + 40 + "%. Spokes run clockwise from the strongest on average to the weakest."));
+    card0.append(legend(rows.map((r, k) => [r.name + " " + r.version, colors[k], true])));
+    const duo = el("div", { class: "duo" }), score = el("div", { class: "score" });
+    rows.forEach((r, k) => {
+      const b = r.build, row = el("div", { class: "row" }); row.style.borderLeftColor = colors[k];
+      const nm = el("div"); nm.append(el("b", { class: "nm" }, r.name), el("small", {}, "  " + r.version));
+      row.append(nm, el("div", { class: "big" }, f1(pct(b.exact, b.n))), el("div", { class: "rest" }, "built exactly: " + num(b.exact) + " of " + num(b.n) + " must-build items"),
+        el("div", { class: "rest" }, f1(pct(b.gaps, b.n)) + " gaps (" + num(b.gaps) + ")  ·  " + f2(pct(r.defects, r.asked)) + " defects (" + num(r.defects) + " of all " + num(r.asked) + ")"));
+      score.append(row);
+    });
+    duo.append(radar(rows, "subsystems", subs, colors), score); card0.append(duo);
+    const d0 = el("details", { class: "more" }); d0.append(el("summary", {}, "The chart as a table"), cmpTable(rows, "subsystems", subs, "Subsystem")); card0.append(d0);
+    cmpBody.append(card0);
     const card = el("div", { class: "card" });
     card.append(el("h3", {}, "Must-build items: how each one ended"), el("p", { class: "sub" }, "Each bar is 100% of the must-build items. Blue is the goal; amber is a refusal of something valid; red is a bad answer handed over as good."));
     const grid = el("div", { class: "bars" });
-    cmp.rows.forEach(r => stacked(grid, r.name, r.version, buildParts(r.build), r.build.n, "items"));
-    card.append(grid); rep.append(card);
-    const tc = el("div", { class: "card" }); tc.append(el("h3", {}, "The same, as numbers"), numbersTable(cmp.rows.map(r => Object.assign({ label: r.name + " " + r.version }, r)))); rep.append(tc);
+    rows.forEach(r => stacked(grid, r.name, r.version, buildParts(r.build), r.build.n, "items"));
+    card.append(grid); cmpBody.append(card);
+    const tc = el("details", { class: "card" }); tc.append(el("summary", {}, "All the side-by-side numbers"), numbersTable(rows.map(r => Object.assign({ label: r.name + " " + r.version }, r)))); cmpBody.append(tc);
+    const fams = shared("families").sort();
+    const tf = el("details", { class: "card" }); tf.append(el("summary", {}, "Built exactly, family by family (" + fams.length + " families)"), cmpTable(rows, "families", fams, "Family")); cmpBody.append(tf);
+    cmpBody.append(el("p", { class: "note" }, "This is not a ranking. Each program is driven by its own adapter, and all the adapters were written by the corpus's author, so a weak adapter can look like a weak program."));
+  } else {
+    cmpBody.append(el("p", { class: "sub" }, "Only one program has been run so far."));
   }
   data.programs.forEach(p => {
     const runs = p.runs, last = runs[runs.length - 1], b = last.build;
@@ -345,7 +447,7 @@ fetch("data/summary.json").then(r => { if (!r.ok) throw new Error(r.status); ret
     const fams = Object.keys(c.family_subsystem).sort();
     const det = el("details", { class: "card" }); det.append(el("summary", {}, "Built exactly, by family (" + fams.length + " families)"), heat(runs, "families", fams)); hist.append(det);
   });
-}).catch(e => { document.getElementById("report-body").textContent = "Could not load data/summary.json (" + e.message + "). Build the site with: python -m cadexact.site"; });
+}).catch(e => { document.getElementById("compare-body").textContent = "Could not load data/summary.json (" + e.message + "). Build the site with: python -m cadexact.site"; });
 </script>
 </body>
 </html>
