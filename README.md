@@ -12,7 +12,7 @@ items all four were asked:
 
 | | built exactly | valid requests refused | defects |
 |---|---|---|---|
-| SolidCraft 0.61.0 | 89.4% | 9.8% | 0.78% |
+| SolidCraft 0.62.0 | 90.8% | 8.5% | 0.66% |
 | FreeCAD 1.1.4 | 75.9% | 9.1% | 14.70% |
 | MitCad 0.85.0 | 93.8% | 4.2% | 2.00% |
 | Fusion 2707.1.23 | 91.8% | 0.5% | 7.36% |
