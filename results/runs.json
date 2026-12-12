@@ -6,6 +6,13 @@
       "1.1.4": {}
     }
   },
+  "fusion": {
+    "name": "Fusion",
+    "url": "https://www.autodesk.com/products/fusion-360",
+    "versions": {
+      "2707.1.23": {}
+    }
+  },
   "mitcad": {
     "name": "MitCad",
     "url": "https://github.com/mitcad/Mitcad",
