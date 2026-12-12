@@ -19,7 +19,9 @@ drives a command-line tool; `freecad.py` starts the program's own Python console
 program's MCP server, JSON-RPC over its standard input and output, with no window;
 `fusion.py` sends one script per item to the MCP server of a running Fusion, over HTTP on
 the local machine, and the script runs `fusion_worker.py` inside Fusion on the item's
-recipe and nothing else.
+recipe and nothing else; `solidworks.py` drives SOLIDWORKS over COM from one worker process,
+`solidworks_worker.py` (Windows, with pywin32), which is handed each item's id and recipe and
+nothing else.
 
 ## The recipe
 
@@ -139,6 +141,7 @@ python adapters/solidcraft.py --cli PATH/solidcraft-cli --stages --mesh
 python adapters/freecad.py --cmd PATH/freecadcmd
 python adapters/mitcad.py --cli PATH/mitcad-cli
 python adapters/fusion.py --exe PATH/Fusion360.exe
+python adapters/solidworks.py --stages
 python -m cadexact.judge results/solidcraft-0.55.0.jsonl
 python -m cadexact.judge results/a.jsonl results/b.jsonl     # also lists corpus disputes
 ```

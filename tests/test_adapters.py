@@ -8,6 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "adapters"))
 import fusion  # noqa: E402
 import solidcraft  # noqa: E402
+import solidworks  # noqa: E402  (the runner; only its worker needs Windows and pywin32)
 
 # what solidcraft-cli 0.55.0 to 0.60.0 write to stderr, word for word
 UNMEASURED = ("error: 1 body(s) could not be measured, so eval exits with status 1 (the report gives each "
@@ -68,6 +69,25 @@ class FusionScripts(unittest.TestCase):
         finally:
             sys.stdout = saved
         self.assertEqual(base.getvalue(), "seen\n")
+
+
+class SolidWorksMessages(unittest.TestCase):
+    ENV = {"USERNAME": "jdoe", "COMPUTERNAME": "WS-7", "USERDOMAIN": "ACME", "USERPROFILE": "C:\\Users\\jdoe"}
+
+    def test_a_path_keeps_only_its_last_part(self):
+        msg = 'File "C:\\Users\\jdoe\\repo\\adapters\\solidworks_worker.py", line 9, in item'
+        self.assertEqual(solidworks.scrub(msg, self.ENV), 'File "solidworks_worker.py", line 9, in item')
+        msg = "Open STEP: C:/Users/jdoe/AppData/Local/Temp/cadexact-sw-1/roundtrip.step was not read"
+        self.assertEqual(solidworks.scrub(msg, self.ENV), "Open STEP: roundtrip.step was not read")
+        self.assertEqual(solidworks.scrub("at \\\\WS-7\\cad\\a.sldprt", self.ENV), "at a.sldprt")
+
+    def test_the_user_and_machine_are_not_named(self):
+        self.assertEqual(solidworks.scrub("jdoe on ws-7 (ACME)", self.ENV),
+                         "<username> on <computername> (<userdomain>)")
+
+    def test_what_solidworks_says_is_kept(self):
+        msg = "Revolved Cut: Cut-Revolve1: The intended cut does not intersect the model. Please check the sketch."
+        self.assertEqual(solidworks.scrub(msg, self.ENV), msg)
 
 
 if __name__ == "__main__":
