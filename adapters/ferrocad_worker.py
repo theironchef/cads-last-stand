@@ -551,11 +551,17 @@ def observe(build):
     if not sols:
         obs.update(volume=0.0, valid=True)
         return obs
-    vol = sum(s.Volume for s in sols)
+    # Each of these is an adaptive integration in FerroCAD, and a re-run of it is
+    # expensive on BSpline-heavy bodies, so measure each solid once and reuse the
+    # numbers. `sols` usually holds one solid, but a compound may hold more.
+    volumes = [s.Volume for s in sols]
+    vol = sum(volumes)
     obs["volume"] = vol
     obs["area"] = sum(s.Area for s in sols)
     if vol > 0:
-        obs["centroid"] = [sum(s.Volume * s.CenterOfMass[i] for s in sols) / vol for i in range(3)]
+        centres = [s.CenterOfMass for s in sols]
+        obs["centroid"] = [sum(v * c[i] for v, c in zip(volumes, centres)) / vol
+                           for i in range(3)]
     bbs = [s.BoundBox for s in sols]
     obs["bbox"] = {"min": [min(b.XMin for b in bbs), min(b.YMin for b in bbs), min(b.ZMin for b in bbs)],
                    "max": [max(b.XMax for b in bbs), max(b.YMax for b in bbs), max(b.ZMax for b in bbs)]}
