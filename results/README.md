@@ -541,7 +541,7 @@ Families are named as in `corpus/manifest.json`.
   together (24).
 - **No answer in 120 s**: none. The three `chain.cone_boss` items that got none from
   1.1.4 are built exactly.
-- **Capability gaps (661)**, the largest groups: `chain.mirror_tray` (96), `chain.crown`
+- **Capability gaps (644)**, the largest groups: `chain.mirror_tray` (96), `chain.crown`
   (84), `chain.cone_cap` (72), `chain.tray` (72), `chain.cup` (60), `chain.pocket` (48),
   a tapered extrusion (48), `chain.boss` (40), holes in a shell (36). One pair of
   cylinders of radius 5000 crossing at 4.3° comes back with no body, in three placements
