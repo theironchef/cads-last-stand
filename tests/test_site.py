@@ -28,6 +28,8 @@ class Site(unittest.TestCase):
     def test_versions_sort_by_number(self):
         versions = ["0.51.2", "0.9.0", "0.51.10", "0.50.0"]
         self.assertEqual(sorted(versions, key=site._key), ["0.9.0", "0.50.0", "0.51.2", "0.51.10"])
+        # FreeCAD moved from 1.1 to year-based numbers: 26.3 is the newer release
+        self.assertEqual(sorted(["26.3", "1.1.4"], key=site._key), ["1.1.4", "26.3"])
 
     def test_build(self):
         good, bad = scored("prim.box", 2)

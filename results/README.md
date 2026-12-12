@@ -4,9 +4,10 @@ Each file here is what one program did on the corpus: raw observations, no verdi
 Judge them with today's corpus:
 
 ```
-python -m cadexact.judge results/solidcraft-0.62.0.jsonl results/freecad-1.1.4.jsonl results/mitcad-0.85.0.jsonl results/fusion-2707.1.23.jsonl results/solidworks-2027-sp0.0.jsonl
+python -m cadexact.judge results/solidcraft-0.62.0.jsonl results/freecad-26.3.jsonl results/mitcad-0.85.0.jsonl results/fusion-2707.1.23.jsonl results/solidworks-2027-sp0.0.jsonl
 python -m cadexact.history results/solidcraft-*.jsonl
 python -m cadexact.history results/mitcad-*.jsonl
+python -m cadexact.history results/freecad-*.jsonl
 ```
 
 The numbers below are those commands' output on corpus 0.5.0 (9,992 items, 9,853 scored).
@@ -35,20 +36,20 @@ Its rate is over every scored item the program was asked.
 Only these figures compare like with like: the five programs, on the 9,696 scored items
 that all five adapters can express.
 
-| | SolidCraft 0.62.0 | FreeCAD 1.1.4 | MitCad 0.85.0 | Fusion 2707.1.23 | SOLIDWORKS 2027 SP0.0 |
+| | SolidCraft 0.62.0 | FreeCAD 26.3 | MitCad 0.85.0 | Fusion 2707.1.23 | SOLIDWORKS 2027 SP0.0 |
 |---|---|---|---|---|---|
 | must-build items asked | 7,077 | 7,077 | 7,077 | 7,077 | 7,077 |
-| **built exactly** | 6,423 (90.8%) | 5,374 (75.9%) | 6,640 (93.8%) | 6,496 (91.8%) | 6,705 (94.7%) |
+| **built exactly** | 6,423 (90.8%) | 5,376 (76.0%) | 6,640 (93.8%) | 6,496 (91.8%) | 6,705 (94.7%) |
 | the same, every family weighing the same | 91.4% | 87.8% | 96.0% | 95.5% | 94.2% |
-| **gaps**: valid request refused, or nothing usable built | 603 (8.5%) | 645 (9.1%) | 298 (4.2%) | 37 (0.5%) | 110 (1.6%) |
-| defects among them | 51 (0.7%) | 1,058 (14.9%) | 139 (2.0%) | 544 (7.7%) | 262 (3.7%) |
+| **gaps**: valid request refused, or nothing usable built | 603 (8.5%) | 644 (9.1%) | 298 (4.2%) | 37 (0.5%) | 110 (1.6%) |
+| defects among them | 51 (0.7%) | 1,057 (14.9%) | 139 (2.0%) | 544 (7.7%) | 262 (3.7%) |
 | must-refuse items refused | 31 of 31 | 19 of 31 | 29 of 31 | 30 of 31 | 25 of 31 |
-| **defects**, over all scored items asked | 64 of 9,696 (0.66%) | 1,425 of 9,696 (14.70%) | 194 of 9,696 (2.00%) | 714 of 9,696 (7.36%) | 419 of 9,696 (4.32%) |
+| **defects**, over all scored items asked | 64 of 9,696 (0.66%) | 1,421 of 9,696 (14.66%) | 194 of 9,696 (2.00%) | 714 of 9,696 (7.36%) | 419 of 9,696 (4.32%) |
 
 "Every family weighing the same" is the mean of each family's exact rate. The corpus
 holds many variants of some families and few of others, so the item-weighted figure
-follows that mix; FreeCAD's two figures differ by twelve points because 1,194 of its
-1,703 misses sit in the two largest subsystems, the feature chains and the intersections,
+follows that mix; FreeCAD's two figures differ by twelve points because 1,196 of its
+1,701 misses sit in the two largest subsystems, the feature chains and the intersections,
 and Fusion's by four because 419 of its 581 sit in four intersection families.
 
 Where more than one answer is right, on the same items:
@@ -56,45 +57,45 @@ Where more than one answer is right, on the same items:
 | class | program | asked | built exactly | sliver merged away | split into bodies | returned nothing | refused | not an accepted answer | defects |
 |---|---|---|---|---|---|---|---|---|---|
 | `subtol` | SolidCraft 0.62.0 | 2,332 | 1,527 | 115 | 0 | 0 | 677 | 0 | 13 |
-| `subtol` | FreeCAD 1.1.4 | 2,332 | 1,707 | 1 | 0 | 0 | 273 | 17 | 334 |
+| `subtol` | FreeCAD 26.3 | 2,332 | 1,714 | 1 | 0 | 0 | 269 | 17 | 331 |
 | `subtol` | MitCad 0.85.0 | 2,332 | 2,094 | 30 | 0 | 0 | 155 | 0 | 53 |
 | `subtol` | Fusion 2707.1.23 | 2,332 | 1,975 | 84 | 0 | 0 | 110 | 8 | 155 |
 | `subtol` | SOLIDWORKS 2027 SP0.0 | 2,332 | 1,527 | 145 | 0 | 0 | 509 | 0 | 151 |
 | `nonmanifold` | SolidCraft 0.62.0 | 193 | 70 | 0 | 99 | 0 | 24 | 0 | 0 |
-| `nonmanifold` | FreeCAD 1.1.4 | 193 | 68 | 0 | 104 | 0 | 0 | 0 | 21 |
+| `nonmanifold` | FreeCAD 26.3 | 193 | 68 | 0 | 104 | 0 | 0 | 0 | 21 |
 | `nonmanifold` | MitCad 0.85.0 | 193 | 86 | 0 | 104 | 0 | 3 | 0 | 0 |
 | `nonmanifold` | Fusion 2707.1.23 | 193 | 179 | 0 | 0 | 0 | 0 | 0 | 14 |
 | `nonmanifold` | SOLIDWORKS 2027 SP0.0 | 193 | 0 | 0 | 94 | 0 | 99 | 0 | 0 |
 | `empty` | SolidCraft 0.62.0 | 63 | 0 | 0 | 0 | 26 | 37 | 0 | 0 |
-| `empty` | FreeCAD 1.1.4 | 63 | 0 | 0 | 0 | 63 | 0 | 0 | 0 |
+| `empty` | FreeCAD 26.3 | 63 | 0 | 0 | 0 | 63 | 0 | 0 | 0 |
 | `empty` | MitCad 0.85.0 | 63 | 0 | 0 | 0 | 26 | 37 | 0 | 0 |
 | `empty` | Fusion 2707.1.23 | 63 | 0 | 0 | 0 | 63 | 0 | 0 | 0 |
 | `empty` | SOLIDWORKS 2027 SP0.0 | 63 | 0 | 0 | 0 | 0 | 63 | 0 | 0 |
 
 ### Each program on everything its adapter can express
 
-| | SolidCraft 0.62.0 | FreeCAD 1.1.4 | MitCad 0.85.0 | Fusion 2707.1.23 | SOLIDWORKS 2027 SP0.0 |
+| | SolidCraft 0.62.0 | FreeCAD 26.3 | MitCad 0.85.0 | Fusion 2707.1.23 | SOLIDWORKS 2027 SP0.0 |
 |---|---|---|---|---|---|
 | must-build items asked | 7,174 | 7,077 | 7,161 | 7,129 | 7,174 |
-| **built exactly** | 6,505 (90.7%) | 5,374 (75.9%) | 6,724 (93.9%) | 6,548 (91.9%) | 6,802 (94.8%) |
+| **built exactly** | 6,505 (90.7%) | 5,376 (76.0%) | 6,724 (93.9%) | 6,548 (91.9%) | 6,802 (94.8%) |
 | the same, every family weighing the same | 91.0% | 87.8% | 96.1% | 95.5% | 94.3% |
-| **gaps**: valid request refused, or nothing usable built | 618 (8.6%) | 645 (9.1%) | 298 (4.2%) | 37 (0.5%) | 110 (1.5%) |
-| defects among them | 51 (0.7%) | 1,058 (14.9%) | 139 (1.9%) | 544 (7.6%) | 262 (3.7%) |
+| **gaps**: valid request refused, or nothing usable built | 618 (8.6%) | 644 (9.1%) | 298 (4.2%) | 37 (0.5%) | 110 (1.5%) |
+| defects among them | 51 (0.7%) | 1,057 (14.9%) | 139 (1.9%) | 544 (7.6%) | 262 (3.7%) |
 | must-refuse items refused | 32 of 32 | 19 of 31 | 30 of 32 | 31 of 32 | 26 of 32 |
-| **defects**, over all scored items asked | 64 of 9,853 (0.65%) | 1,425 of 9,696 (14.70%) | 194 of 9,836 (1.97%) | 714 of 9,764 (7.31%) | 421 of 9,853 (4.27%) |
+| **defects**, over all scored items asked | 64 of 9,853 (0.65%) | 1,421 of 9,696 (14.66%) | 194 of 9,836 (1.97%) | 714 of 9,764 (7.31%) | 421 of 9,853 (4.27%) |
 
-| | SolidCraft 0.62.0 | FreeCAD 1.1.4 | MitCad 0.85.0 | Fusion 2707.1.23 | SOLIDWORKS 2027 SP0.0 |
+| | SolidCraft 0.62.0 | FreeCAD 26.3 | MitCad 0.85.0 | Fusion 2707.1.23 | SOLIDWORKS 2027 SP0.0 |
 |---|---|---|---|---|---|
-| a wrong body | 1 | 647 | 176 | 668 | 289 |
-| a body the program's own check rejects, or that it cannot measure | 33 | 560 | 6 | 1 | 131 |
-| the right body with a wrong number reported for it | 27 | 215 | 12 | 41 | 1 |
-| no answer in 120 s | 3 | 3 | 0 | 4 | 0 |
+| a wrong body | 1 | 634 | 176 | 668 | 289 |
+| a body the program's own check rejects, or that it cannot measure | 33 | 563 | 6 | 1 | 131 |
+| the right body with a wrong number reported for it | 27 | 224 | 12 | 41 | 1 |
+| no answer in 120 s | 3 | 0 | 0 | 4 | 0 |
 | skipped: no command for the step | 0 | 157 | 17 | 89 | 0 |
-| area agrees, on exact results | 5,098 of 5,102 | 4,681 of 4,681 | 5,238 of 5,242 | 5,275 of 5,290 | 5,184 of 5,229 |
-| centre of mass agrees | 1,537 of 1,541 | 1,301 of 1,336 | 1,658 of 1,660 | 1,452 of 1,509 | 1,545 of 1,552 |
-| bounding box agrees | 2,758 of 2,764 | 2,200 of 2,556 | 3,071 of 3,073 | 3,106 of 3,124 | 3,081 of 3,091 |
-| exported mesh volume agrees | 4,396 of 4,396 (0.55.0) | 539 of 539 | - | - | - |
-| exported mesh is closed | 4,148 of 4,222 (0.55.0) | 426 of 438 | - | - | - |
+| area agrees, on exact results | 5,098 of 5,102 | 4,683 of 4,683 | 5,238 of 5,242 | 5,275 of 5,290 | 5,184 of 5,229 |
+| centre of mass agrees | 1,537 of 1,541 | 1,306 of 1,341 | 1,658 of 1,660 | 1,452 of 1,509 | 1,545 of 1,552 |
+| bounding box agrees | 2,758 of 2,764 | 2,204 of 2,560 | 3,071 of 3,073 | 3,106 of 3,124 | 3,081 of 3,091 |
+| exported mesh volume agrees | 4,396 of 4,396 (0.55.0) | 539 of 539 (1.1.4) | - | - | - |
+| exported mesh is closed | 4,148 of 4,222 (0.55.0) | 426 of 438 (1.1.4) | - | - | - |
 | volume digits reproduced, median | 15 | 15 | 15 | 13 | 13 |
 
 This is not a ranking. The five adapters do not exercise the same things (see the notes),
@@ -103,11 +104,11 @@ Open CASCADE, so a defect of that kernel can show in both; Fusion's kernel is Au
 own, whose errors begin `ASM_`, and SOLIDWORKS' is Parasolid. Times are not given: the
 runs shared one machine, and a time measured that way says little.
 
-The mesh rows for SolidCraft are from the 0.55.0 run, on the items kept from corpus
-0.4.0. Neither of those runs exported meshes for the feature chains. The MitCad and
-SOLIDWORKS adapters export none: their wrong bodies are judged by the volume the program
-reports. Fusion's meshes were made only for the items first judged wrong, so no exact
-result has one.
+The mesh rows for SolidCraft are from the 0.55.0 run and FreeCAD's from 1.1.4's file,
+both on the items kept from corpus 0.4.0; neither exported meshes for the feature chains.
+FreeCAD 26.3's meshes, like Fusion's, were made only for items first judged wrong, so
+none of their exact results has one. The MitCad and SOLIDWORKS adapters export none:
+their wrong bodies are judged by the volume the program reports.
 
 Of SolidCraft's 1,477 refusals, 617 are gaps (valid must-build requests), 32 are the
 right answer to a request with no solid, 792 are accepted choices where more than one
@@ -354,30 +355,114 @@ was run twice, before and after the adapter's picks were corrected (see "A margi
 than the gap" below), and on the 9,920 items the correction did not touch the two
 observations are the same in every field but the time.
 
+## Two FreeCAD releases
+
+Each file is judged with today's corpus, newest first. 26.3, the release after 1.1.4, is
+numbered by year and moves from Open CASCADE 7.8.1 to 8.0.2; the adapter is the same (see
+the notes on the adapters). `cadexact.history` labels it 26.3.0, the version the program
+reports. Little that is counted changes: 5 must-build items are built exactly that were
+not and 3 are lost, 5 defects are fixed and 1 is new.
+
+| version | must build | exact | | by family | gaps | | defects there | must refuse | defects, all asked | | wrong | invalid-body | mismeasured | hang | crash | skipped |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 26.3 | 7,077 | 5,376 | 76.0% | 87.8% | 644 | 9.1% | 1,057 | 19 of 31 | 1,421 | 14.66% | 634 | 563 | 224 | 0 | 0 | 157 |
+| 1.1.4 | 7,077 | 5,374 | 75.9% | 87.8% | 645 | 9.1% | 1,058 | 19 of 31 | 1,425 | 14.70% | 647 | 560 | 215 | 3 | 0 | 157 |
+
+Must-build items built exactly, by subsystem:
+
+| subsystem | 1.1.4 | 26.3 |
+|---|---|---|
+| assembly | 194/200 | 194/200 |
+| blend | 268/316 | 268/316 |
+| boolean | 33/33 | 33/33 |
+| chain | 1541/2220 | 1542/2220 |
+| contact | 501/502 | 501/502 |
+| draft | 40/64 | 40/64 |
+| edit | 96/156 | 96/156 |
+| exchange | 79/91 | 79/91 |
+| feature | 48/48 | 48/48 |
+| interaction | 613/800 | 613/800 |
+| intersection | 854/1369 | 851/1369 |
+| mass | 84/88 | 84/88 |
+| offset | 136/140 | 136/140 |
+| pattern | 188/188 | 188/188 |
+| primitive | 69/69 | 69/69 |
+| seam | 317/428 | 317/428 |
+| sketch | 313/365 | 317/365 |
+| validation |  |  |
+
+Paired changes on the items both were asked, counted as in the SolidCraft table above:
+
+| from | to | items both were asked | exact gained | exact lost | defects fixed | new defects |
+|---|---|---|---|---|---|---|
+| 1.1.4 | 26.3 | 9,696 | 5 | 3 | 5 | 1 |
+
+- 5 must-build items built exactly that were not: discs extruded with their wall leaning
+  in until the top is 0.00002 wide (`sketch.taper` 2f263e6fcd, 8bbb580195, 8d68ca7032,
+  e1316190cb), which 1.1.4 refused ("Extrusion: end face of tapered extrusion is empty"),
+  and `chain.chamfer_cap.b53479808c`, built with the volume 1.1.4 gave it, whose body
+  1.1.4's check rejected and 26.3's passes.
+- 3 lost: `isect.cyl_angle` ef51ed27fc, 69ffcac683 and c8c451d3d5, one pair of
+  cylinders of radius 5000 and length 300,000 crossing at 4.3°, as built, turned, and
+  turned and moved far from the origin. 26.3 returns no body. The adapter makes one
+  `common` call here, and the same pair made with nothing but `Part.makeCylinder` gives
+  the same in 26.3: `common` has no solid in either order or with a fuzzy value, the cut
+  leaves the first cylinder whole and the join is 19% short. At 1/1000 of the size the
+  intersection is right. 1.1.4's `common` gives the expected volume in the adapter's order
+  and nothing in the other. The other 13 crossings of radius 5000, at other angles, are
+  built exactly by both.
+- 5 defects fixed: the three `chain.cone_boss` items, a tapered boss on a plate, rounded
+  at its foot and its top, with a hole widened until its rim is 0.000001 from the top
+  round (`subtol`), which got no answer in 120 s from 1.1.4, and none again when run once
+  more on their own, are built exactly by 26.3 in 0.2 s; and two `chain.chamfer_cap`
+  bodies, with the volumes 1.1.4 gave them, now pass the check (b53479808c above, and
+  fff8179264, `subtol`).
+  1 new defect: `chain.chamfer_cap.431515d719` (`subtol`), the body of fff8179264 left
+  where it is built rather than turned and moved, with the same volume as before, fails
+  26.3's check.
+- Where more than one answer is right, four discs whose top is 0.00001 wide, refused
+  before, are built exactly (`sketch.taper` 62450b0158, 72f8a6a015, 9c28a79dec,
+  dbc9fe7e2d).
+- Six Viviani cuts change from one kind of defect to another. Five of a sphere of radius
+  10 (`subtol`), which 1.1.4 returned with a volume of 2 × 10^-9, are 4,198.3 in 26.3,
+  more than the whole sphere, and its check rejects them; one of radius 10,000
+  (b7a34a7df7), whose body 1.1.4's check rejected, passes 26.3's with a volume 4.3 parts
+  in 10^4 low.
+- Nine wrong bodies are found to be the right body with a wrong volume reported, each
+  with the volume 1.1.4 reported: on eight bodies stretched by unequal factors, six
+  stretched in the program (`edit.scale`) and two read back from a STEP file (`io.step`),
+  26.3's mesh finished within the 90 s and 1.1.4's did not; on one pair of crossed holes
+  (`combo.cross_holes.1bf36957b2`) 26.3's mesh has the expected volume, where 1.1.4's was
+  0.09% too large.
+
+26.3 was run three items at a time on the whole corpus; no item got no answer in 120 s,
+and none took more than 7 s. The 517 items then run again with a mesh (see the notes on
+the adapters) record the time of that run.
+
 ## What the runs say about the corpus
 
 - **Disputes.** There is no scored item on which SolidCraft 0.62.0 and another program
-  give the same volume and the corpus calls it wrong. FreeCAD 1.1.4 and MitCad 0.85.0,
-  both built on Open CASCADE, agree with each other against the corpus on 13 items. On 12
-  the volume is right and both report the same wrong interference: a ball that overlaps
-  its socket by 0.00002 shares the whole ball with it (10), and two linked rings that
-  touch along a curve share a whole ring (2). On the thirteenth, a cylinder cut by a
-  coaxial one 0.00001 wider, both keep the half that should go as a second body. The
-  expected values were derived again by hand and stand: the ball and the block share a
-  shell 0.00002 thick, the rings' centre circles come no closer than 30, the sum of the
-  tube radii, and the wider cylinder covers the half it cuts. Fusion 2707.1.23 and
-  SOLIDWORKS 2027 SP0.0 give the expected answer on all 13. Fusion and SOLIDWORKS, on
-  different kernels, agree with each other against the corpus on 7 items: two spheres
-  joined where the small one comes 0.00001 out through the large one's skin, which both
-  keep as two bodies (`subtol`), and six parts 20 to 80 metres across, Viviani cuts (2),
-  Villarceau cuts (2) and a torus cut along a meridian (2), where both are 1 to 2 parts
-  in 10^8 low and within 1 part in 10^9 of each other. SolidCraft and MitCad give the
-  expected answer on all 7, and the Viviani and Villarceau volumes and the two spheres'
-  are closed forms, so these stand too.
+  give the same volume and the corpus calls it wrong. FreeCAD 26.3 and MitCad 0.85.0,
+  both built on Open CASCADE, agree with each other against the corpus on 13 items, the
+  same 13 as FreeCAD 1.1.4 did. On 12 the volume is right and both report the same wrong
+  interference: a ball that overlaps its socket by 0.00002 shares the whole ball with it
+  (10), and two linked rings that touch along a curve share a whole ring (2). On the
+  thirteenth, a cylinder cut by a coaxial one 0.00001 wider, both keep the half that
+  should go as a second body. The expected values were derived again by hand and stand:
+  the ball and the block share a shell 0.00002 thick, the rings' centre circles come no
+  closer than 30, the sum of the tube radii, and the wider cylinder covers the half it
+  cuts. Fusion 2707.1.23 and SOLIDWORKS 2027 SP0.0 give the expected answer on all 13.
+  Fusion and SOLIDWORKS, on different kernels, agree with each other against the corpus
+  on 7 items: two spheres joined where the small one comes 0.00001 out through the large
+  one's skin, which both keep as two bodies (`subtol`), and six parts 20 to 80 metres
+  across, Viviani cuts (2), Villarceau cuts (2) and a torus cut along a meridian (2),
+  where both are 1 to 2 parts in 10^8 low and within 1 part in 10^9 of each other.
+  SolidCraft and MitCad give the expected answer on all 7, and the Viviani and
+  Villarceau volumes and the two spheres' are closed forms, so these stand too.
 - **Area and centre of mass.** These closed forms are derived by hand and not otherwise
   cross-checked (DESIGN.md §11). SolidCraft reproduces the area on all but 4 of 5,102
   exact results and the centre of mass on all but 4 of 1,541; FreeCAD reproduces the area
-  on all 4,681; MitCad the area on all but 4 of 5,242 and the centre of mass on all but 2
+  on all 4,683; MitCad the area on all but 4 of 5,242 and the centre of mass on all but 2
   of 1,660; Fusion the area on all but 15 of 5,290 and the centre of mass on all but 57 of
   1,509, most of those 57 small bodies whose centre Fusion gives as the origin (see
   below); SOLIDWORKS the area on all but 45 of 5,229, most of those walls it leaves out
@@ -438,24 +523,29 @@ Families are named as in `corpus/manifest.json`.
 - Every non-manifold contact (205), every empty result (66), every request with no solid
   answer (32), every primitive (69) and all but 13 of 2,376 sub-tolerance items pass.
 
-**FreeCAD 1.1.4**
+**FreeCAD 26.3**
 
-- **A reported volume that is not the body's (215).** Where two cylinders of nearly equal
+- **A reported volume that is not the body's (224).** Where two cylinders of nearly equal
   radius cross, the volume the program reports is off while its own mesh of the same body
-  has the expected volume (164); the same on crossed holes (27).
-- **Wrong bodies (647)**: Villarceau cuts (140), offset cylinders (137), Viviani cuts
-  (126), crossed holes (90), bodies stretched by unequal factors (52), and smaller groups
-  on slots, pole notches and torus meridians. On bodies with a sphere or a torus the
-  program's mesh at the chord the check needs often does not finish in the time limit, so
-  "wrong" there means the reported volume, with the body unconfirmed.
-- **Invalid bodies (560)**: `chain.tray` (94), `chain.chamfer_cap` (74),
-  `chain.draft_tub` (72), a draft and a hole together (69), Viviani's curve (64), notches
+  has the expected volume (164); the same on crossed holes (28), on bodies stretched by
+  unequal factors (12) and on bodies read back from a STEP file (4).
+- **Wrong bodies (634)**: Villarceau cuts (140), offset cylinders (137), Viviani cuts
+  (122), crossed holes (89), bodies stretched by unequal factors (46), and smaller
+  groups on slots, pole notches and torus meridians. The corpus gives no area for most
+  Villarceau and Viviani cuts, offset cylinders and torus meridians, and without one the
+  judge cannot bound a mesh's error, so "wrong" there means the reported volume, with the
+  body unconfirmed.
+- **Invalid bodies (563)**: `chain.tray` (94), `chain.chamfer_cap` (73),
+  `chain.draft_tub` (72), a draft and a hole together (69), Viviani's curve (68), notches
   at a sphere's pole (32), a torus cut along a meridian (24), a round and a shell
   together (24).
-- **No answer in 120 s (3)**: `chain.cone_boss`.
-- **Capability gaps (662)**, the largest groups: `chain.mirror_tray` (96), `chain.crown`
-  (84), `chain.cone_cap` (72), `chain.tray` (72), `chain.cup` (60), a tapered extrusion
-  (52), `chain.pocket` (48), `chain.boss` (40), holes in a shell (36).
+- **No answer in 120 s**: none. The three `chain.cone_boss` items that got none from
+  1.1.4 are built exactly.
+- **Capability gaps (661)**, the largest groups: `chain.mirror_tray` (96), `chain.crown`
+  (84), `chain.cone_cap` (72), `chain.tray` (72), `chain.cup` (60), `chain.pocket` (48),
+  a tapered extrusion (48), `chain.boss` (40), holes in a shell (36). One pair of
+  cylinders of radius 5000 crossing at 4.3° comes back with no body, in three placements
+  (see "Two FreeCAD releases").
 - **Two bodies: 280 of 296**: a ball that overlaps its socket by a hair is reported as
   sharing the whole ball (14); linked rings that touch are reported as sharing a volume
   (2).
@@ -732,8 +822,25 @@ Families are named as in `corpus/manifest.json`.
 
   It has no command to move one face or to cut a corner by a plane, so `offset_face`,
   `move_face` and `vertex_chamfer` are skipped (157 items).
-- FreeCAD's meshes were exported only for items first judged `wrong`, at a chord of 1e-5
-  of the body's size, with 90 s allowed.
+
+  The same adapter, unchanged, ran 1.1.4 and 26.3. 1.1.4 runs Python 3.11 on Open
+  CASCADE 7.8.1, and 26.3 Python 3.13 on Open CASCADE 8.0.2, as `Part.OCC_VERSION` gives
+  them. Before the full run, the adapter's main calls were tried in both on small shapes
+  and gave the same numbers, and `doc.recompute()` returned with the draft and the
+  tapered extrusion already built; 248 items, two or three from every family, got the same
+  verdicts from both releases, and 1.1.4 gave again what its file records. No item of the
+  full run crashed, which is what a call missing from 26.3 would have done. 26.3 calls
+  itself 26.3.0 (`freecadcmd --version`): that is the version its observations record and
+  the label `cadexact.history` prints, and the file is named for the release.
+- FreeCAD's meshes are the program's own `tessellate`, at a chord of 1e-5 of the body's
+  size, with 90 s allowed. 1.1.4's file keeps the meshes of its earlier passes, on 1,138
+  items and none in the feature chains, and they give its mesh rows. 26.3's first pass
+  judged 849 items wrong, and 517 of them were run again with a mesh, three at a time and
+  then one at a time for those whose mesh can take 8 GB; two stopped for memory were run
+  again alone. That is every item on which a mesh can change the verdict, and 254 more.
+  The other 332, mostly Villarceau cuts (140), Viviani cuts (122) and stretched bodies
+  (38), were not: on them the corpus gives no area to bound a mesh's error by, or the
+  reported volume is already within that bound, so no mesh could change the verdict.
 - `adapters/mitcad.py` drives MitCad's MCP server (`mitcad-cli mcp`, no window), one
   process for each item, with the program's own JSON features and queries: one feature
   per step, and a sketch before each sketched one, as a person would add them. An edge
@@ -894,17 +1001,17 @@ Families are named as in `corpus/manifest.json`.
   (20); an apex was picked by its position, which finds nothing in a window that is not
   drawn (9 lofts, refused in the adapter's words); and clearance was `ClosestDistance`
   alone (296).
-- Each file up to SolidCraft 0.56.0, and FreeCAD's, joins two runs of one program: the
-  items kept from corpus 0.4.0, and the feature chains added in 0.5.0. SolidCraft 0.57.0
-  and later, every MitCad release, Fusion and SOLIDWORKS were run on the whole corpus at
-  once. All were run on Windows 11 with a limit of 120 s per item, on a machine that other
-  work shared: SolidCraft, FreeCAD and MitCad several processes at a time, Fusion one item
-  at a time in one Fusion process, started again every 1,000 items and after any item
-  that got no answer, and SOLIDWORKS one item at a time in one SOLIDWORKS session,
-  started again whenever its private memory passed 4,096 MB. Fusion's 861 items with a
-  torus were then run again with the torus placed as above, the items judged wrong again
-  with a mesh, and the 4 that got no answer once more, with no answer again. Its version
-  is the one its API reports. SOLIDWORKS quit twice in its full run, each time while
-  making the item's new part, before any step (`chain.cup.ea1615018d`, after 4,909 items,
-  and `asm.balls.3e875436ac`); the adapter started it again and went on, and both items,
-  run again, are built exactly. No item got no answer.
+- Each file up to SolidCraft 0.56.0, and FreeCAD 1.1.4's, joins two runs of one program:
+  the items kept from corpus 0.4.0, and the feature chains added in 0.5.0. SolidCraft
+  0.57.0 and later, FreeCAD 26.3, every MitCad release, Fusion and SOLIDWORKS were run on
+  the whole corpus at once. All were run on Windows 11 with a limit of 120 s per item, on
+  a machine that other work shared: SolidCraft, FreeCAD and MitCad several processes at a
+  time, Fusion one item at a time in one Fusion process, started again every 1,000 items
+  and after any item that got no answer, and SOLIDWORKS one item at a time in one
+  SOLIDWORKS session, started again whenever its private memory passed 4,096 MB. Fusion's
+  861 items with a torus were then run again with the torus placed as above, the items
+  judged wrong again with a mesh, and the 4 that got no answer once more, with no answer
+  again. Its version is the one its API reports. SOLIDWORKS quit twice in its full run,
+  each time while making the item's new part, before any step (`chain.cup.ea1615018d`,
+  after 4,909 items, and `asm.balls.3e875436ac`); the adapter started it again and went
+  on, and both items, run again, are built exactly. No item got no answer.

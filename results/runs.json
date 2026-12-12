@@ -3,7 +3,8 @@
     "name": "FreeCAD",
     "url": "https://www.freecad.org",
     "versions": {
-      "1.1.4": {}
+      "1.1.4": {"released": "2026-09-28"},
+      "26.3": {"released": "2026-12-03"}
     }
   },
   "fusion": {
