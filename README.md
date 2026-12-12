@@ -8,7 +8,7 @@ proven bounds. Nothing in it was produced by a CAD program.
 
 The site has the programs side by side, every release's history, and a viewer that draws
 the expected shape of every item. The newest release of each program, on the 9,696 scored
-items all four were asked:
+items all five were asked:
 
 | | built exactly | valid requests refused | defects |
 |---|---|---|---|
@@ -16,10 +16,11 @@ items all four were asked:
 | FreeCAD 1.1.4 | 75.9% | 9.1% | 14.70% |
 | MitCad 0.85.0 | 93.8% | 4.2% | 2.00% |
 | Fusion 2707.1.23 | 91.8% | 0.5% | 7.36% |
+| SOLIDWORKS 2027 SP0.0 | 94.7% | 1.6% | 4.32% |
 
 The first two columns are over the 7,077 items that must build; defects (a wrong body, an
 invalid one, a wrong number, no answer) are over all 9,696. This is not a ranking: each
-program runs through its own adapter, and all four adapters were written by the corpus's
+program runs through its own adapter, and all five adapters were written by the corpus's
 author.
 
 ## Use
