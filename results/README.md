@@ -838,9 +838,12 @@ Families are named as in `corpus/manifest.json`.
   judged 849 items wrong, and 517 of them were run again with a mesh, three at a time and
   then one at a time for those whose mesh can take 8 GB; two stopped for memory were run
   again alone. That is every item on which a mesh can change the verdict, and 254 more.
-  The other 332, mostly Villarceau cuts (140), Viviani cuts (122) and stretched bodies
-  (38), were not: on them the corpus gives no area to bound a mesh's error by, or the
-  reported volume is already within that bound, so no mesh could change the verdict.
+  Twelve of those meshes did not finish in the 90 s, on eight stretched bodies, three pole
+  notches and one STEP round trip, and those items are judged by the volume reported, as
+  in 1.1.4's file, which has no mesh for them either. The other 332, mostly Villarceau
+  cuts (140), Viviani cuts (122) and stretched bodies (38), were not run again: on them
+  the corpus gives no area to bound a mesh's error by, or the reported volume is already
+  within that bound, so no mesh could change the verdict.
 - `adapters/mitcad.py` drives MitCad's MCP server (`mitcad-cli mcp`, no window), one
   process for each item, with the program's own JSON features and queries: one feature
   per step, and a sketch before each sketched one, as a person would add them. An edge
