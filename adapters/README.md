@@ -16,7 +16,10 @@ Anything that can drive a CAD program can be an adapter: a Python script, a macr
 program's own language that reads the JSON, or a person with a spreadsheet. `solidcraft.py`
 drives a command-line tool; `freecad.py` starts the program's own Python console on
 `freecad_worker.py`, which is handed the recipe and nothing else; `mitcad.py` talks to the
-program's MCP server, JSON-RPC over its standard input and output, with no window.
+program's MCP server, JSON-RPC over its standard input and output, with no window;
+`fusion.py` sends one script per item to the MCP server of a running Fusion, over HTTP on
+the local machine, and the script runs `fusion_worker.py` inside Fusion on the item's
+recipe and nothing else.
 
 ## The recipe
 
@@ -125,7 +128,7 @@ answers that it could not compute it, that is `refused`, with the program's own 
 
 ## Running
 
-Both adapters take `--only PREFIX` (the items whose id starts with it), `--ids FILE` (the
+Every adapter takes `--only PREFIX` (the items whose id starts with it), `--ids FILE` (the
 ids listed in a file), `--merge` (replace those items in an existing results file) and
 `--missing` (run only what the results file does not have yet). Each observation is
 appended to `<out>.partial` as it arrives, so a run that is interrupted loses nothing:
@@ -135,6 +138,7 @@ start it again with `--missing`.
 python adapters/solidcraft.py --cli PATH/solidcraft-cli --stages --mesh
 python adapters/freecad.py --cmd PATH/freecadcmd
 python adapters/mitcad.py --cli PATH/mitcad-cli
+python adapters/fusion.py --exe PATH/Fusion360.exe
 python -m cadexact.judge results/solidcraft-0.55.0.jsonl
 python -m cadexact.judge results/a.jsonl results/b.jsonl     # also lists corpus disputes
 ```
