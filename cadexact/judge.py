@@ -6,7 +6,9 @@ from today's corpus, every time. With two or more files the report ends with the
 where the programs agree with each other and not with the corpus.
 
 Verdicts for a built result:
-  exact         the right number of bodies and a volume inside the item's band; or the
+  exact         the right number of bodies and a volume inside the item's band, and on an
+                item that must build an area, where one is reported, that shows no wall
+                missing (lost_surface); or the
                 volume of another right answer the item names among its `alts` with
                 "verdict": "exact" (a round by another documented radius law), with a note
                 naming it
@@ -14,7 +16,8 @@ Verdicts for a built result:
                 at all, when the whole result is nowhere thicker than the tolerance
   split         the right volume in a different number of bodies (non-manifold contact)
   empty         no body at all
-  wrong         a body that is none of the above; the worst outcome, never accepted
+  wrong         a body that is none of the above, or one with the right volume whose area
+                shows a wall gone or added; the worst outcome, never accepted
   mismeasured   the body is right and a number reported for it is not: the program's own
                 mesh of the body has the expected volume and the reported volume is off;
                 or the volume is right and a measure the item asks for (a moment of inertia,
@@ -103,6 +106,25 @@ def unmeasured(obs):
     return st == "built" and obs.get("valid") is False and obs.get("volume") is None and obs.get("bodies") != 0
 
 
+# How much of a body's surface may be missing or extra, as a share of the expected area,
+# before a volume inside its band stops being enough. A wall 0.00002 mm thick holds less
+# volume than the band, and its two faces are 1.5% of the smallest part's surface that asks
+# for one. An area off by less is left to the secondary measures: near a tangency a right
+# body's area can be off by a thousandth.
+SURFACE = Q(1, 200)
+LOST = "the volume is right and the area is not, a wall is gone or added"
+
+
+def lost_surface(item, obs):
+    """Whether the reported area says that a must-build body has lost or gained a wall: it is
+    outside its band and off by more than SURFACE of the expected area. False when the item
+    gives no area or the adapter reports none: then only the volume is judged."""
+    m = item["expected"].get("area")
+    if m is None or obs.get("area") is None or item["class"] not in ("regular", "degenerate"):
+        return False
+    return not _within(obs["area"], m, max(Q(item["band"]["area"]), SURFACE * Q(m["hi"])))
+
+
 def judge(item, obs):
     """{"verdict", "pass", "notes", "secondary", "digits"} for one item and one observation."""
     out = {"verdict": None, "pass": None, "notes": [], "secondary": {}, "digits": None}
@@ -161,6 +183,11 @@ def judge(item, obs):
                         out["notes"].append("the mesh of the body has the expected volume")
             if out["verdict"] in ("exact", "snapped") and "measures" in exp:
                 _measures(item, obs, out)
+            # the expected area is the expected body's, not that of another right answer
+            if out["verdict"] == "exact" and bodies == exp["bodies"] and _within(vol, exp["volume"], band) \
+                    and lost_surface(item, obs):
+                out["verdict"], out["digits"] = "wrong", None
+                out["notes"].append("%s: %s, expected %s" % (LOST, obs["area"], exp["area"]["lo"][:14]))
             if out["verdict"] == "exact":
                 out["secondary"] = _secondary(item, obs)
                 if item.get("weak"):
@@ -390,7 +417,10 @@ def disputes(items, named_results, out=sys.stdout):
                 continue
             if not it.get("scored") or not (it.get("expected") or {}).get("volume"):
                 continue            # nothing to dispute: the corpus gives no volume for it
-            if judge(it, obs)["verdict"] in ("wrong", "mismeasured"):
+            j = judge(it, obs)
+            if any(n.startswith(LOST) for n in j["notes"]):
+                continue            # the volume is the corpus's: it is not in dispute
+            if j["verdict"] in ("wrong", "mismeasured"):
                 per.setdefault(obs["id"], []).append((name, obs["volume"], obs.get("bodies")))
     found = []
     for iid, lst in sorted(per.items()):

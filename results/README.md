@@ -56,6 +56,30 @@ A **defect** is a wrong body, a body the program's own check rejects, the right 
 a wrong number reported for it, a crash, or no answer in 120 s. No refusal can hide one.
 Its rate is over every scored item the program was asked.
 
+### A missing wall is a wrong body (December 2026)
+
+Until 23 December 2026 the judge went by volume and body count alone. A wall 0.00002 mm
+thick holds less volume than the band, so a body that had lost it was judged exact, and
+only the area counts below showed it. Now a must-build body whose reported area is off by
+more than 1/200 is `wrong` (DESIGN.md §4). Every results file is judged by the new rule on
+the site; nothing was run again. The newest run of each program:
+
+| program | headline before | headline now | results regraded | of them core |
+|---|---|---|---|---|
+| SolidCraft 0.70.0 | 96.36% | 96.24% | 3 | 3 |
+| MitCad 0.95.0 | 95.97% | 95.54% | 33 | 18 |
+| FreeCAD 26.3 | 87.57% | 87.42% | 27 | 11 |
+| Fusion 2707.1.23 | 97.88% | 97.86% | 1 | 1 |
+| SOLIDWORKS 2027 SP0.0 | 94.99% | 94.69% | 45 | 18 |
+| CivilKit kernel 0.8.56 | 95.70% | 95.62% | 2 | 2 |
+| FerroCAD 0.1.7 | 92.66% | 92.66% | 0 | 0 |
+
+They are walls and floors 0.00001 or 0.00002 thick (`contact.flush`, `contact.coaxial`,
+`feature.hole_limit`, `sketch.pocket_floor`, `bool.blind`), slivers left by a cylinder in a
+ball, a cone or a torus, and one ring two tori share, of which Fusion keeps half.
+**Every other figure on this page is from before the rule**, so its "built exactly" counts
+include these results and its defect counts leave them out.
+
 ### The five programs on the same items
 
 Only these figures compare like with like: the five programs, on the 9,664 scored items
