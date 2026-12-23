@@ -84,5 +84,12 @@
     "versions": {
       "0.8.56": {"released": "2026-12-23"}
     }
+  },
+  "3dbuilds": {
+    "name": "Claude 3D Builds",
+    "url": "https://claude.com/resources/articles/claude-3d-builds",
+    "versions": {
+      "62feb9d57f9f": {}
+    }
   }
 }

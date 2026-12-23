@@ -29,10 +29,18 @@ build, and defects (a wrong body, an invalid one, a wrong number, no answer) ove
 was asked, and an item its adapter marks unsupported is not asked. Of the 3,336 must-build
 items of the core set, Fusion's headline is over 3,013 (its adapter marks 379 items of the
 corpus unsupported), SolidCraft's over 3,140, MitCad's over 3,166, FreeCAD's over 3,095
-and SOLIDWORKS' over 3,118; the site's side by side counts the five only on the 3,795 core
-items all of them were asked. The full breakdown is in
+and SOLIDWORKS' over 3,118; the site's side by side counts every program on it only on
+the core items all of them were asked. The full breakdown is in
 [results/README.md](results/README.md). This is not a ranking: each program runs through
 its own adapter, and all five adapters were written by the corpus's author.
+
+Claude 3D Builds (the CAD kernel behind the claude.ai artifact type, kernel 62feb9d57f9f) has
+been run on corpus 0.7.0 too: its headline is 90.7%. **That covers only 2,317 of the 3,336
+must-build core items**, because its adapter skips the other 31%, so it does not compare
+directly with the headlines above. On the 9,264 of the 9,664 items above that it was asked, it
+built 91.7% of the must-build ones exactly, with 9.98% defects. The designs are translated by
+an adapter; no language model takes part. The site's side by side counts every program only on
+the items all of them were asked, so its figures cover fewer items since 3D Builds joined.
 
 ## Use
 

@@ -142,6 +142,8 @@ def summarize(programs, items, version, meta):
             "items": len(items),
             "scored": sum(1 for i in items.values() if i.get("scored")),
             "core": len(metrics.core_ids({iid: (it, None) for iid, it in items.items()})),
+            "core_must_build": len([i for i in metrics.core_ids({iid: (it, None) for iid, it in items.items()})
+                                    if items[i].get("scored") and metrics.group(items[i]) == "build"]),
             "families": len({i["family"] for i in items.values()}),
             "subsystems": sorted({i["subsystem"] for i in items.values()}),
             "family_subsystem": {i["family"]: i["subsystem"] for i in items.values()},
