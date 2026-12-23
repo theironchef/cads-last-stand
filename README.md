@@ -29,8 +29,8 @@ build, and defects (a wrong body, an invalid one, a wrong number, no answer) ove
 was asked, and an item its adapter marks unsupported is not asked. Of the 3,336 must-build
 items of the core set, Fusion's headline is over 3,013 (its adapter marks 379 items of the
 corpus unsupported), SolidCraft's over 3,140, MitCad's over 3,166, FreeCAD's over 3,095
-and SOLIDWORKS' over 3,118; the site's side by side counts the five only on the 3,795 core
-items all of them were asked. The full breakdown is in
+and SOLIDWORKS' over 3,118; the site's side by side counts every program on it only on
+the core items all of them were asked. The full breakdown is in
 [results/README.md](results/README.md). This is not a ranking: each program runs through
 its own adapter, and all five adapters were written by the corpus's author.
 
