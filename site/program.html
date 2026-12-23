@@ -294,7 +294,7 @@ fetch(SUMMARY).then(r => { if (!r.ok) throw new Error(r.status); return r.json()
   hr.style.borderLeftColor = "var(--exact)";
   const nm = el("div"); nm.append(el("b", { class: "nm" }, "Headline"), el("small", {}, "  " + last.version));
   hr.append(nm, el("div", { class: "big", title: "Built exactly on the core set, the mean of the subsystems' own percentages" }, f1(core.by_subsystem)),
-    el("div", { class: "rest" }, "built exactly, every subsystem weighing the same: " + num(core.exact) + " of " + num(core.n) + " core must-build items"),
+    el("div", { class: "rest" }, "built exactly, every subsystem weighing the same: " + num(core.exact) + " of " + num(core.n) + " core must-build items asked" + (data.corpus.core_must_build ? ", out of " + num(data.corpus.core_must_build) + " in the set" : "")),
     el("div", { class: "rest", title: "Every must-build item asked, counted one by one" }, "all items, one by one: " + f1(pct(b.exact, b.n)) + " (" + num(b.exact) + " of " + num(b.n) + ")"));
   sc.append(hr); c0.append(sc); rep.append(c0);
   const c1 = el("div", { class: "card" });
