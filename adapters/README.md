@@ -21,7 +21,9 @@ program's MCP server, JSON-RPC over its standard input and output, with no windo
 the local machine, and the script runs `fusion_worker.py` inside Fusion on the item's
 recipe and nothing else; `solidworks.py` drives SOLIDWORKS over COM from one worker process,
 `solidworks_worker.py` (Windows, with pywin32), which is handed each item's id and recipe and
-nothing else.
+nothing else; `civilkit.py` runs CivilKit's geometry kernel, built to
+WebAssembly, in Node workers (`civilkit_worker.mjs`), which are likewise handed only each
+item's id and recipe.
 
 ## The recipe
 

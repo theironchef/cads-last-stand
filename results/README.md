@@ -774,6 +774,31 @@ origin.
   each), 17 meshes made solid, the 17 projected outlines, the distances from a point (14),
   the 3 save and reopen items, and 14 of the 17 parts with many features.
 
+### CivilKit kernel 0.8.56 on corpus 0.7.0
+
+Submitted by CivilKit's developers. This is the geometry kernel driven directly
+(WebAssembly, `adapters/civilkit_worker.mjs`), not the CivilKit app, built from the public
+tag `v0.8.56` of civilkit/cadkit-kernel. Run on the whole of corpus 0.7.0, four items at a
+time, 120 s each. The judge's headline, on the core set with every subsystem weighing the
+same, is 95.7% (3,135 must-build items asked).
+
+| | the whole corpus |
+|---|---|
+| must-build items asked | 8,312 |
+| **built exactly** | 7,958 (95.7%) |
+| the same, every family weighing the same | 95.4% |
+| **gaps**: valid request refused, or nothing usable built | 229 (2.8%) |
+| defects among them | 125 (1.5%) |
+| must-refuse items refused | 43 of 47 |
+| **defects**, over all scored items asked | 176 of 11,082 (1.59%) |
+| a wrong body | 40 |
+| the right body with a wrong number reported for it | 8 |
+| a body the program's own check rejects, or that it cannot measure | 116 |
+| no answer in 120 s | 12 |
+| skipped: no command for the step or the question | 205 |
+| designs right in every pose and scale | 1,636 of 1,747 (93.6%) |
+| area agrees, on exact results | 6,328 of 6,347 |
+
 ## Twenty-three SolidCraft releases
 
 Each row is the judge's output on that release's file when the row was written: the
