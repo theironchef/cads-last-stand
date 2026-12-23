@@ -90,6 +90,16 @@ with the boundary. Area does not (a hole that overlaps its neighbour by 1e-5 mm 
 that just touches it differ by a slot's worth of wall), which is why area is a secondary
 measure and is not compared at all inside tolerance.
 
+Volume is too forgiving in one case: a wall 2 τ thick holds less volume than the band of
+the body it belongs to, so a program that drops the wall still lands inside it. The item
+is `regular` (the wall is thicker than τ), and its two faces are a large share of the
+surface. So on an item that must build, a body inside the volume band is `wrong` when the
+area reported for it is outside its own band and off by more than 1/200 of the expected
+area. The limit is one number for every program. In the newest
+results of each program (December 2026) every area that far off is off by at least 1.5%,
+and the next one below it by 0.15%, where the wall is there and only its area is imprecise. An adapter that
+reports no area is judged by volume alone, which can only favour its program.
+
 Some items ask for a number besides the volume (`expected.measures`), and each has a band
 from the same argument:
 
@@ -128,7 +138,7 @@ And every observation gets a verdict:
 | `split` | the right volume in more bodies (a non-manifold contact resolved by separating) |
 | `empty` | no body |
 | `refused` | a deliberate error, nothing built |
-| `wrong` | a body that is none of the above |
+| `wrong` | a body that is none of the above; on an item that must build, also one whose volume is in the band and whose area shows a wall gone or added (§4) |
 | `mismeasured` | the right body, with a requested measure (inertia, shared volume, distance) missing or outside its band |
 | `invalid-body` | the program's own check rejects what it built |
 | `crash`, `hang` | |
@@ -206,7 +216,8 @@ invalid body or a wrong body count is visible at any size.
 Beyond the final volume, an adapter may report:
 
 - **stage volumes** after every step, which turn "wrong" into "wrong from step 2";
-- **area, centre of mass, bounding box**: secondary, never deciding a verdict;
+- **area, centre of mass, bounding box**: secondary; only an area that shows a wall gone or
+  added decides a verdict (§4);
 - **an exported mesh**, which `cadexact/mesh.py` measures with exact rational arithmetic.
   It is a second channel: the kernel's mass properties and its tessellator rarely share a
   bug, so disagreement between them is a finding whichever is right.

@@ -137,7 +137,7 @@
   <h2 id="scoring">How it is scored</h2>
   <ol class="how">
     <li><b>Most items must build.</b> A solid exists and nothing about it is near the tolerance. Each ends as
-      <span class="chip" style="background:var(--exact)"></span><b>built exactly</b> (right body count, volume inside its band),
+      <span class="chip" style="background:var(--exact)"></span><b>built exactly</b> (right body count, volume inside its band, no wall missing by its area),
       a <span class="chip" style="background:var(--gap)"></span><b>gap</b> (a valid request refused), or
       a <span class="chip" style="background:var(--defect)"></span><b>defect</b>.</li>
     <li><b>A defect is a bad answer handed over as good</b>: a wrong body, a body the program's own check rejects, a right body with a wrong number reported, a crash, or no answer in 120 s. Refusing is never a defect on a must-build item, and never a pass either.</li>
