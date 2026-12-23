@@ -23,7 +23,9 @@ recipe and nothing else; `solidworks.py` drives SOLIDWORKS over COM from one wor
 `solidworks_worker.py` (Windows, with pywin32), which is handed each item's id and recipe and
 nothing else; `civilkit.py` runs CivilKit's geometry kernel, built to
 WebAssembly, in Node workers (`civilkit_worker.mjs`), which are likewise handed only each
-item's id and recipe.
+item's id and recipe; `threedbuilds.py` writes each recipe as text files in the CAD language
+of Claude 3D Builds and builds them with that artifact type's own command, with no language
+model in the loop.
 
 ## The recipe
 
@@ -327,6 +329,7 @@ python adapters/freecad.py --cmd PATH/freecadcmd
 python adapters/mitcad.py --cli PATH/mitcad-cli
 python adapters/fusion.py --exe PATH/Fusion360.exe
 python adapters/solidworks.py --stages
+python adapters/threedbuilds.py --cad PATH/cad --version KERNEL
 python -m cadexact.judge results/solidcraft-0.55.0.jsonl
 python -m cadexact.judge results/a.jsonl results/b.jsonl     # also lists corpus disputes
 ```
