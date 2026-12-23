@@ -17,11 +17,11 @@ corpus 0.7.0:
 
 | | run on corpus | headline | built exactly | refused or not built | defects |
 |---|---|---|---|---|---|
-| SolidCraft 0.70.0 | 0.7.0 | 96.4% | 97.6% | 2.4% | 0.04% |
-| MitCad 0.95.0 | 0.7.0 | 96.0% | 94.5% | 3.4% | 2.09% |
-| FreeCAD 26.3 | 0.7.0 | 87.6% | 74.4% | 11.1% | 14.16% |
-| Fusion 2707.1.23 | 0.7.0 | 97.9% | 91.8% | 0.5% | 7.39% |
-| SOLIDWORKS 2027 SP0.0 | 0.7.0 | 95.0% | 94.7% | 1.6% | 4.29% |
+| SolidCraft 0.70.0 | 0.7.0 | 96.2% | 97.5% | 2.4% | 0.07% |
+| MitCad 0.95.0 | 0.7.0 | 95.5% | 94.0% | 3.4% | 2.43% |
+| FreeCAD 26.3 | 0.7.0 | 87.4% | 74.0% | 11.1% | 14.44% |
+| Fusion 2707.1.23 | 0.7.0 | 97.9% | 91.7% | 0.5% | 7.40% |
+| SOLIDWORKS 2027 SP0.0 | 0.7.0 | 94.7% | 94.1% | 1.6% | 4.76% |
 
 Of the last three columns, the first two are over the 7,045 of those items that must
 build, and defects (a wrong body, an invalid one, a wrong number, no answer) over all

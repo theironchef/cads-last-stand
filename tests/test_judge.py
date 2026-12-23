@@ -199,6 +199,37 @@ class Judge(unittest.TestCase):
         self.assertEqual(judge.judge(it, {"status": "built", "bodies": 1, "valid": True,
                                           "volume": 60000 - 25 * 3.141592653589793 * 6.7 ** 2 / 4})["verdict"], "wrong")
 
+    def test_a_wall_that_is_gone_is_wrong_though_its_volume_is_in_the_band(self):
+        # a coaxial cut that leaves a wall 0.00002 thick; SOLIDWORKS' and MitCad's bodies
+        # have no wall there, and a volume inside the band
+        it = ITEMS["contact.coaxial.ba4affd70d"]
+        area = mid(it["expected"]["area"])
+        obs = {"status": "built", "bodies": 1, "volume": 0.004714541055335359, "valid": True, "area": area}
+        self.assertEqual(judge.judge(it, obs)["verdict"], "exact")
+        obs["area"] = 0.1571700379359268
+        j = judge.judge(it, obs)
+        self.assertEqual((j["verdict"], j["pass"]), ("wrong", False))
+        self.assertTrue(j["notes"][0].startswith(judge.LOST))
+        # an extra wall is as wrong as a missing one; an area not reported is not judged,
+        # and one a thousandth off is a secondary measure's business
+        self.assertEqual(judge.judge(it, dict(obs, area=area * 1.016))["verdict"], "wrong")
+        self.assertEqual(judge.judge(it, dict(obs, area=None))["verdict"], "exact")
+        j = judge.judge(it, dict(obs, area=area * 1.001))
+        self.assertEqual((j["verdict"], j["secondary"]["area"]), ("exact", False))
+
+    def test_the_area_does_not_decide_where_a_sliver_may_be_merged(self):
+        it = next(i for i in ITEMS.values() if i["class"] == "subtol" and "area" in i["expected"])
+        obs = {"status": "built", "bodies": it["expected"]["bodies"], "valid": True,
+               "volume": mid(it["expected"]["volume"]), "area": mid(it["expected"]["area"]) / 2}
+        self.assertTrue(judge.judge(it, obs)["pass"])
+
+    def test_two_programs_that_lose_a_wall_do_not_dispute_the_volume(self):
+        it = ITEMS["contact.coaxial.ba4affd70d"]
+        obs = {"id": it["id"], "status": "built", "bodies": 1, "volume": 0.004714541055335359, "valid": True,
+               "area": 0.1571700379359268}
+        with open(os.devnull, "w") as out:
+            self.assertEqual(judge.disputes(ITEMS, [("a", [obs]), ("b", [dict(obs)])], out=out), [])
+
     def test_not_a_number_is_wrong(self):
         it = first(family="prim.box")
         j = judge.judge(it, {"status": "built", "bodies": 1, "volume": float("nan"), "valid": True})

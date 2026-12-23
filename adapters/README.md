@@ -280,7 +280,7 @@ One JSON object per item:
 | `message` | the program's own words when it refused, crashed or could not measure |
 | `seconds` | wall time |
 | `bodies` | how many solid bodies exist at the end |
-| `volume`, `area` | totals over all bodies, as the program reports them |
+| `volume`, `area` | totals over all bodies, as the program reports them. Report the area wherever the program gives one: without it the judge cannot see that a thin wall is missing |
 | `centroid` | centre of mass of all bodies together |
 | `bbox` | `{"min": [...], "max": [...]}` |
 | `valid` | the result of the program's own body check, if it has one |
