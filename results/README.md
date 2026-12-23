@@ -831,27 +831,32 @@ writes each item in that language; no language model takes part, so this says no
 well Claude designs. Run on the whole of corpus 0.7.0, four items at a time. **The adapter
 skips far more than the others do**: 1,315 scored items, and 1,019 of the 3,336 must-build core
 items (31%). The judge's headline, on the core set with every subsystem weighing the same, is
-91.0% over the 2,317 it was asked.
+90.7% over the 2,317 it was asked.
 
 | | the whole corpus |
 |---|---|
 | must-build items asked | 7,374 |
-| **built exactly** | 6,785 (92.0%) |
-| the same, every family weighing the same | 89.9% |
+| **built exactly** | 6,770 (91.8%) |
+| the same, every family weighing the same | 89.6% |
 | **gaps**: valid request refused, or nothing usable built | 217 (2.9%) |
-| defects among them | 372 (5.0%) |
+| defects among them | 387 (5.2%) |
 | must-refuse items refused | 36 of 43 |
-| **defects**, over all scored items asked | 945 of 9,972 (9.48%) |
-| a wrong body | 61 |
+| **defects**, over all scored items asked | 960 of 9,972 (9.63%) |
+| a wrong body | 76 |
 | a body the program's own check rejects | 884 |
 | skipped: no command for the step or the question | 1,315 (691 kernel, 84 modeler, 540 application) |
-| designs right in every pose and scale | 1,043 of 1,213 (86.0%) |
+| designs right in every pose and scale | 1,038 of 1,213 (85.6%) |
 
 - Most defects are bodies that touch or overlap by about 0.00001 mm. It builds them with a
   warning that the solid touches itself, which counts as an invalid body.
 - It refuses a part that reaches more than 100,000 mm from the origin.
-- Only the volume, the body count and the program's own validity check are observed. Area,
-  bounding box and centre of mass are not, so a wrong one would not show here.
+- 15 of the wrong bodies have lost a wall about 0.00002 mm thick (`contact.coaxial` 8,
+  `contact.flush` 4, `feature.hole_limit` 2, `sketch.pocket_floor` 1), which only their area
+  shows. Only 320 rows have an area: every must-build item whose volume was exact by its band
+  but more than 1e-9 off, the only ones that could hide such a wall. They were run again once
+  the adapter could read the area of the STEP export, with Open CASCADE. The section on
+  missing walls above is from before this run.
+- Bounding box and centre of mass are not observed, so a wrong one would not show here.
 
 ## Twenty-three SolidCraft releases
 

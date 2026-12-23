@@ -28,7 +28,8 @@ a named feature, so the adapter works out from the recipe which feature's surfac
 is on; where it cannot tell, the item is `unsupported`. Volume is the command's own
 `--check` figure, multiplied up so that it prints it unrounded. (Its area and centre of mass
 come from a mesh, which takes gigabytes on a large sphere, so they are not asked.) Bodies
-are the solids in its STEP export. `valid` is false where the command prints "Fault found".
+are the solids in its STEP export, and `area` is that file's, by Open CASCADE, where
+`cadquery-ocp` is installed. `valid` is false where the command prints "Fault found".
 """
 import argparse
 import json
@@ -671,6 +672,24 @@ def measure(cad, folder, step):
     return r
 
 
+def area(step):
+    """The surface area of the exported solids by Open CASCADE (`pip install cadquery-ocp`), or
+    None without it. In a process of its own: its STEP reader does not work on several threads."""
+    p = subprocess.run([sys.executable, os.path.abspath(__file__), "--area", step], capture_output=True, text=True)
+    return float(p.stdout) if p.returncode == 0 and p.stdout.strip() else None
+
+
+def print_area(step):
+    from OCP.BRepGProp import BRepGProp
+    from OCP.GProp import GProp_GProps
+    from OCP.STEPControl import STEPControl_Reader
+    reader, g = STEPControl_Reader(), GProp_GProps()
+    reader.ReadFile(step)
+    reader.TransferRoots()
+    BRepGProp.SurfaceProperties_s(reader.OneShape(), g, 1e-9)
+    print(repr(g.Mass()))
+
+
 def write(folder, part, move):
     os.makedirs(folder, exist_ok=True)
     for name, text in part.files.items():
@@ -760,10 +779,15 @@ def observe(cad, version, item):
             r = measure(cad, folder, step)
             if r["status"] != "built" or not os.path.exists(step):
                 break
+        surface = area(step) if r["status"] == "built" and os.path.exists(step) else None
+        if surface:
+            r["area"] = surface
     return {**base, **r, "seconds": round(time.time() - t0, 3)}
 
 
 def main():
+    if sys.argv[1:2] == ["--area"]:
+        return print_area(sys.argv[2])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cad", required=True, help="a script that runs the artifact type's cli.mjs")
     ap.add_argument("--version", required=True, help="the kernel's name in the header of its STEP files")
