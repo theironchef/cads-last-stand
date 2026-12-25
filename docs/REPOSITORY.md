@@ -20,6 +20,7 @@
 | `cadexact/leangen.py` | writes the Lean theorems |
 | `lean/` | Lean 4 + Mathlib: enclosures of every Tier A value, and the laws |
 | `adapters/` | the adapter contract and adapters |
+| `nightly/` | the nightly job: tests each new release and publishes its results |
 | `viewer/` | a web page that draws each item from its reference solid |
 | `cadexact/site.py`, `site/` | the static results site and its page |
 | `results/` | raw observations, one file per program and version |
