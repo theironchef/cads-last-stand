@@ -1861,7 +1861,8 @@ def main():
     ap.add_argument("--timeout", type=int, default=120)
     ap.add_argument("--memory", type=int, default=8192, help="MiB of memory each MitCad process may use")
     opts = ap.parse_args()
-    version = subprocess.run([opts.cli, "--version"], capture_output=True, text=True).stdout.strip() or "unknown"
+    text = subprocess.run([opts.cli, "--version"], capture_output=True, text=True).stdout.strip()
+    version = text.splitlines()[0] if text else "unknown"      # 0.96.0 adds a second line, "trial identity: off"
     with open(opts.items, encoding="utf-8") as f:
         items = [json.loads(l) for l in f]
     order = [i["id"] for i in items]
