@@ -748,6 +748,60 @@ area loses 2f.
 
 tests/test_part.py adds each part up again from its steps and checks that no two features meet.
 
+## Angled work
+
+The angle families (`cadexact/fam_angle.py`) put a feature on an axis d that leans by θ from the
+normal of the face it is on. d is a unit vector of short decimals: the 3-4-5 angle and its sums
+with itself, turned about Z by another of them, so nothing in the recipe is rounded.
+
+**Cut off by a slant.** A prism or cylinder with section area A, perimeter L and its axis through
+the section's centroid, ended by a plane that is not square to the axis: the length of wall over a
+point of the section is a linear function of the point. Its mean over the section is its value at the centroid, so the
+volume is A n with n the length *along the axis*. The wall is ∮ of the same function along the outline.
+That is L n when the outline's own centroid is on the axis too, which holds here because every section (a circle, a
+rectangle, a six-sided outline, the oval) is its own image under a half turn. The slanted end has the area A / cos θ:
+an ellipse of semi-axes r and r / cos θ for a circle.
+
+- **angle.hole**: a wall c thick is crossed over n = c / cos θ. The volume lost is π r² n, the skin gained 2π r n less
+  two ellipses, 2π r² / cos θ. A counterbore of radius R, e deep along the axis, takes π (R² − r²) e more. Its
+  floor is a ring square to the axis, π (R² − r²), and the mouth is now R's ellipse.
+- **angle.blind**, **angle.boss**: one end is square, one slanted: the volume is π r² n and the skin gained is
+  2π r n + π r² − π r² / cos θ. A boss starts inside the block, deep enough that its whole foot
+  is buried, and n counts from the block's top. A flat-bottomed hole of radius s and depth k down the boss's axis takes π s² k and adds
+  2π s k, also where it runs on into the block, since it stays inside material all the way.
+- **angle.pocket**, **angle.pad**: the same with A and L of the drawn outline: A n and L n + A − A / cos θ.
+- **angle.face**: the edge cut away is a triangular prism, p k b / 2. The work is square to the new face, so it adds and takes
+  straight cylinders.
+- **angle.cross**: two cylinders of radius r whose axes meet at the angle φ share 16 r³ / (3 sin φ), and
+  the part of their walls inside each other is 16 r² / sin φ. The slice at distance t from the plane of the axes is a rhombus
+  between strips 2 √(r² − t²) wide, of side 2 √(r² − t²) / sin φ and area 4 (r² − t²) / sin φ; its outline, 8 √(r² − t²) / sin φ,
+  stands on walls that rise by r dt / √(r² − t²), which leaves 8 r / sin φ to integrate over 2r. Here φ = 2θ and
+  sin φ = 2 sin θ cos θ.
+- **angle.ring**: one hole times the count; the generator checks that the ellipses stay apart and off the rim.
+
+The generator refuses a case whose mouth leaves its face or whose floor breaks through another. tests/test_angle.py
+puts each solid together again from the recipe's steps alone and measures it by lines; the ovals are done from their
+control points.
+
+## Mixed rounds
+
+The blend.mixed families (`cadexact/fam_mixed.py`) round one part to several radii. Each step has the closed form of
+"Worked along the rim" above, with A₁ = (1 − π/4) k² the area of the round's section and m = (5/6 − π/4) k³ its first moment about the wall.
+
+**A loop with corners of any radii.** A rectangle w × l with its corners rounded to r₁ … r₄ has area w l − (1 − π/4) Σ rᵢ²
+and length L = 2 (w + l) − (2 − π/2) Σ rᵢ. It turns once, so a round of radius k all the way along it takes or adds
+L A₁ − 2π m inside the wall and L A₁ + 2π m outside, whatever the four radii are: the corners enter only through L. Inside a convex
+corner k ≤ rᵢ is needed; at k = rᵢ the torus closes up to a piece of a sphere. The round's own skin is L π k / 2 ∓ 2π k² (π/2 − 1),
+and it replaces a strip k wide on the wall, L k, and one on the flat face, L k ∓ π k².
+
+- **blend.mixed_edges**: (1 − π/4) c Σ rᵢ² off the block. **blend.mixed_block**: then a loop inside the wall at the top and one at
+  the bottom.
+- **blend.mixed_pocket**: the corner rounds and the loop round the floor add material inside the pocket's wall; the round of the mouth
+  takes it outside the wall. **blend.mixed_pad**: the round at the foot adds outside, the one at the top takes inside.
+- **blend.mixed_shaft**: a body of revolution, from the profile rules in `cadexact/shapes.py`.
+
+tests/test_mixed.py adds the slices square to Z up by Gauss's rule from the radii in the recipe.
+
 ## Holes and direct edits
 
 - **feature.hole**: the removed tool is a cylinder π r² t, plus a 90° drill point

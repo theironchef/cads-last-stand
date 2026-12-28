@@ -1270,5 +1270,41 @@
     "Every item of corpus 0.7.0 is still here under the same id with the same expected values, so results on those items carry over; they are on the corpus 0.7.0 page."
    ]
   ]
+ },
+ "0.9.0": {
+  "after": "0.8.0",
+  "new_families": [
+   "angle.blind",
+   "angle.boss",
+   "angle.cross",
+   "angle.face",
+   "angle.hole",
+   "angle.pad",
+   "angle.pocket",
+   "angle.ring",
+   "blend.mixed_block",
+   "blend.mixed_edges",
+   "blend.mixed_pad",
+   "blend.mixed_pocket",
+   "blend.mixed_shaft"
+  ],
+  "changes": [
+   [
+    "Angled work",
+    "333 items in 8 families: holes, counterbores, bosses, pockets and pads that lean 4 to 53 degrees from the face they are on, work square to a slanted face, crossing slanted holes, and a slanted hole patterned round a disc. About one part in eight of a large public set of real assemblies has a flat face at an angle to its main one."
+   ],
+   [
+    "Rounds of mixed sizes",
+    "171 items in 5 families: blocks, pockets, pads and stepped shafts rounded to up to six different radii, a step each, the later rounds running over the earlier ones. About one real part in seven has rounds of two or more radii."
+   ],
+   [
+    "The score",
+    "The angled subsystem is new and weighs as much as every other in the score, and the mixed rounds join the blend subsystem, so a program's figure on 0.9.0 is not comparable with its figure on 0.8.0."
+   ],
+   [
+    "Unchanged",
+    "Every item of corpus 0.8.0 is still here under the same id with the same expected values, so results on those items carry over; they are on the corpus 0.8.0 page."
+   ]
+  ]
  }
 }

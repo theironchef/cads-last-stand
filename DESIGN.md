@@ -315,6 +315,11 @@ is shown to be wrong, never to match a program.
 | freeform | freeform.blend | a smooth outline's body hollowed, and its rim rounded or chamfered, at one end or both, and the mouth of a free-form hole rounded: offsets and blends with no simple surface of their own and an exact volume |
 | exchange | freeform.step | fourteen of the bodies above written to STEP and read back |
 | part | part.plate, flange, housing | parts of 64 to 949 faces that carry many different features side by side (counterbores, countersinks, blind holes, pockets, bosses, ribs, standoffs, vents, ports, feet, patterned rings of holes), each built one step at a time: the right answer has to last to the end of a long history |
+| angled | angle.hole, blind, boss | holes and round bosses on an axis that leans 4 to 53 degrees from the face they are on: right through, flat-bottomed, counterbored on the slant, and bosses with a hole down their own axis |
+| angled | angle.pocket, pad | a rectangle, a six-sided outline or a free-form oval drawn on a leaning sketch plane and cut in or pushed out square to it |
+| angled | angle.face | a block with an edge cut away to a slanted face, and a hole, counterbore, boss or drilled boss square to that face |
+| angled | angle.cross, ring | two slanted holes of one radius crossing in an X (a slanted Steinmetz solid shared), and a slanted hole patterned round a disc, which has to turn the hole's direction with it |
+| blend | blend.mixed_edges, mixed_block, mixed_shaft, mixed_pocket, mixed_pad | rounds of up to six radii in one part, a step each: vertical edges at four radii, then loops run over them at others (a torus of another size at every corner); a stepped shaft with five; pockets and pads with their foot, rim and corners all different |
 | validation | refuse.input | input checking: the program must say no |
 
 Every item also carries a **label**, the part of a program it loads: `kernel` (geometry
@@ -346,6 +351,11 @@ real assemblies (counts of shapes only; none of its models is here) was set besi
 core set: holes and hollowed parts were already as common here as there, but about a third
 of the real parts have a free-form face and one in ten has more than 80 faces, while about a
 twentieth of the core designs had a free-form face and one in seventy took 20 steps or more. The freeform and part subsystems are for those two gaps.
+
+Corpus 0.9.0 comes from a second look at the same parts, for how their features sit and not only
+what they are. About one part in eight has a flat face at an angle to its main one, and
+about one in seven has rounds of two or more radii, a third of those of four or more. The angled
+subsystem is for the first; the blend.mixed families are for the second.
 
 Not yet covered, with the exact answer each would use: a helix with a profile out of the
 plane through the axis (a thread cut square to the helix, not Pappus); spline-radius
@@ -386,6 +396,7 @@ take a control net by their own commands.
 | the volume two overlapping bodies share | the shared part as a solid of its own, where it is at least 1 mm thick; the thinner steps use the same formula | numerical, for the thick steps |
 | the shortest distance between two bodies | hand derivation only | unverified here |
 | volume, area and face count of the 140 designs of the freeform and part subsystems | each recipe built once with Open CASCADE 8.0, run by hand when the families were written, not in CI: volume and area to 1 part in 10⁶ but on the hollowed, rounded and chamfered free-form walls, whose surfaces it approximates (to 6 parts in 10⁴ for the chamfers, 2 in 10⁵ for the rest); and by a second method in tests/test_freeform.py and tests/test_part.py, in CI | numerical |
+| volume, area and picks of the 155 designs of the angled subsystem and the blend.mixed families | each recipe built once with Open CASCADE 8.0, run by hand when the families were written, not in CI: volume and area to 1 part in 10⁹; and by a second method in tests/test_angle.py and tests/test_mixed.py, in CI | numerical |
 | other area and centre-of-mass closed forms | hand derivation only | unverified here; secondary measures |
 | the recipe denotes the reference solid | reading; then every program that builds it | by agreement |
 | each adapter builds a recipe with the program's own commands at the settings they start with, and refuses no size or setting for the program | reading the adapters against the rules in adapters/README.md; what an adapter still composes or does otherwise is listed there under Known limits, the FreeCAD entries measured in FreeCAD 26.3 | by reading; the rows of a step listed there test the calls it names |
