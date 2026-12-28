@@ -129,11 +129,11 @@ function bounds(n, R, t) {
 // 200 m from the origin, or 0.3 mm across, is drawn with the same precision as any other.
 const f = x => { let s = (Math.abs(x) < 1e-30 ? 0 : x).toPrecision(9); return /[.e]/.test(s) ? s : s + ".0"; };
 const v3 = v => "vec3(" + v.map(f).join(",") + ")";
-// A closed outline of lines and Bezier curves as points along it, 14 to a curve.
-function polyline(outline) {
+// A closed outline of lines and Bezier curves as points along it, so many to a curve.
+function polyline(outline, many) {
   const out = [];
   for (const piece of outline) {
-    const pts = piece.map(p => p.map(num)), steps = pts.length === 2 ? 1 : 14;
+    const pts = piece.map(p => p.map(num)), steps = pts.length === 2 ? 1 : many;
     for (let i = 0; i < steps; i++) {
       let q = pts; const t = i / steps;
       while (q.length > 1) q = q.slice(1).map((b, j) => [q[j][0] + (b[0] - q[j][0]) * t, q[j][1] + (b[1] - q[j][1]) * t]);
@@ -146,8 +146,8 @@ function polyline(outline) {
 function compile(root, centre, scale) {
   const lines = [], fns = [], outlines = new Map(); let id = 0;
   // a function for the distance to an outline drawn from its first point; copies share it
-  function outline(o) {
-    const pts = polyline(o), at = pts[0].map(x => x / scale);
+  function outline(o, many = 14) {
+    const pts = polyline(o, many), at = pts[0].map(x => x / scale);
     const rel = pts.map(p => "vec2(" + p.map((x, i) => f(x / scale - at[i])).join(",") + ")"), key = rel.join(";");
     if (!outlines.has(key)) {
       const name = "outline" + outlines.size;
@@ -196,7 +196,7 @@ function compile(root, centre, scale) {
     }
     if (k === "sphere") return prim("length(" + point(A, b) + ") - " + f(num(n[1]) / S));
     if (k === "torus") return prim("sdTorus(" + point(A, b) + ", " + f(num(n[1]) / S) + ", " + f(num(n[2]) / S) + ")");
-    if (k === "turn") { const q = point(A, b); return prim(outline(n[1])("vec2(length(" + q + ".xy), " + q + ".z)")); }
+    if (k === "turn") { const q = point(A, b); return prim(outline(n[1], 40)("vec2(length(" + q + ".xy), " + q + ".z)")); }
     if (k === "prism" || k === "rim") {
       const q = point(A, b), h = f(num(n[2]) / S), d = prim(outline(n[1])(q + ".xy"));
       if (k === "prism") return prim("sdPrism(" + d + ", " + q + ".z, " + h + ")");

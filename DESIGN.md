@@ -310,6 +310,11 @@ is shown to be wrong, never to match a program.
 | subdivision | subdiv.creased | fully creased subdivision cages (`subdiv`: a cube, an L-shaped prism of quads) converted to solids: the cage's own polyhedron |
 | compare | compare.feature | a block compared with itself with a hole, a boss or a round (`compare`): the volume only one has, the feature's |
 | check | check.short_edges | a model check's count of edges shorter than a length (`short_edges`) on a notched block (4), a block with a small chamfer (2), and eighteen more parts (notches, slots, pockets, square holes, a rib, steps, chamfers; from none to 720 short edges), each counted by hand and again by finding every edge of the part exactly |
+| freeform | freeform.extrude, revolve | closed outlines of cubic and quintic Bezier curves, alone or with straight sides, smooth, with corners or bending inward, extruded to one or both sides and turned about an axis (a nose that reaches it, a vase, a tube, rings, part of a turn): free-form walls, the commonest free-form faces of real parts |
+| freeform | freeform.cut | such outlines as windows, pockets and bosses of a block; a window filled again by its plug (every wall coincident with a free-form wall), an island, a step, six pockets; a free-form body drilled, halved, cut out of a block, joined to its mirror image |
+| freeform | freeform.blend | a smooth outline's body hollowed, and its rim rounded or chamfered, at one end or both, and the mouth of a free-form hole rounded: offsets and blends with no simple surface of their own and an exact volume |
+| exchange | freeform.step | fourteen of the bodies above written to STEP and read back |
+| part | part.plate, flange, housing | parts of 64 to 949 faces that carry many different features side by side (counterbores, countersinks, blind holes, pockets, bosses, ribs, standoffs, vents, ports, feet, patterned rings of holes), each built one step at a time: the right answer has to last to the end of a long history |
 | validation | refuse.input | input checking: the program must say no |
 
 Every item also carries a **label**, the part of a program it loads: `kernel` (geometry
@@ -336,8 +341,13 @@ corpus of booleans between primitives says little about a program that has impro
 rounds, chamfers, hollowings and drafts: most parts are made by applying those to each
 other's faces.
 
-Not yet covered, with the exact answer each would use: profiles with spline edges (areas
-by Green's theorem: rational for Bézier curves); a helix with a profile out of the
+Corpus 0.8.0 was chosen by what real parts are made of. A profile of a large public set of
+real assemblies (counts of shapes only; none of its models is here) was set beside the
+core set: holes and hollowed parts were already as common here as there, but about a third
+of the real parts have a free-form face and one in ten has more than 80 faces, while about a
+twentieth of the core designs had a free-form face and one in seventy took 20 steps or more. The freeform and part subsystems are for those two gaps.
+
+Not yet covered, with the exact answer each would use: a helix with a profile out of the
 plane through the axis (a thread cut square to the helix, not Pappus); spline-radius
 blends (no closed form in general: orbit and symmetry relations only); file formats other
 than STEP (the same items, another format); a history edit and back again (change a
@@ -375,7 +385,8 @@ take a control net by their own commands.
 | each moment and product of inertia is that of its reference solid | numerical integration of the second moments, turned to the item's placement (1% of the sum of the moments) | numerical: catches a wrong formula or a wrong sign |
 | the volume two overlapping bodies share | the shared part as a solid of its own, where it is at least 1 mm thick; the thinner steps use the same formula | numerical, for the thick steps |
 | the shortest distance between two bodies | hand derivation only | unverified here |
-| area and centre-of-mass closed forms | hand derivation only | unverified here; secondary measures |
+| volume, area and face count of the 140 designs of the freeform and part subsystems | each recipe built once with Open CASCADE 8.0, run by hand when the families were written, not in CI: volume and area to 1 part in 10⁶ but on the hollowed, rounded and chamfered free-form walls, whose surfaces it approximates (to 6 parts in 10⁴ for the chamfers, 2 in 10⁵ for the rest); and by a second method in tests/test_freeform.py and tests/test_part.py, in CI | numerical |
+| other area and centre-of-mass closed forms | hand derivation only | unverified here; secondary measures |
 | the recipe denotes the reference solid | reading; then every program that builds it | by agreement |
 | each adapter builds a recipe with the program's own commands at the settings they start with, and refuses no size or setting for the program | reading the adapters against the rules in adapters/README.md; what an adapter still composes or does otherwise is listed there under Known limits, the FreeCAD entries measured in FreeCAD 26.3 | by reading; the rows of a step listed there test the calls it names |
 

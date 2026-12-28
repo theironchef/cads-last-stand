@@ -1,8 +1,8 @@
 # cads-last-stand
 
 **CAD's last stand.** A stress corpus for CAD programs in which every answer is known
-exactly: 11,469 items in 150 families, each with its volume as a closed form or between
-proven bounds. Nothing in it was produced by a CAD program. 4,595 of the items are the core
+exactly: 11,662 items in 158 families, each with its volume as a closed form or between
+proven bounds. Nothing in it was produced by a CAD program. 4,773 of the items are the core
 set: at most four of each design and 48 of each family, chosen by a fixed rule, never by
 results.
 

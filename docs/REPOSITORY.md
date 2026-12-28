@@ -10,6 +10,7 @@
 | `cadexact/solid.py` | reference solids and proven volume brackets |
 | `cadexact/numeric.py` | numerical integration, the one module with floats, used only to cross-check |
 | `cadexact/fam_*.py` | the families: recipe, reference solid and closed forms side by side |
+| `cadexact/bezier.py` | outlines of lines and Bezier curves whose length and area are rational |
 | `cadexact/shapes.py` | turned bodies and rounded blocks with their exact volumes: what the feature chains are made of |
 | `cadexact/depth.py` | how deep each family is built: where the 10,000-item budget goes |
 | `cadexact/quad.py` | proven bounds on the integrals that have no closed form |
@@ -53,7 +54,7 @@
 | | how |
 |---|---|
 | the corpus is reproducible byte for byte | CI regenerates and compares |
-| every published bound encloses its closed form | integer interval arithmetic; for the 7,662 Tier A volumes and every other value of that form (5,610 theorems), Lean 4 with Mathlib |
+| every published bound encloses its closed form | integer interval arithmetic; for the 8,984 Tier A volumes and every other value of that form (8,132 theorems), Lean 4 with Mathlib |
 | every proven enclosure (Tier P) contains the true value | by hand, in docs/DERIVATIONS.md; **not** machine-checked |
 | the rules used in the derivations (join, cut, contact, move, turn, scale) | Lean 4 with Mathlib |
 | each volume formula matches its reference solid | proven brackets and numerical integration to 0.4% |
