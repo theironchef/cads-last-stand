@@ -9,6 +9,7 @@ import math
 import unittest
 from fractions import Fraction as Q
 
+from cadexact import families  # noqa: F401  (first: the corpus's order is the order families are registered in)
 from cadexact import bezier as B
 from cadexact import fam_freeform as F
 from cadexact import judge
