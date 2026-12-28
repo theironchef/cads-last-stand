@@ -56,7 +56,7 @@ def compile_node(n):
     if k == "turn":
         return ("turn", bezier.polyline(n[1], 64))
     if k == "rim":
-        return ("rim", bezier.polyline(n[1], 24), float(n[2]), n[3], float(n[4]))
+        return ("rim", bezier.polyline(n[1], 48), float(n[2]), n[3], float(n[4]))
     if k in ("union", "inter"):
         kids = [compile_node(c) for c in n[1]]
         if k == "union" and len(kids) > 8:
