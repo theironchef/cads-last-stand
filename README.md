@@ -16,7 +16,7 @@ builds exactly right, averaged so that every kind of work counts the same. 100% 
 | SolidCraft 0.75.0 | 0.8.0 | 97.5% |
 | MitCad 0.97.0 | 0.8.0 | 96.0% |
 | FreeCAD 26.3 | 0.8.0 | 87.1% |
-| Fusion 2707.1.23 | 0.7.0 | 97.9% |
+| Fusion 2707.1.23 | 0.8.0 | 97.8% |
 | SOLIDWORKS 2027 SP0.0 | 0.7.0 | 94.7% |
 | CivilKit kernel 0.8.56 | 0.7.0 | 95.6% |
 | FerroCAD 0.1.7 | 0.7.0 | 93.2% |

@@ -16,7 +16,7 @@ python -m cadexact.history results/mitcad-*.jsonl
 python -m cadexact.history results/freecad-*.jsonl
 ```
 
-SolidCraft 0.75.0, MitCad 0.97.0 and FreeCAD 26.3 also have a row for each of the 193 items
+SolidCraft 0.75.0, MitCad 0.97.0, FreeCAD 26.3 and Fusion 2707.1.23 also have a row for each of the 193 items
 corpus 0.8.0 added, run on their own; those have
 [one section](#the-193-items-of-corpus-080). Corpus 0.8.0 removed and changed no earlier item,
 and every other figure on this page is from before it.
@@ -52,25 +52,25 @@ for each of the five programs run on them:
 
 Corpus 0.8.0 added 133 items with free-form outlines (`freeform.*`: extruded, turned, cut,
 rounded, chamfered, hollowed, and read from a STEP file) and 60 large parts (`part.*`: plates,
-flanges and housings of 64 to 949 faces). All are must-build. Three programs have been run on
-them, two items at a time on a PC that was also busy with other work, 120 s to an item:
+flanges and housings of 64 to 949 faces). All are must-build. Four programs have been run on
+them, 120 s to an item:
 
-| | SolidCraft 0.75.0 | MitCad 0.97.0 | FreeCAD 26.3 |
-|---|---|---|---|
-| must-build items asked | 193 | 193 | 193 |
-| **built exactly** | 190 (98.4%) | 192 (99.5%) | 163 (84.5%) |
-| **gaps**: valid request refused | 2 | 0 | 0 |
-| a wrong body | 0 | 0 | 18 |
-| a body the program's own check rejects, or that it cannot measure | 1 | 1 | 1 |
-| no answer in 120 s | 0 | 0 | 11 |
-| designs right in every pose and scale | 138 of 140 | 139 of 140 | 116 of 140 |
-| area agrees, on exact results | 190 of 190 | 192 of 192 | 161 of 163 |
-| `freeform.extrude`, `freeform.revolve` | 52 of 52 | 52 of 52 | 52 of 52 |
-| `freeform.cut` | 32 of 32 | 32 of 32 | 31 of 32 |
-| `freeform.blend` (rounds, chamfers, shells) | 23 of 24 | 24 of 24 | 10 of 24 |
-| `freeform.step` | 23 of 25 | 24 of 25 | 21 of 25 |
-| `part.plate`, `part.flange` | 40 of 40 | 40 of 40 | 40 of 40 |
-| `part.housing` | 20 of 20 | 20 of 20 | 9 of 20 |
+| | SolidCraft 0.75.0 | MitCad 0.97.0 | FreeCAD 26.3 | Fusion 2707.1.23 |
+|---|---|---|---|---|
+| must-build items asked | 193 | 193 | 193 | 193 |
+| **built exactly** | 190 (98.4%) | 192 (99.5%) | 163 (84.5%) | 187 (96.9%) |
+| **gaps**: valid request refused | 2 | 0 | 0 | 1 |
+| a wrong body | 0 | 0 | 18 | 5 |
+| a body the program's own check rejects, or that it cannot measure | 1 | 1 | 1 | 0 |
+| no answer in 120 s | 0 | 0 | 11 | 0 |
+| designs right in every pose and scale | 138 of 140 | 139 of 140 | 116 of 140 | 136 of 140 |
+| area agrees, on exact results | 190 of 190 | 192 of 192 | 161 of 163 | 183 of 187 |
+| `freeform.extrude`, `freeform.revolve` | 52 of 52 | 52 of 52 | 52 of 52 | 52 of 52 |
+| `freeform.cut` | 32 of 32 | 32 of 32 | 31 of 32 | 32 of 32 |
+| `freeform.blend` (rounds, chamfers, shells) | 23 of 24 | 24 of 24 | 10 of 24 | 23 of 24 |
+| `freeform.step` | 23 of 25 | 24 of 25 | 21 of 25 | 20 of 25 |
+| `part.plate`, `part.flange` | 40 of 40 | 40 of 40 | 40 of 40 | 40 of 40 |
+| `part.housing` | 20 of 20 | 20 of 20 | 9 of 20 | 20 of 20 |
 
 - **SolidCraft** refuses to hollow the oval body at a thousand times its size, built or read
   from STEP ("SMLib's check refuses the result"), and cannot measure the hollowed body it
@@ -82,11 +82,19 @@ them, two items at a time on a PC that was also busy with other work, 120 s to a
   times its size, off by 2 parts in 100 million. A plain Open CASCADE 8.0 build of the same
   recipes is off in the same places by similar amounts, so this looks like the kernel fitting
   its offset faces. These outlines have exact rational offsets.
-- **FreeCAD**'s 11 items with no answer are all housings. The PC
-  was busy, so some of them may finish when run alone. They count as defects here.
+- **FreeCAD**'s 11 items with no answer are all housings. They were run a second time, one at a
+  time on a quiet PC, and none finished in 120 s.
+- **Fusion** builds every item drawn in Fusion but one, an oval body hollowed at a thousand times
+  its size (off by 3 parts in 100 million). Its other five are bodies read from STEP and then
+  changed: three hollowed ones are off by 9 parts in 10 million, 5 in 10,000 and 2.7%, a rounded
+  one by 4 in 100,000, and one chamfer is refused. The four exact results whose area does not
+  agree are hollowed ovals.
 
-The Fusion, SOLIDWORKS, CivilKit, FerroCAD and Claude 3D Builds files have no row for these
-items, so their scores are still those on corpus 0.7.0.
+SolidCraft 0.75.0's 20 `blend.full_round` rows are new too: the adapter used to skip them, and
+all 20 are exact.
+
+The SOLIDWORKS, CivilKit, FerroCAD and Claude 3D Builds files have no row for the new items, so
+their scores are still those on corpus 0.7.0.
 
 ### What is reported, and why there is no pass rate
 
