@@ -456,6 +456,10 @@ class Doc:
         within the margin: a margin can be wider than the gap to a neighbouring edge, and
         a program that picks the nearest entity is what the margin is written for."""
         items = self.q({"query": kind + "s", "body": body, "geometry": True}, optional=("geometry",))
+        if kind == "edge":
+            # a round as large as the corner it meets ends in a point, which MitCad lists as an
+            # edge with no name and no box: it has no length to pick, and no name to ask by
+            items = [it for it in items if it.get("name")]
         boxed = all(it.get("bbox") for it in items)
         cands = []
         for pk in picks:

@@ -38,6 +38,29 @@ class _MitCadDoc:
         return a
 
 
+class _MitCadEdges(mitcad.Doc):
+    """Two edges and a point where a third has shrunk to nothing."""
+    def __init__(self):
+        self.asked = []
+
+    def q(self, query, optional=()):
+        return [{"name": None}, {"name": "E{1}", "bbox": {"min": [0, 0, 0], "max": [10, 0, 0]}},
+                {"name": "E{2}", "bbox": {"min": [0, 5, 0], "max": [10, 5, 0]}}]
+
+    def _distances(self, kind, body, cands):
+        self.asked += [it["name"] for _, near in cands for it in near]
+        return [[(abs(it["bbox"]["min"][1] - p[1]), it) for it in near] for p, near in cands]
+
+
+class MitCadPicks(unittest.TestCase):
+    def test_an_edge_of_no_length_is_never_asked_for(self):
+        doc = _MitCadEdges()
+        self.assertEqual(doc.picks("edge", "A", [{"point": ["5", "0", "0"], "margin": "2"}]), ["E{1}"])
+        self.assertEqual(doc.asked, ["E{1}"])
+        with self.assertRaises(mitcad.Refused):
+            doc.picks("edge", "A", [{"point": ["5", "20", "0"], "margin": "2"}])
+
+
 class MitCadMeasure(unittest.TestCase):
     def test_a_body_the_properties_query_cannot_measure_is_unmeasured(self):
         # what MitCad 0.76.0 and 0.77.0 said of chain.crown.7c812f8d7b
