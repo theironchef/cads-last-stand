@@ -14,6 +14,16 @@ Primitives, all in their own frame:
   ("torus", R, r)              axis Z, centre at the origin
   ("half", n, d)               n . p <= d
   ("rbox", lo, hi, r)          points within r of the box lo..hi
+  ("prism", outline, h)        the plane region inside a closed outline, 0 <= z <= h
+  ("rim", outline, h, how, r)  that prism with its top rim worked, or drawn in all round:
+                               "round" (a quarter circle of radius r in place of the edge),
+                               "chamfer" (r along the top and r down the wall), "flare" (the
+                               rim opened outward by a round of radius r: the tool that rounds
+                               a hole's mouth), "inset" (only what is r or more from the wall)
+  ("turn", outline)            the outline in the half plane (distance from Z, z), turned
+                               all the way about Z
+An outline (cadexact/bezier.py) is a tuple of pieces run counter-clockwise, each a tuple of
+control points: two for a line, four for a cubic Bezier curve, six for a quintic one.
 Operations:
   ("union", [a, b, ...]), ("inter", [a, b, ...]), ("diff", a, b)
   ("pose", M, t, a)            the image of a under p -> M p + t (M a rotation)
@@ -21,6 +31,8 @@ Operations:
 """
 from fractions import Fraction as Q
 from math import isqrt
+
+from . import bezier
 
 IDENT = ((Q(1), Q(0), Q(0)), (Q(0), Q(1), Q(0)), (Q(0), Q(0), Q(1)))
 
@@ -122,6 +134,20 @@ def rbox(lo, hi, r):
     return ("rbox", V(*lo), V(*hi), Q(r))
 
 
+def prism(outline, h, base=(0, 0, 0), axis="+z"):
+    return place(("prism", bezier.freeze(outline), Q(h)), base, AXIS_ROT[axis])
+
+
+def rim(outline, h, how, r, base=(0, 0, 0)):
+    if how not in ("round", "chamfer", "flare", "inset"):
+        raise ValueError(how)
+    return place(("rim", bezier.freeze(outline), Q(h), how, Q(r)), base)
+
+
+def turn(outline):
+    return ("turn", bezier.freeze(outline))
+
+
 def union(*a):
     return ("union", list(a))
 
@@ -158,6 +184,13 @@ def bbox(n):
     if k == "rbox":
         r = n[3]
         return tuple(a - r for a in n[1]), tuple(a + r for a in n[2])
+    if k in ("prism", "rim"):
+        x0, y0, x1, y1 = bezier.hull_box(n[1])
+        g = n[4] if k == "rim" and n[3] == "flare" else 0
+        return (x0 - g, y0 - g, Q(0)), (x1 + g, y1 + g, n[2])
+    if k == "turn":
+        x0, y0, x1, y1 = bezier.hull_box(n[1])
+        return (-x1, -x1, y0), (x1, x1, y1)
     if k == "union":
         bs = [bbox(c) for c in n[1]]
         if any(b is None for b in bs):
@@ -272,6 +305,17 @@ def classify(n, c):
             mn += near * near
             mx += far * far
         return IN if mx <= r2 else OUT if mn >= r2 else MIX
+    if k == "prism":
+        if hi[2] <= 0 or lo[2] >= n[2]:
+            return OUT
+        w = bezier.side(n[1], lo[0], lo[1], hi[0], hi[1])
+        return w if w != IN or (lo[2] >= 0 and hi[2] <= n[2]) else MIX
+    if k == "turn":
+        ax, bx = _sq_range(lo[0], hi[0])
+        ay, by = _sq_range(lo[1], hi[1])
+        return bezier.side(n[1], _sqrt_bounds(ax + ay)[0], lo[2], _sqrt_bounds(bx + by)[1], hi[2])
+    if k == "rim":
+        return _rim(n, lo, hi)
     if k == "union":
         res = OUT
         for ch in n[1]:
@@ -323,6 +367,50 @@ def classify(n, c):
     raise ValueError(k)
 
 
+def _rim(n, lo, hi):
+    """classify for a "rim": from bounds on how far inside the wall (d) and below the top
+    (e) the cell lies. Each worked rim keeps a set that grows with d and with e."""
+    h, how, r = n[2], n[3], n[4]
+    if hi[2] <= 0 or lo[2] >= h:
+        return OUT
+    side = bezier.side(n[1], lo[0], lo[1], hi[0], hi[1])
+    near2, far2 = bezier.distance2(n[1], lo[0], lo[1], hi[0], hi[1])
+    near, far = _sqrt_bounds(near2)[0], _sqrt_bounds(far2)[1]
+    # the signed distance inside the wall, at its least and its most over the cell
+    dmin, dmax = (near, far) if side == IN else (-far, -near) if side == OUT else (-far, far)
+
+    def keeps(d, e):
+        if how == "inset":
+            return d >= r
+        if how == "chamfer":
+            return d >= 0 and d + e >= r
+        if how == "round":
+            return d >= 0 and (d >= r or e >= r or (r - d) ** 2 + (r - e) ** 2 <= r * r)
+        return d >= 0 or (-d < r and e < r and (r + d) ** 2 + (r - e) ** 2 >= r * r)
+    emin, emax = h - hi[2], h - lo[2]
+    if how == "flare":                  # this one grows toward the top
+        emin, emax = emax, emin
+    if not keeps(dmax, emax):
+        return OUT
+    return IN if keeps(dmin, emin) and lo[2] >= 0 and hi[2] <= h else MIX
+
+
+def _narrow(n, c):
+    """The solid as the cell c sees it: the pieces of a union that miss the cell left out. They
+    miss every part of it too, so its halves are classified alike with less to look at."""
+    k = n[0]
+    if k == "union" and len(n[1]) > 1:
+        return ("union", [_narrow(ch, c) for ch in n[1] if classify(ch, c) != OUT])
+    if k == "diff":
+        return ("diff", _narrow(n[1], c), _narrow(n[2], c))
+    return n
+
+
+def _pieces(n):
+    """How many pieces a union or a difference is made of."""
+    return sum(map(_pieces, n[1])) if n[0] == "union" else _pieces(n[1]) + _pieces(n[2]) if n[0] == "diff" else 1
+
+
 def volume_bounds(n, budget=20000, root=None):
     """Fractions (lo, hi) with lo <= volume <= hi, from at most `budget` cell tests.
 
@@ -335,30 +423,34 @@ def volume_bounds(n, budget=20000, root=None):
         root = bbox(n)
     if root is None:
         raise ValueError("unbounded solid")
-    cells = [(tuple(Q(x) for x in root[0]), tuple(Q(x) for x in root[1]))]
+    # each cell with the pieces of the solid that still matter to it
+    cells = [((tuple(Q(x) for x in root[0]), tuple(Q(x) for x in root[1])), n, _pieces(n))]
     vin = Q(0)
     used = 0
     while True:
         mixed = []
-        for c in cells:
-            v = classify(n, c)
+        for c, seen, many in cells:
+            v = classify(seen, c)
             if v == IN:
                 vin += _vol(c)
             elif v == MIX:
-                mixed.append(c)
+                if many > 8:
+                    seen = _narrow(seen, c)
+                    many = _pieces(seen)
+                mixed.append((c, seen, many))
         used += len(cells)
         if not mixed or used + 2 * len(mixed) > budget:
-            return vin, vin + sum((_vol(c) for c in mixed), Q(0))
+            return vin, vin + sum((_vol(m[0]) for m in mixed), Q(0))
         cells = []
-        for lo, hi in mixed:
+        for (lo, hi), seen, many in mixed:
             i = max(range(3), key=lambda j: (hi[j] - lo[j], -j))
             mid = (lo[i] + hi[i]) / 2
             h2 = list(hi)
             h2[i] = mid
             l2 = list(lo)
             l2[i] = mid
-            cells.append((lo, tuple(h2)))
-            cells.append((tuple(l2), hi))
+            cells.append(((lo, tuple(h2)), seen, many))
+            cells.append(((tuple(l2), hi), seen, many))
 
 
 def _vol(c):
@@ -405,6 +497,9 @@ def from_json(j):
         return ("half", fv(j[1]), f(j[2]))
     if k == "rbox":
         return ("rbox", fv(j[1]), fv(j[2]), f(j[3]))
+    if k in ("prism", "rim", "turn"):
+        o = tuple(tuple(fv(p) for p in piece) for piece in j[1])
+        return (k, o) if k == "turn" else (k, o, f(j[2])) if k == "prism" else (k, o, f(j[2]), j[3], f(j[4]))
     if k in ("union", "inter"):
         return (k, [from_json(x) for x in j[1]])
     if k == "diff":

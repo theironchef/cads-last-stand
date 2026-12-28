@@ -113,6 +113,13 @@ refusal, never a profile extruded unsolved. A sweep's **path** starts at `start`
 counter-clockwise seen from the normal's side); consecutive pieces meet tangent. Its
 **section** is `{"kind": "disc", "r"}`, `{"kind": "ring", "r", "t"}` (outer radius and
 wall) or `{"kind": "rect", "w", "h"}` (`w` in the path's plane, `h` along its normal).
+`{"kind": "outline", "start", "segments"}` is a closed chain of pieces run counter-clockwise,
+each from the end of the one before and the last ending at `start`: `{"kind": "line", "to"}`
+or `{"kind": "bezier", "control", "to"}`, the Bezier curve on the control points: where the
+piece starts, then `control`, then `to` (two in `control` make a cubic, four a quintic). It
+is drawn with the program's control-point spline, at that degree, never as a spline fitted
+through points or as short lines; a program with no such command, or an adapter that has not
+been taught it, records `unsupported`.
 `{"kind": "offset", "of", "d"}` is the polygon profile `of` offset by `d` in its plane
 (`d` > 0 outward), every side moved along its normal and neighbours extended or trimmed
 to meet in sharp corners; `of` itself is not part of the profile.

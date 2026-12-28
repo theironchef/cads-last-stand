@@ -103,6 +103,13 @@ function bounds(n, R, t) {
   if (k === "sphere") { const r = num(n[1]); return hull([-r, -r, -r], [r, r, r]); }
   if (k === "torus") { const a = num(n[1]) + num(n[2]), r = num(n[2]); return hull([-a, -a, -r], [a, a, r]); }
   if (k === "rbox") { const r = num(n[3]); return hull(vec(n[1]).map(x => x - r), vec(n[2]).map(x => x + r)); }
+  if (k === "prism" || k === "rim" || k === "turn") {
+    const pts = n[1].flat().map(p => p.map(num)), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    if (k === "turn") return hull([-x1, -x1, y0], [x1, x1, y1]);
+    const g = n[3] === "flare" ? num(n[4]) : 0;
+    return hull([x0 - g, y0 - g, 0], [x1 + g, y1 + g, num(n[2])]);
+  }
   if (k === "half") return null;
   if (k === "pose") { const M = n[1].map(vec); return bounds(n[3], mul(R, M), add(mv(R, vec(n[2])), t)); }
   if (k === "scale") { const s = vec(n[1]); return bounds(n[2], mul(R, [[s[0], 0, 0], [0, s[1], 0], [0, 0, s[2]]]), t); }
@@ -122,8 +129,34 @@ function bounds(n, R, t) {
 // 200 m from the origin, or 0.3 mm across, is drawn with the same precision as any other.
 const f = x => { let s = (Math.abs(x) < 1e-30 ? 0 : x).toPrecision(9); return /[.e]/.test(s) ? s : s + ".0"; };
 const v3 = v => "vec3(" + v.map(f).join(",") + ")";
+// A closed outline of lines and Bezier curves as points along it, 14 to a curve.
+function polyline(outline) {
+  const out = [];
+  for (const piece of outline) {
+    const pts = piece.map(p => p.map(num)), steps = pts.length === 2 ? 1 : 14;
+    for (let i = 0; i < steps; i++) {
+      let q = pts; const t = i / steps;
+      while (q.length > 1) q = q.slice(1).map((b, j) => [q[j][0] + (b[0] - q[j][0]) * t, q[j][1] + (b[1] - q[j][1]) * t]);
+      out.push(q[0]);
+    }
+  }
+  return out;
+}
+// The shader's code for a reference solid: {fns, body}.
 function compile(root, centre, scale) {
-  const lines = []; let id = 0;
+  const lines = [], fns = [], outlines = new Map(); let id = 0;
+  // a function for the distance to an outline drawn from its first point; copies share it
+  function outline(o) {
+    const pts = polyline(o), at = pts[0].map(x => x / scale);
+    const rel = pts.map(p => "vec2(" + p.map((x, i) => f(x / scale - at[i])).join(",") + ")"), key = rel.join(";");
+    if (!outlines.has(key)) {
+      const name = "outline" + outlines.size;
+      outlines.set(key, name);
+      fns.push("float " + name + "(vec2 p){ float d = 1e9, s = 1.0;\n" +
+        rel.map((a, i) => "  side(p, " + a + ", " + rel[(i + 1) % rel.length] + ", d, s);").join("\n") + "\n  return s * sqrt(d); }");
+    }
+    return p => outlines.get(key) + "(" + p + " - vec2(" + at.map(f).join(",") + "))";
+  }
   // local = A * p + b, with p the shader point; A a rotation (times a stretch, under a
   // "scale" node), b already divided by scale
   function point(A, b) {
@@ -163,6 +196,13 @@ function compile(root, centre, scale) {
     }
     if (k === "sphere") return prim("length(" + point(A, b) + ") - " + f(num(n[1]) / S));
     if (k === "torus") return prim("sdTorus(" + point(A, b) + ", " + f(num(n[1]) / S) + ", " + f(num(n[2]) / S) + ")");
+    if (k === "turn") { const q = point(A, b); return prim(outline(n[1])("vec2(length(" + q + ".xy), " + q + ".z)")); }
+    if (k === "prism" || k === "rim") {
+      const q = point(A, b), h = f(num(n[2]) / S), d = prim(outline(n[1])(q + ".xy"));
+      if (k === "prism") return prim("sdPrism(" + d + ", " + q + ".z, " + h + ")");
+      return prim({ inset: "sdPrism(" + d + " + ", round: "sdRound(" + d + ", ", chamfer: "sdChamfer(" + d + ", ", flare: "sdFlare(" + d + ", " }[n[3]]
+        + f(num(n[4]) / S) + ", " + q + ".z, " + h + ")");
+    }
     if (k === "half") {
       const nn = vec(n[1]), d = num(n[2]) / S;
       const g0 = mv(tr(A), nn), len = Math.hypot(...g0), g = g0.map(x => x / len);
@@ -177,11 +217,11 @@ function compile(root, centre, scale) {
     return prim(e);
   }
   const out = go(root, I3, centre.map(x => x / scale));
-  return lines.join("\n  ") + "\n  return " + out + ";";
+  return { fns: fns.join("\n"), body: lines.join("\n  ") + "\n  return " + out + ";" };
 }
 
 const VERT = "attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }";
-const FRAG = body => `
+const FRAG = ({ fns, body }) => `
 precision highp float;
 uniform vec2 uRes; uniform vec3 uEye, uRight, uUp, uFwd, uPan, uCutN; uniform float uCut, uDark;
 float sdBox(vec3 p, vec3 h){ vec3 q = abs(p) - h; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0); }
@@ -195,6 +235,20 @@ float sdCone(vec3 p, float h, float r1, float r2){
   float s = (cb.x < 0.0 && ca.y < 0.0) ? -1.0 : 1.0;
   return s * sqrt(min(dot(ca, ca), dot(cb, cb)));
 }
+void side(vec2 p, vec2 a, vec2 b, inout float d, inout float s){
+  vec2 e = b - a, w = p - a, c = w - e * clamp(dot(w, e) / dot(e, e), 0.0, 1.0);
+  d = min(d, dot(c, c));
+  bvec3 k = bvec3(p.y >= a.y, p.y < b.y, e.x * w.y > e.y * w.x);
+  if (all(k) || !any(k)) s = -s;
+}
+float sdPrism(float d, float z, float h){ vec2 w = vec2(d, abs(z - 0.5 * h) - 0.5 * h); return min(max(w.x, w.y), 0.0) + length(max(w, 0.0)); }
+float sdRound(float d, float r, float z, float h){ vec2 w = vec2(d, z - h) + r; return max(min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - r, -z); }
+float sdChamfer(float d, float c, float z, float h){ return max(sdPrism(d, z, h), (d + z - h + c) * 0.70710678); }
+float sdFlare(float d, float r, float z, float h){
+  float ring = max(max(d - r, abs(z - h + 0.5 * r) - 0.5 * r), r - length(vec2(d - r, z - h + r)));
+  return min(sdPrism(d, z, h), ring);
+}
+${fns}
 float solid(vec3 p){
   ${body}
 }
