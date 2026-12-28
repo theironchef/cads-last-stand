@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -33,6 +34,18 @@ class Nightly(unittest.TestCase):
         data = json.loads(text)
         self.assertEqual(data["mitcad"]["versions"]["99.1"], {"released": "2030-01-02", "prerelease": True})
         self.assertEqual(data["fusion"]["versions"]["99.1"], {"released": "2030-01-02"})
+
+    def test_the_readme_has_one_score_a_program(self):
+        """The rows report_corpus rewrites: each program once, then its corpus and its score. (A
+        job installed before the table had one score writes more cells, which GitHub hides.)"""
+        with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+            text = f.read()
+        with open(os.path.join(ROOT, "results", "runs.json"), encoding="utf-8") as f:
+            names = [info["name"] for info in json.load(f).values()]
+        for name in names:
+            rows = re.findall(r"(?m)^\| %s [^|]*? \|[^|]*\| .*$" % re.escape(name), text)
+            self.assertEqual(len(rows), 1, name)
+            self.assertRegex(rows[0].split("|")[3], r"^ \d+\.\d% $")
 
     def test_release_choice(self):
         def rel(tag, pre=False, assets=("mitcad-browser-2026.1220.1-windows-x64.zip", "mitcad-0.1.0-windows-x64.zip"), draft=False):

@@ -414,12 +414,12 @@ the site all use it. Five choices keep the numbers from flattering anyone:
   mean over families.
 - **Paired changes.** Between two versions the report gives the items gained and the
   items lost, on the items both were asked, never only the net.
-- **A headline on the core set.** A run is quoted by its must-build exact rate on the
-  core items (at most four of a design and 48 of a family, marked by a fixed rule, never
-  by results) with every subsystem weighing the same and, inside a subsystem, every family
-  (`metrics.headline`). The rate over
-  every item, one by one, stays beside it as the smaller figure; every item is still run
-  and judged. A corpus from before 0.7.0 marks no core set, and then every item is core.
+- **One score, on the core set.** The README and the site quote a run by one figure, the
+  Last Stand score (`metrics.headline`): its must-build exact rate on the core items (at
+  most four of a design and 48 of a family, marked by a fixed rule, never by results) with
+  every subsystem weighing the same and, inside a subsystem, every family. The rate over
+  every item, one by one, is with the detail; every item is still run and judged. A corpus
+  from before 0.7.0 marks no core set, and then every item is core.
 
 One bias is left that no number removes: every adapter was written by the corpus's
 author, so a weak adapter can look like a weak program.
