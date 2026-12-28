@@ -1,5 +1,11 @@
 # Results
 
+**Looking for the result? Each program has one: its Last Stand score, in the
+[main README](../README.md) and on [the site](https://theironchef.github.io/cads-last-stand/).**
+This page is the working detail behind the scores. Its percentages are over other sets of items,
+many are from older releases, and none of them is a second score. Where it says "headline", it
+means the score.
+
 Each file here is what one program did on the corpus: raw observations, no verdicts.
 Judge them with today's corpus:
 

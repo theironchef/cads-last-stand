@@ -260,15 +260,16 @@ class Site(unittest.TestCase):
         self.assertEqual(h["subsystems"], t["subsystems"])
 
     def test_the_pages_draw_the_headline(self):
-        """The front page and the program page draw the headline from each run's "core"
-        (falling back to every item for a summary with none), the all-items rate beside it,
-        and say what the core set is; their scripts' brackets pair up."""
+        """The front page and the program page lead with one figure, the Last Stand score, from
+        each run's "core" (falling back to every item for a summary with none), with the rest
+        folded away, and say what the core set is; their scripts' brackets pair up."""
         for name in ("index.html", "program.html"):
             with open(os.path.join(judge.ROOT, "site", name), encoding="utf-8") as f:
                 page = f.read()
             self.assertIn("const coreOf = r => r.core ||", page)
             self.assertIn("by_subsystem", page)
-            self.assertIn("all items, one by one", page)
+            self.assertIn("The Last Stand score", page)
+            self.assertIn("Nothing below is a second score", page)
             self.assertIn("at most four items of each design", page)
             self.assertIn("never by any program's results", page)
             script = page[page.index("<script>") + 8:page.index("</script>")]

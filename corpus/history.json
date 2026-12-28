@@ -1215,8 +1215,8 @@
     "Every item is now marked core or extended. The core keeps at most four items of a design (the part at the origin at size 1, moved far at size 1, turned at size 1000, turned and far at size 0.01) and at most 48 of a family, by that fixed rule and never by results. Extended items are still run and judged."
    ],
    [
-    "The headline",
-    "A program is quoted by its must-build exact rate on the 4,595 core items, with every subsystem weighing the same and, inside a subsystem, every family. The rate over every must-build item, one by one, stays beside it as the smaller figure."
+    "The score",
+    "A program is quoted by its must-build exact rate on the 4,595 core items, with every subsystem weighing the same and, inside a subsystem, every family. The rate over every must-build item, one by one, is with the detail."
    ],
    [
     "Every family at 20 core items or more",

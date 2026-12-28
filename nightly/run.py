@@ -365,7 +365,8 @@ def add_version(path, prog, rel):
 
 def report_corpus(clone, prog, version):
     """Bring README.md's table up to date from the newest file of each program. Returns the
-    text of the commit message. The table's columns are defined under it in README.md."""
+    text of the commit message. A row is the program, the corpus it was run on and its Last
+    Stand score (metrics.headline); a program with no row is named in the commit message."""
     sys.path.insert(0, clone)
     from cadexact import judge, metrics, site
     items = judge.load_items()
@@ -374,8 +375,6 @@ def report_corpus(clone, prog, version):
     readme = os.path.join(clone, "README.md")
     with open(readme, encoding="utf-8") as f:
         text = f.read()
-    names = {"SolidCraft": "solidcraft", "MitCad": "mitcad", "FreeCAD": "freecad", "Fusion": "fusion",
-             "SOLIDWORKS": "solidworks"}
     files = {}
     for f in os.listdir(os.path.join(clone, "results")):
         if f.endswith(".jsonl"):
@@ -384,38 +383,29 @@ def report_corpus(clone, prog, version):
     newest = {p: max(v) for p, v in files.items()}
     if newest[prog][1] != version:
         raise Problem("results/ already holds %s %s, newer than %s" % (prog, newest[prog][1], version))
-    rows = {p: site.judge_file(newest[p][2], items) for p in names.values()}
-    with open(os.path.join(clone, "corpus", "history.json"), encoding="utf-8") as f:
-        steps = json.load(f).values()
-    added = {x for s in steps for x in s.get("new_items", ())}
-    families = {x for s in steps for x in s.get("new_families", ())}
-    common = set.intersection(*(set(metrics.asked(r)) for r in rows.values()))
-    common = {i for i in common if i not in added and items[i]["family"] not in families}
+    with open(os.path.join(clone, "results", "runs.json"), encoding="utf-8") as f:
+        names = {p: info.get("name", p) for p, info in json.load(f).items() if p in newest}
+    rows = {p: site.judge_file(newest[p][2], items) for p in names}
     with open(os.path.join(clone, "corpus", "manifest.json"), encoding="utf-8") as f:
         corpus_version = json.load(f)["version"]
     notes = []
-    if "{:,} scored items".format(len(common)) not in text:
-        notes.append("The programs now share {:,} scored items; the prose around the table in README.md gives another "
-                     "number.".format(len(common)))
-    for name, p in names.items():
-        t = metrics.tally(rows[p], common)
-        b = t["build"]
-        cells = "%.1f%% | %.1f%% | %.1f%% | %.2f%% |" % (
-            metrics.headline(rows[p])["by_subsystem"], metrics.pct(b["exact"], b["n"]), metrics.pct(b["gaps"], b["n"]),
-            metrics.pct(t["defects"], t["asked"]))
+    for p, name in names.items():
+        score = "%.1f%%" % metrics.headline(rows[p])["by_subsystem"]
 
         def line(m):
             label = "%s %s" % (name, version) if p == prog else m.group(1)
             ran_on = " %s " % corpus_version if p == prog else m.group(2)
-            return "| %s |%s| %s" % (label, ran_on, cells)
-        text, n = re.subn(r"(?m)^\| (%s [^|]*?) \|([^|]*)\| .*$" % name, line, text)
-        if n != 1:
+            return "| %s |%s| %s |" % (label, ran_on, score)
+        text, n = re.subn(r"(?m)^\| (%s [^|]*?) \|([^|]*)\| .*$" % re.escape(name), line, text)
+        if n > 1 or (n == 0 and p == prog):
             raise Problem("README.md's results table has %d rows for %s" % (n, name))
+        if n == 0:
+            notes.append("README.md's results table has no row for %s." % name)
     with open(readme, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
 
     now, own = rows[prog], metrics.tally(rows[prog])
-    lines = ["Headline %.1f%%. Of %s must-build items, %s built exactly, %d gaps. %d defects over %s scored items asked, %d skipped."
+    lines = ["Last Stand score %.1f%%. Of all %s must-build items, %s built exactly, %d gaps. %d defects over %s scored items asked, %d skipped."
              % (metrics.headline(now)["by_subsystem"], format(own["build"]["n"], ","), format(own["build"]["exact"], ","),
                 own["build"]["gaps"], own["defects"], format(own["asked"], ","), own["skipped"])]
     earlier = sorted(files[prog])[:-1]

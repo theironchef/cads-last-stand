@@ -40,8 +40,6 @@
   .tile .k { color:var(--ink2); font-size:12.5px; }
   .tile .v { font-size:28px; font-weight:600; line-height:1.2; font-variant-numeric:tabular-nums; }
   .tile .n { color:var(--ink2); font-size:12.5px; }
-  a.tile { display:block; text-decoration:none; color:var(--ink); border-top-color:var(--exact); }
-  a.tile:hover { border-color:var(--exact); }
   .card { background:var(--surface); border:1px solid var(--grid); border-radius:10px; padding:14px 16px; margin:12px 0; }
   .card > p.sub { font-size:13px; margin:0 0 8px; }
   .groups { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:12px; margin:14px 0; }
@@ -90,24 +88,32 @@
   summary { cursor:pointer; font-weight:600; }
   .duo { display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:18px; align-items:center; }
   @media (max-width: 820px) { .duo { grid-template-columns:1fr; } }
-  .score { display:grid; grid-template-columns:1fr; gap:10px; }
-  .score .row { border:1px solid var(--grid); border-left:5px solid var(--grid); border-radius:8px; padding:9px 12px; }
-  .score .row b.nm { font-size:15px; } .score .row small { color:var(--ink2); }
-  .score .big { font-size:30px; font-weight:600; line-height:1.15; font-variant-numeric:tabular-nums; }
-  .score .rest { color:var(--ink2); font-size:13px; font-variant-numeric:tabular-nums; }
   .lead { font-size:16.5px; max-width:760px; }
   ol.how, ul.how { margin:8px 0; padding-left:22px; max-width:760px; } ol.how li, ul.how li { margin:5px 0; }
   details.more { margin:12px 0; } details.more > summary { color:var(--link); font-weight:400; }
+  .board { background:var(--surface); border:1px solid var(--grid); border-radius:10px; margin:14px 0 8px; }
+  .board a { display:grid; grid-template-columns:210px minmax(0, 1fr) 92px; gap:2px 16px; align-items:center; padding:11px 16px; color:var(--ink); text-decoration:none; border-top:1px solid var(--grid); }
+  .board a:first-child { border-top:0; }
+  .board a:hover b { text-decoration:underline; }
+  .board small { color:var(--ink2); font-size:12.5px; overflow-wrap:anywhere; }
+  .board .track { height:12px; border-radius:6px; background:var(--grid); overflow:hidden; }
+  .board .track i { display:block; height:100%; background:var(--exact); }
+  .board .pts { font-size:26px; font-weight:600; text-align:right; line-height:1.2; font-variant-numeric:tabular-nums; }
+  .board .asked { grid-column:2 / 3; }
+  @media (max-width: 620px) { .board a { grid-template-columns:minmax(0, 1fr) auto; } .board .track, .board .asked { grid-column:1 / -1; } .board .track { grid-row:2; } }
+  @media (max-width: 620px) { .bars { grid-template-columns:84px minmax(0, 1fr) max-content; } .bar { min-width:60px; } }
+  details.part { border-top:1px solid var(--grid); padding:10px 0; scroll-margin-top:52px; }
+  details.part > summary h2 { display:inline; border:0; padding:0; margin:0; font-size:18px; }
+  details.part > summary span { display:block; color:var(--ink2); font-weight:400; font-size:13.5px; padding-left:16px; }
   #err { color:var(--ink2); }
 </style>
 </head>
 <body>
 <header class="top"><div>
   <b>CAD's last stand</b>
-  <a id="nav-changed" href="#changed" hidden>What changed</a>
-  <a href="#compare">Side by side</a>
+  <a href="#score">Score</a>
   <a href="#scoring">How it is scored</a>
-  <a href="#report">Each program</a>
+  <a href="#detail">Detail</a>
   <a href="viewer/">Shapes</a>
   <a id="nav-other" href="history.html" hidden></a>
   <a href="https://github.com/theironchef/cads-last-stand">Repository</a>
@@ -116,23 +122,11 @@
   <h1>CAD's last stand</h1>
   <p class="lead">Each item asks a CAD program to build one shape whose volume is known exactly from mathematics. The program either builds it right, refuses, or hands over something wrong.</p>
   <p class="note" id="which" hidden></p>
-  <div id="corpus" class="tiles"></div>
 
-  <section id="changed" hidden>
-    <h2 id="changed-title"></h2>
-    <p class="sub" id="changed-counts"></p>
-    <ul class="how" id="changed-list"></ul>
-  </section>
-
-  <section id="mix" hidden>
-    <h2>What the corpus asks, by kind of work</h2>
-    <p class="sub" id="mix-lead"></p>
-    <div class="card"><div class="duo" id="mix-body"></div><details class="more" id="mix-more"><summary>Every subsystem, as a table</summary></details></div>
-  </section>
-
-  <h2 id="compare">The newest releases, side by side</h2>
-  <p class="note" id="two-figures"><b>Two figures for each program.</b> The big one, the headline, is the share of must-build items built exactly in the core set, with every subsystem weighing the same and, inside a subsystem, every family. The core set keeps at most four items of each design (one part, in its sizes and placements) and at most 48 of each family, chosen by a fixed rule and never by any program's results. The small figure counts every must-build item one by one. Every item, core or not, is still run and judged. Side by side, both are taken over the items every program shown was asked, so they can differ a little from each program's own figures under <a href="#report">Each program</a>.</p>
-  <div id="compare-body"><p id="err">Loading the results…</p></div>
+  <h2 id="score">The Last Stand score</h2>
+  <p class="lead"><b>The one number to read.</b> It is the share of buildable shapes a program builds exactly right, averaged so that every kind of work counts the same. 100% is perfect.</p>
+  <div id="report-body" class="board"><p id="err">Loading the results…</p></div>
+  <p class="note">Each score covers only the shapes its program was asked: a shape the program's adapter has no command for is left out, so a score over fewer shapes is a weaker claim. This is not a ranking: every adapter was written by the corpus's author, so a weak adapter can look like a weak program. Pick a program for its history.</p>
 
   <h2 id="scoring">How it is scored</h2>
   <ol class="how">
@@ -144,18 +138,32 @@
     <li><b>A few items must be refused</b> (a radius of zero, a shell thicker than the body). Building anything there is a defect.</li>
     <li><b>Some items have more than one right answer</b> (a feature thinner than the tolerance, bodies touching along a line). What a program chose is shown, not scored.</li>
   </ol>
-  <p class="note">So there is no single pass rate: "built exactly", "gaps" and "defects" are reported apart. <a href="#reading">More on reading the numbers</a>.</p>
+  <p class="note">The score counts only what was built exactly: a gap and a defect both count as not built. Refusing is safer than handing over a bad shape, so the two are told apart in the <a href="#detail">detail</a>.</p>
 
-  <h2 id="report">Each program</h2>
-  <p class="sub">Each program has its own page: its newest version in detail, and every earlier version.</p>
-  <div id="report-body" class="tiles"></div>
+  <h2 id="detail">Detail</h2>
+  <p class="sub">Nothing below is a second score. These figures show where a score comes from, over other sets of items, so they will not match it.</p>
 
-  <h2 id="reading">Reading the numbers</h2>
-  <p class="note"><b>This is not a ranking.</b> Each program is driven by its own adapter, the adapters do not exercise the same commands, and all of them were written by the corpus's author, so a weak adapter can look like a weak program. Programs are compared only on the items every one of them was asked.</p>
-  <p class="note"><b>Two exact rates.</b> The headline is the mean of the subsystems' rates on the core set, a subsystem's rate being the mean of its families' exact rates, so neither a large subsystem nor a family built in many sizes and placements decides it. The figure under it counts every must-build item one by one; the corpus holds many variants of some families and few of others, so that one follows the corpus's own mix. Where the two differ a lot, a few large families are deciding the second. "Families weighing the same", in the tables, is the mean of each family's exact rate.</p>
+  <details class="part" id="compare"><summary><h2>Where each program is strong or weak</h2><span>The newest releases on the same items: by kind of work, wrong answers, refusals</span></summary>
+    <div id="compare-body"></div>
+  </details>
+
+  <details class="part" id="mix" hidden><summary><h2>What the corpus asks</h2><span>The items by kind of work</span></summary>
+    <div id="corpus" class="tiles"></div>
+    <p class="sub" id="mix-lead"></p>
+    <div class="card"><div class="duo" id="mix-body"></div><details class="more" id="mix-more"><summary>Every subsystem, as a table</summary></details></div>
+  </details>
+
+  <details class="part" id="changed" hidden><summary><h2 id="changed-title"></h2><span id="changed-counts"></span></summary>
+    <ul class="how" id="changed-list"></ul>
+  </details>
+
+  <details class="part" id="reading"><summary><h2>Reading the numbers</h2><span>How the score is worked out, the tolerance, reproducing a result</span></summary>
+  <p class="note"><b>This is not a ranking.</b> Each program is driven by its own adapter, the adapters do not exercise the same commands, and all of them were written by the corpus's author, so a weak adapter can look like a weak program. The scores are not over the same items either; the side by side, under "Where each program is strong or weak", is.</p>
+  <p class="note"><b>How the score is worked out.</b> It is taken on the core set: at most four items of each design (one part, in its sizes and placements) and at most 48 of each family, chosen by a fixed rule and never by any program's results. Of its must-build items, the ones the program was asked, each family's share built exactly is averaged within its subsystem, and the subsystems' averages are averaged. So neither a large subsystem nor a family built in many sizes decides it. Every item, core or not, is still run and judged.</p>
   <p class="note"><b>The tolerance.</b> An item is in the "more than one right answer" group when a gap, overlap or feature in it is no larger than 1e-5 mm, the corpus's reference tolerance. A program with a finer tolerance may build those exactly and one with a coarser tolerance may refuse items just above it. That is why those items are shown and not scored.</p>
   <p class="note"><b>Changes between versions</b> are paired: they count the items both versions were asked, and give what was gained and what was lost separately, because a net change of zero can hide both.</p>
   <p class="note">Every results file is judged again with today's corpus when this site is built, so a number here can differ from one published earlier if the corpus has grown since. Nothing in the corpus was produced by a CAD program, and no expected value is ever changed to match one. To reproduce a row: <code>python adapters/solidcraft.py --cli PATH --out results/solidcraft-VERSION.jsonl</code>, then <code>python -m cadexact.judge results/solidcraft-VERSION.jsonl</code>. <a id="json" href="data/summary.json">These numbers as JSON</a>.</p>
+  </details>
 </main>
 <script>
 // null on the front page. The site builder writes history.html from this file with the
@@ -200,8 +208,8 @@ function stacked(grid, name, sub, parts, total, unit) {
   grid.append(el("div"), key, el("div"));
 }
 const buildParts = b => [["exact", "built exactly", b.exact], ["gap", "gaps", b.gaps], ["defect", "defects", b.defects]];
-// A run's headline on the core set (cadexact.metrics.headline). A summary written before the
-// corpus marked a core set has none: then every item is core, and the headline is the
+// A run's score on the core set (cadexact.metrics.headline). A summary written before the
+// corpus marked a core set has none: then every item is core, and the score is the
 // all-items figure with every subsystem weighing the same.
 const coreOf = r => r.core || { n: r.build.n, exact: r.build.exact, gaps: r.build.gaps, defects: r.build.defects,
   by_subsystem: r.exact_by_subsystem, by_family: r.exact_by_family, by_item: pct(r.build.exact, r.build.n), subsystems: r.subsystems, families: r.families };
@@ -210,7 +218,7 @@ const allOf = r => r.all || r;
 
 function numbersTable(rows) {
   const t = el("table"), head = el("tr");
-  ["", "Headline", "Core: must build", "Built exactly", "Families weighing the same", "Gaps", "Defects there", "Must refuse: refused", "Defects, all asked", "Defect rate", "All items: built exactly", "Skipped"].forEach(h => head.append(el("th", {}, h)));
+  ["", "Subsystems weighing the same", "Core: must build", "Built exactly", "Families weighing the same", "Gaps", "Defects there", "Must refuse: refused", "Defects, all asked", "Defect rate", "All items: built exactly", "Skipped"].forEach(h => head.append(el("th", {}, h)));
   t.append(head);
   rows.forEach(r => {
     const b = r.build, a = allOf(r).build, tr = el("tr");
@@ -338,7 +346,7 @@ fetch(SUMMARY).then(r => { if (!r.ok) throw new Error(r.status); return r.json()
         + (born ? ", " + was.families + " families " + c.families + ", and " + was.subsystems + " subsystems " + c.subsystems.length : "") + ".";
       const list = document.getElementById("changed-list");
       was.changes.forEach(([head, text]) => { const li = el("li"); li.append(el("b", {}, head + ". "), document.createTextNode(text)); list.append(li); });
-      document.getElementById("changed").hidden = false; document.getElementById("nav-changed").hidden = false;
+      document.getElementById("changed").hidden = false;
     }
   }
   tile(top, "Corpus version", c.version || "");
@@ -351,7 +359,7 @@ fetch(SUMMARY).then(r => { if (!r.ok) throw new Error(r.status); return r.json()
     const all = Object.entries(c.subsystem_items).sort((x, y) => y[1] - x[1]), KEEP = 9;
     const parts = all.slice(0, KEEP), rest = all.slice(KEEP), restN = rest.reduce((a, p) => a + p[1], 0);
     if (rest.length) parts.push([rest.length + " smaller subsystems", restN]);
-    document.getElementById("mix-lead").textContent = "The " + num(c.items) + " items are not spread evenly: " + parts.slice(0, 3).map(p => p[0] + " " + f1(pct(p[1], c.items))).join(", ") + ". A percentage over items follows the big groups, which is why the headline is taken on the core set" + (c.core ? " (" + num(c.core) + " items)" : "") + " with every subsystem weighing the same.";
+    document.getElementById("mix-lead").textContent = "The " + num(c.items) + " items are not spread evenly: " + parts.slice(0, 3).map(p => p[0] + " " + f1(pct(p[1], c.items))).join(", ") + ". A percentage over items would follow the big groups, which is why the score is taken on the core set" + (c.core ? " (" + num(c.core) + " items)" : "") + " with every subsystem weighing the same.";
     const list = el("div", { class: "mixlist" });
     parts.forEach(([label, n], k) => { const chip = el("i", { class: "chip" }); chip.style.background = "rgba(var(--shade)," + ringShade(k, parts.length) + ")"; chip.style.margin = "0";
       list.append(chip, el("div", {}, label), el("div", { class: "n" }, num(n)), el("div", { class: "p" }, f1(pct(n, c.items)))); });
@@ -372,13 +380,13 @@ fetch(SUMMARY).then(r => { if (!r.ok) throw new Error(r.status); return r.json()
     const colorOf = {}; data.programs.forEach(p => { colorOf[p.name] = "var(--p-" + (OWN.includes(p.key) ? p.key : "other") + ")"; });
     const colors = rows.map(r => colorOf[r.name]);
     const every = cmp.all_items === undefined ? "" : " (" + num(cmp.all_items) + " scored items in all)";
-    cmpBody.append(el("p", { class: "sub" }, rows.length > 1 ? rows.map(r => r.name + " " + r.version).join(", ") + ", counted only on the " + num(cmp.items) + " core items every one of them was asked" + every + "."
+    cmpBody.append(el("p", { class: "sub" }, rows.length > 1 ? rows.map(r => r.name + " " + r.version).join(", ") + ", counted only on the " + num(cmp.items) + " core items every one of them was asked" + every + ". The scores above are each over all the core items one program was asked, so they differ from these."
       : "Only " + rows[0].name + " " + rows[0].version + " has been run on this corpus so far, on " + num(cmp.items) + " core items" + every + "; the others join it here as they are run."));
     const shared = key => Object.keys(rows[0][key]).filter(nm => rows.every(r => r[key][nm] && r[key][nm][1] > 0));
     const mean = (key, nm) => rows.reduce((a, r) => a + r[key][nm][0] / r[key][nm][1], 0) / rows.length;
     const subs = shared("subsystems").sort((x, y) => mean("subsystems", y) - mean("subsystems", x));
     const card0 = el("div", { class: "card" });
-    card0.append(el("h3", {}, "Built exactly, by kind of work"), el("p", { class: "sub" }, "One spoke for each of the corpus's " + subs.length + " subsystems with must-build items (the " + c.families + " families, grouped), on the core set: the headline is the mean of the spokes. Farther out is better: the rim is 100% built exactly, the centre " + 40 + "%. Spokes run clockwise from the strongest on average to the weakest."));
+    card0.append(el("h3", {}, "Built exactly, by kind of work"), el("p", { class: "sub" }, "One spoke for each of the corpus's " + subs.length + " subsystems with must-build items (the " + c.families + " families, grouped), on the core set. Farther out is better: the rim is 100% built exactly, the centre " + 40 + "%. Spokes run clockwise from the strongest on average to the weakest."));
     const chart = radar(rows, "subsystems", subs, colors);
     const keys = el("div", { class: "legend toggles", role: "group", "aria-label": "Programs shown on the chart" });
     rows.forEach((r, k) => {
@@ -389,18 +397,7 @@ fetch(SUMMARY).then(r => { if (!r.ok) throw new Error(r.status); return r.json()
     });
     card0.append(keys);
     if (rows.length > 1) card0.append(el("p", { class: "sub hint" }, "Click a program to take it off the chart or put it back."));
-    const duo = el("div", { class: "duo" }), score = el("div", { class: "score" });
-    rows.forEach((r, k) => {
-      const b = r.build, a = allOf(r).build, row = el("div", { class: "row" }); row.style.borderLeftColor = colors[k];
-      const nm = el("div"); nm.append(el("b", { class: "nm" }, r.name), el("small", {}, "  " + r.version));
-      row.append(nm, el("div", { class: "big", title: "Built exactly on the core items every program here was asked, the mean of the subsystems' own percentages" }, f1(r.exact_by_subsystem)),
-        el("div", { class: "rest" }, "built exactly, every subsystem weighing the same: " + num(b.exact) + " of " + num(b.n) + " core must-build items"),
-        el("div", { class: "rest", title: "Every must-build item all the programs were asked, counted one by one" }, "all items, one by one: " + f1(pct(a.exact, a.n)) + " (" + num(a.exact) + " of " + num(a.n) + ")"),
-        el("div", { class: "rest" }, f1(pct(b.gaps, b.n)) + " gaps (" + num(b.gaps) + ")  ·  " + f2(pct(r.defects, r.asked)) + " defects (" + num(r.defects) + " of " + num(r.asked) + " core items asked)"),
-        el("div", { class: "rest", title: "Items its adapter cannot ask: they count neither for nor against it" }, "skipped " + num(allOf(r).skipped) + " of the corpus's " + num(c.scored) + " scored items"));
-      score.append(row);
-    });
-    duo.append(chart, score); card0.append(duo);
+    chart.style.maxWidth = "700px"; chart.style.margin = "0 auto"; card0.append(chart);
     const d0 = el("details", { class: "more" }); d0.append(el("summary", {}, "The chart as a table"), cmpTable(rows, "subsystems", subs, "Subsystem")); card0.append(d0);
     cmpBody.append(card0);
     const card = el("div", { class: "card" });
@@ -420,21 +417,25 @@ fetch(SUMMARY).then(r => { if (!r.ok) throw new Error(r.status); return r.json()
     const tc = el("details", { class: "card" }); tc.append(el("summary", {}, "All the side-by-side numbers"), el("p", { class: "sub" }, "Over the core items every program here was asked; the last two columns over every item they were all asked, and over the whole corpus."), numbersTable(rows.map(r => Object.assign({ label: r.name + " " + r.version }, r)))); cmpBody.append(tc);
     const fams = shared("families").sort();
     const tf = el("details", { class: "card" }); tf.append(el("summary", {}, "Built exactly on the core set, family by family (" + fams.length + " families)"), cmpTable(rows, "families", fams, "Family")); cmpBody.append(tf);
-    cmpBody.append(el("p", { class: "note" }, "This is not a ranking. Each program is driven by its own adapter, and all the adapters were written by the corpus's author, so a weak adapter can look like a weak program."));
   } else {
     cmpBody.append(el("p", { class: "sub" }, "No program has been run on this corpus yet."));
   }
-  // a headline leaves out what its adapter could not ask, so it says over how much it is
-  const askedOf = r => num(coreOf(r).n) + (c.core_must_build ? " of " + num(c.core_must_build) : "") + " core must-build items it was asked"
-    + (c.core_must_build && coreOf(r).n < 0.8 * c.core_must_build ? " (" + f1(100 - pct(coreOf(r).n, c.core_must_build)) + " skipped)" : "") + "; ";
+  // a score leaves out what the adapter could not ask, so each says over how much it is
+  rep.textContent = "";
   data.programs.forEach(p => {
-    const runs = p.runs, last = runs[runs.length - 1], b = last.build;
-    const a = el("a", { class: "tile", href: PROGRAM(p.key) });
-    a.append(el("div", { class: "k" }, p.name + " " + last.version), el("div", { class: "v", title: "The headline: built exactly on the core set, every subsystem weighing the same" }, f1(coreOf(last).by_subsystem)),
-      el("div", { class: "n" }, "built exactly, the headline, over the " + askedOf(last) + "all items one by one " + f1(pct(b.exact, b.n)) + "; " + (runs.length > 1 ? runs.length + " versions" : "one version") + " run"));
+    const last = p.runs[p.runs.length - 1], core = coreOf(last), a = el("a", { href: PROGRAM(p.key) });
+    const nm = el("div"), track = el("div", { class: "track" }), fill = el("i");
+    nm.append(el("b", {}, p.name), el("small", {}, " " + last.version));
+    fill.style.width = core.by_subsystem + "%"; track.append(fill);
+    a.append(nm, track, el("div", { class: "pts" }, f1(core.by_subsystem)),
+      el("small", { class: "asked" }, "asked " + num(core.n) + (c.core_must_build ? " of the " + num(c.core_must_build) : "") + " shapes"));
     rep.append(a);
   });
-}).catch(e => { document.getElementById("compare-body").textContent = "Could not load " + SUMMARY + " (" + e.message + "). Build the site with: python -m cadexact.site"; });
+  if (!data.programs.length) rep.append(el("p", { class: "sub" }, "No program has been run on this corpus yet."));
+  // a link to a part of the detail opens it
+  const open = () => { const t = location.hash && document.getElementById(location.hash.slice(1)); if (t && t.tagName === "DETAILS") { t.open = true; t.scrollIntoView(); } };
+  addEventListener("hashchange", open); open();
+}).catch(e => { document.getElementById("report-body").textContent = "Could not load " + SUMMARY + " (" + e.message + "). Build the site with: python -m cadexact.site"; });
 </script>
 </body>
 </html>

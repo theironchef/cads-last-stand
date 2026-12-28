@@ -8,39 +8,28 @@ results.
 
 ## Results: **[theironchef.github.io/cads-last-stand](https://theironchef.github.io/cads-last-stand/)**
 
-The site has the programs side by side, every release's history, and a viewer that draws
-the expected shape of every item. A program's headline is its must-build exact rate on the
-core set, with every subsystem weighing the same and, inside a subsystem, every family; it
-needs a run on corpus 0.7.0, which all five programs have. The other columns compare all
-five on the same 9,664 scored items, items of corpus 0.5.0 that 0.7.0 keeps, judged with
-corpus 0.7.0:
+**The one number to read is the Last Stand score:** the share of buildable shapes a program
+builds exactly right, averaged so that every kind of work counts the same. 100% is perfect.
 
-| | run on corpus | headline | built exactly | refused or not built | defects |
-|---|---|---|---|---|---|
-| SolidCraft 0.75.0 | 0.7.0 | 97.4% | 99.4% | 0.6% | 0.00% |
-| MitCad 0.97.0 | 0.7.0 | 95.7% | 94.2% | 3.3% | 2.40% |
-| FreeCAD 26.3 | 0.7.0 | 87.4% | 74.0% | 11.1% | 14.44% |
-| Fusion 2707.1.23 | 0.7.0 | 97.9% | 91.7% | 0.5% | 7.40% |
-| SOLIDWORKS 2027 SP0.0 | 0.7.0 | 94.7% | 94.1% | 1.6% | 4.76% |
+| program | corpus | Last Stand score |
+|---|---|---|
+| SolidCraft 0.75.0 | 0.7.0 | 97.4% |
+| MitCad 0.97.0 | 0.7.0 | 95.7% |
+| FreeCAD 26.3 | 0.7.0 | 87.4% |
+| Fusion 2707.1.23 | 0.7.0 | 97.9% |
+| SOLIDWORKS 2027 SP0.0 | 0.7.0 | 94.7% |
+| CivilKit kernel 0.8.56 | 0.7.0 | 95.6% |
+| FerroCAD 0.1.7 | 0.7.0 | 93.2% |
+| Claude 3D Builds 62feb9d57f9f | 0.7.0 | 90.7% |
 
-Of the last three columns, the first two are over the 7,045 of those items that must
-build, and defects (a wrong body, an invalid one, a wrong number, no answer) over all
-9,664. The headlines are not over the same items: each is over the core items its program
-was asked, and an item its adapter marks unsupported is not asked. Of the 3,336 must-build
-items of the core set, Fusion's headline is over 3,013 (its adapter marks 379 items of the
-corpus unsupported), SolidCraft's over 3,140, MitCad's over 3,166, FreeCAD's over 3,095
-and SOLIDWORKS' over 3,118; the site's side by side counts every program on it only on
-the core items all of them were asked. The full breakdown is in
-[results/README.md](results/README.md). This is not a ranking: each program runs through
-its own adapter, and all five adapters were written by the corpus's author.
+A score covers only the shapes its program was asked, because an adapter leaves out what it has
+no command for. Of the 3,336 shapes, most programs were asked over 3,000; FerroCAD was asked
+2,749 and Claude 3D Builds 2,317, so their scores say less. This is not a ranking: every adapter
+was written by the corpus's author, and a weak adapter can look like a weak program.
 
-Claude 3D Builds (the CAD kernel behind the claude.ai artifact type, kernel 62feb9d57f9f) has
-been run on corpus 0.7.0 too: its headline is 90.7%. **That covers only 2,317 of the 3,336
-must-build core items**, because its adapter skips the other 31%, so it does not compare
-directly with the headlines above. On the 9,264 of the 9,664 items above that it was asked, it
-built 91.7% of the must-build ones exactly, with 9.98% defects. The designs are translated by
-an adapter; no language model takes part. The site's side by side counts every program only on
-the items all of them were asked, so its figures cover fewer items since 3D Builds joined.
+Wrong answers, refusals, results by kind of work and every release's history are detail behind the
+score. They are on the site, with a viewer that draws every shape, and in
+[results/README.md](results/README.md). DESIGN.md, section 12, says how the score is worked out.
 
 ## Use
 
