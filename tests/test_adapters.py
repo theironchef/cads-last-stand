@@ -96,6 +96,12 @@ class SolidCraftExit(unittest.TestCase):
         # a hole's new radius is checked as the face offset it becomes
         st = solidcraft._renamed({"op": "resize_hole", "body": "A", "face": pk, "r": "8"}, {})
         self.assertEqual(solidcraft.command(st, ())[0], "solid.offset_face")
+        # a full round is one side, the face to round, the other side, and nothing about size
+        st = {"op": "full_round", "body": "A", "middle": {"point": ["60", "20", "3"]},
+              "sides": [{"point": ["30", "20", "6"]}, {"point": ["30", "20", "0"]}]}
+        cmd, p = solidcraft.command(st, ())
+        self.assertEqual((cmd, p["type"], sorted(p)), ("solid.fillet", "full_round", ["body", "faces", "type"]))
+        self.assertEqual([tuple(map(float, f)) for f in p["faces"]], [(30, 20, 6), (60, 20, 3), (30, 20, 0)])
 
 
 class _NsSanitizedWriter:

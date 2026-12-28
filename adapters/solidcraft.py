@@ -757,7 +757,9 @@ def command(st, bodies):
         return "sheet.flange", {"edges": [V(st["edge"]["point"])], "height": F(st["H"]), "angle": "%r deg" % deg,
                                 "position": "inside", "height_from": "outer", "body": st["body"]}
     if op == "full_round":
-        raise Unsupported("solid.fillet has no full round (its radius is always given)")
+        # one side, the face to round, the other side; it takes no size and no edge option
+        return "solid.fillet", {"type": "full_round", "body": st["body"],
+                                "faces": [V(f["point"]) for f in (st["sides"][0], st["middle"], st["sides"][1])]}
     if op == "shell":
         return "solid.shell", {"faces": [V(f["point"]) for f in st["open"]], "thickness": F(st["t"]), "body": st["body"]}
     if op == "offset_face":
