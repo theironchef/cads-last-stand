@@ -30,6 +30,7 @@
   main { max-width:1080px; margin:0 auto; padding:22px 20px 60px; }
   a { color:var(--link); }
   h1 { font-size:26px; margin:0 0 4px; }
+  #web { scroll-margin-top:12px; }
   h2 { font-size:21px; margin:44px 0 4px; padding-top:8px; border-top:1px solid var(--grid); scroll-margin-top:52px; }
   h3 { font-size:15px; margin:0 0 2px; }
   h4 { font-size:17px; margin:26px 0 2px; }
@@ -112,6 +113,7 @@
 <header class="top"><div>
   <b>CAD's last stand</b>
   <a href="#score">Score</a>
+  <a id="nav-web" href="#web" hidden>Strengths</a>
   <a href="#scoring">How it is scored</a>
   <a href="#detail">Detail</a>
   <a href="viewer/">Shapes</a>
@@ -128,6 +130,11 @@
   <div id="report-body" class="board"><p id="err">Loading the results…</p></div>
   <p class="note">Each score covers only the shapes its program was asked: a shape the program's adapter has no command for is left out, so a score over fewer shapes is a weaker claim. This is not a ranking: every adapter was written by the corpus's author, so a weak adapter can look like a weak program. Pick a program for its history.</p>
 
+  <section id="web" hidden>
+    <h2>Where each program is strong or weak</h2>
+    <div id="web-body"></div>
+  </section>
+
   <h2 id="scoring">How it is scored</h2>
   <ol class="how">
     <li><b>Most items must build.</b> A solid exists and nothing about it is near the tolerance. Each ends as
@@ -143,7 +150,7 @@
   <h2 id="detail">Detail</h2>
   <p class="sub">Nothing below is a second score. These figures show where a score comes from, over other sets of items, so they will not match it.</p>
 
-  <details class="part" id="compare"><summary><h2>Where each program is strong or weak</h2><span>The newest releases on the same items: by kind of work, wrong answers, refusals</span></summary>
+  <details class="part" id="compare"><summary><h2>The programs on the same items</h2><span>The newest releases side by side: wrong answers, refusals, every number</span></summary>
     <div id="compare-body"></div>
   </details>
 
@@ -158,7 +165,7 @@
   </details>
 
   <details class="part" id="reading"><summary><h2>Reading the numbers</h2><span>How the score is worked out, the tolerance, reproducing a result</span></summary>
-  <p class="note"><b>This is not a ranking.</b> Each program is driven by its own adapter, the adapters do not exercise the same commands, and all of them were written by the corpus's author, so a weak adapter can look like a weak program. The scores are not over the same items either; the side by side, under "Where each program is strong or weak", is.</p>
+  <p class="note"><b>This is not a ranking.</b> Each program is driven by its own adapter, the adapters do not exercise the same commands, and all of them were written by the corpus's author, so a weak adapter can look like a weak program. The scores are not over the same items either; the side by side, under "The programs on the same items", is.</p>
   <p class="note"><b>How the score is worked out.</b> It is taken on the core set: at most four items of each design (one part, in its sizes and placements) and at most 48 of each family, chosen by a fixed rule and never by any program's results. Of its must-build items, the ones the program was asked, each family's share built exactly is averaged within its subsystem, and the subsystems' averages are averaged. So neither a large subsystem nor a family built in many sizes decides it. Every item, core or not, is still run and judged.</p>
   <p class="note"><b>The tolerance.</b> An item is in the "more than one right answer" group when a gap, overlap or feature in it is no larger than 1e-5 mm, the corpus's reference tolerance. A program with a finer tolerance may build those exactly and one with a coarser tolerance may refuse items just above it. That is why those items are shown and not scored.</p>
   <p class="note"><b>Changes between versions</b> are paired: they count the items both versions were asked, and give what was gained and what was lost separately, because a net change of zero can hide both.</p>
@@ -386,7 +393,7 @@ fetch(SUMMARY).then(r => { if (!r.ok) throw new Error(r.status); return r.json()
     const mean = (key, nm) => rows.reduce((a, r) => a + r[key][nm][0] / r[key][nm][1], 0) / rows.length;
     const subs = shared("subsystems").sort((x, y) => mean("subsystems", y) - mean("subsystems", x));
     const card0 = el("div", { class: "card" });
-    card0.append(el("h3", {}, "Built exactly, by kind of work"), el("p", { class: "sub" }, "One spoke for each of the corpus's " + subs.length + " subsystems with must-build items (the " + c.families + " families, grouped), on the core set. Farther out is better: the rim is 100% built exactly, the centre " + 40 + "%. Spokes run clockwise from the strongest on average to the weakest."));
+    card0.append(el("h3", {}, "Built exactly, by kind of work"), el("p", { class: "sub" }, (rows.length > 1 ? "Counted on the " + num(cmp.items) + " core items every program here was asked. " : "") + "One spoke for each of the corpus's " + subs.length + " subsystems with must-build items (the " + c.families + " families, grouped), on the core set. Farther out is better: the rim is 100% built exactly, the centre " + 40 + "%. Spokes run clockwise from the strongest on average to the weakest."));
     const chart = radar(rows, "subsystems", subs, colors);
     const keys = el("div", { class: "legend toggles", role: "group", "aria-label": "Programs shown on the chart" });
     rows.forEach((r, k) => {
@@ -399,7 +406,9 @@ fetch(SUMMARY).then(r => { if (!r.ok) throw new Error(r.status); return r.json()
     if (rows.length > 1) card0.append(el("p", { class: "sub hint" }, "Click a program to take it off the chart or put it back."));
     chart.style.maxWidth = "700px"; chart.style.margin = "0 auto"; card0.append(chart);
     const d0 = el("details", { class: "more" }); d0.append(el("summary", {}, "The chart as a table"), cmpTable(rows, "subsystems", subs, "Subsystem")); card0.append(d0);
-    cmpBody.append(card0);
+    // the chart is in plain view under the scores; the rest of the side by side is folded
+    document.getElementById("web-body").append(card0);
+    document.getElementById("web").hidden = document.getElementById("nav-web").hidden = false;
     const card = el("div", { class: "card" });
     card.append(el("h3", {}, "Core must-build items: how each one ended"), el("p", { class: "sub" }, "Each bar is 100% of the core must-build items, counted one by one. Blue is the goal; amber is a refusal of something valid; red is a bad answer handed over as good."));
     const grid = el("div", { class: "bars" });

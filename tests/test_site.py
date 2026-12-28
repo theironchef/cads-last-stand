@@ -276,6 +276,14 @@ class Site(unittest.TestCase):
             self.assertEqual(unpaired(script), None, name)
 
 
+    def test_the_chart_is_in_plain_view(self):
+        """The spider web chart is drawn on the front page itself, not in a folded part."""
+        with open(os.path.join(judge.ROOT, "site", "index.html"), encoding="utf-8") as f:
+            page = f.read()
+        before = page[:page.index('<div id="web-body">')]
+        self.assertEqual(before.count("<details"), before.count("</details>"))
+        self.assertIn('getElementById("web-body").append(card0)', page)
+
     def test_groups(self):
         """A refusal is a gap on a must-build item, the right answer on a must-refuse item,
         and one of several accepted choices, never a score, where the mathematics allows it."""
