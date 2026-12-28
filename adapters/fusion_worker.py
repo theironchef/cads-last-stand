@@ -2018,12 +2018,41 @@ def draw(sk, fr, prof):
         b = model_to_sketch(sk, on(fr, cu, cv + r))
         arc = sk.sketchCurves.sketchArcs.addByThreePoints(a, m, b)
         sk.sketchCurves.sketchLines.addByTwoPoints(arc.endSketchPoint, arc.startSketchPoint)
+    elif kind == "outline":
+        outline(sk, fr, prof)
     elif kind == "constrained":
         constrained(sk, fr, prof)
     elif kind == "offset":
         offset_polygon(sk, fr, prof)
     else:
         raise Unsupported("a %s profile" % kind)
+
+
+def outline(sk, fr, prof):
+    """Lines and Bezier curves end to end, each starting on the end point of the one before and
+    the last one ending on the first one's start: Fusion's control point spline, which it
+    offers in degrees 3 and 5, with one more control point than its degree is a Bezier curve."""
+    curves, segs = sk.sketchCurves, prof["segments"]
+    first = at = model_to_sketch(sk, on(fr, *prof["start"]))
+    for k, seg in enumerate(segs):
+        to = first if k == len(segs) - 1 else model_to_sketch(sk, on(fr, *seg["to"]))
+        if seg["kind"] == "line":
+            made = curves.sketchLines.addByTwoPoints(at, to)
+            a, b = made.startSketchPoint, made.endSketchPoint
+        elif seg["kind"] == "bezier":
+            inner = [model_to_sketch(sk, on(fr, *p)) for p in seg["control"]]
+            degrees = {3: adsk.fusion.SplineDegrees.SplineDegreeThree, 5: adsk.fusion.SplineDegrees.SplineDegreeFive}
+            if len(inner) + 1 not in degrees:
+                raise Unsupported("a Bezier curve of degree %d" % (len(inner) + 1))
+            made = curves.sketchControlPointSplines.add([at] + inner + [to], degrees[len(inner) + 1])
+            if made is None:
+                raise Refused("Fusion made no control point spline")
+            a, b = made.startSketchPoint, made.endSketchPoint
+        else:
+            raise Unsupported("a %s in an outline" % seg["kind"])
+        if k == 0:
+            first = a
+        at = b
 
 
 def constrained(sk, fr, prof):

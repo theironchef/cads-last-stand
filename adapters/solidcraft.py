@@ -109,6 +109,20 @@ def _draw(prof, flip=False):
         side = [(ax + bx) / 2 + k * nx * min(abs(d), 1) / 2, (ay + by) / 2 + k * ny * min(abs(d), 1) / 2]
         return [("sketch.line", {"points": pts, "closed": True, "ids": ids, "construction": True}),
                 ("sketch.offset", {"curves": [ids[0]], "distance": "%r mm" % abs(d), "side": side})]
+    if kind == "outline":
+        # lines and Bezier curves end to end: a control-point spline whose degree is one less
+        # than its number of points is a Bezier curve
+        at, cmds = [F(prof["start"][0]), s * F(prof["start"][1])], []
+        for seg in prof["segments"]:
+            pts = [at] + [[F(u), s * F(v)] for u, v in seg.get("control", []) + [seg["to"]]]
+            if seg["kind"] == "line":
+                cmds.append(("sketch.line", {"points": pts}))
+            elif seg["kind"] == "bezier":
+                cmds.append(("sketch.spline.control_point", {"points": pts, "degree": len(pts) - 1}))
+            else:
+                raise Unsupported("a %s in an outline" % seg["kind"])
+            at = pts[-1]
+        return cmds
     cu, cv, r = F(prof["center"][0]), s * F(prof["center"][1]), F(prof["r"])
     if kind == "circle":
         return [("sketch.circle.center", {"center": [cu, cv], "radius": r})]
@@ -125,6 +139,9 @@ def _middle(prof):
     if prof["kind"] in ("polygon", "constrained"):
         n = len(prof["points"])
         return [sum(F(p[i]) for p in prof["points"]) / n for i in (0, 1)]
+    if prof["kind"] == "outline":       # the mean of the ends of its pieces
+        n = len(prof["segments"])
+        return [sum(F(g["to"][i]) for g in prof["segments"]) / n for i in (0, 1)]
     c = [F(prof["center"][0]), F(prof["center"][1])]
     return [c[0] + F(prof["r"]) / 2, c[1]] if prof["kind"] == "halfdisc" else c
 
@@ -740,7 +757,9 @@ def command(st, bodies):
         return "sheet.flange", {"edges": [V(st["edge"]["point"])], "height": F(st["H"]), "angle": "%r deg" % deg,
                                 "position": "inside", "height_from": "outer", "body": st["body"]}
     if op == "full_round":
-        raise Unsupported("solid.fillet has no full round (its radius is always given)")
+        # one side, the face to round, the other side; it takes no size and no edge option
+        return "solid.fillet", {"type": "full_round", "body": st["body"],
+                                "faces": [V(f["point"]) for f in (st["sides"][0], st["middle"], st["sides"][1])]}
     if op == "shell":
         return "solid.shell", {"faces": [V(f["point"]) for f in st["open"]], "thickness": F(st["t"]), "body": st["body"]}
     if op == "offset_face":

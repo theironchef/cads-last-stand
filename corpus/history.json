@@ -1239,5 +1239,36 @@
     "Every other item of corpus 0.6.0 is still here under the same id with the same expected values, so results on those items carry over; they are on the corpus 0.6.0 page."
    ]
   ]
+ },
+ "0.8.0": {
+  "after": "0.7.0",
+  "new_families": [
+   "freeform.blend",
+   "freeform.cut",
+   "freeform.extrude",
+   "freeform.revolve",
+   "freeform.step",
+   "part.flange",
+   "part.housing",
+   "part.plate"
+  ],
+  "changes": [
+   [
+    "Free-form outlines",
+    "133 items in 5 families: closed outlines drawn with cubic and quintic Bezier curves, extruded, turned, cut, hollowed, rounded, chamfered and written to a STEP file. A profile of a large public set of real assemblies found a free-form face on about a third of its parts; before this, no item drew a curve other than a circle's arc in a sketch and extruded it."
+   ],
+   [
+    "Large parts",
+    "60 items in 3 families: plates, flanges and housings of 64 to 949 faces that carry holes, counterbores, countersinks, pockets, bosses, vents, ribs and standoffs side by side, each built one feature at a time."
+   ],
+   [
+    "The score",
+    "Two subsystems are new, freeform and part, and each weighs as much as every other in the score, so a program's figure on 0.8.0 is not comparable with its figure on 0.7.0."
+   ],
+   [
+    "Unchanged",
+    "Every item of corpus 0.7.0 is still here under the same id with the same expected values, so results on those items carry over; they are on the corpus 0.7.0 page."
+   ]
+  ]
  }
 }

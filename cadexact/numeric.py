@@ -10,6 +10,7 @@ two intervals, and the set operations become interval arithmetic. The volume is
 the sum of those lengths times the grid cell area.
 """
 from math import sqrt
+from . import bezier
 from . import solid as S
 
 INF = float("inf")
@@ -50,8 +51,20 @@ def compile_node(n):
                 for z in (lo[2], hi[2]):
                     parts.append(S.sphere(r, (x, y, z)))
         return compile_node(S.union(*parts))
+    if k == "prism":
+        return ("prism", bezier.polyline(n[1], 64), float(n[2]))
+    if k == "turn":
+        return ("turn", bezier.polyline(n[1], 64))
+    if k == "rim":
+        return ("rim", bezier.polyline(n[1], 48), float(n[2]), n[3], float(n[4]))
     if k in ("union", "inter"):
-        return (k, [compile_node(c) for c in n[1]])
+        kids = [compile_node(c) for c in n[1]]
+        if k == "union" and len(kids) > 8:
+            # with each piece's reach in X and Y, so that a line along Z skips the rest
+            boxes = [S.bbox(c) for c in n[1]]
+            if all(b is not None for b in boxes):
+                return (k, kids, [(float(b[0][0]), float(b[0][1]), float(b[1][0]), float(b[1][1])) for b in boxes])
+        return (k, kids)
     if k == "diff":
         return ("diff", compile_node(n[1]), compile_node(n[2]))
     if k == "pose":
@@ -132,6 +145,18 @@ def _diff(a, b):
     return out
 
 
+def _rim_top(n, d):
+    """The z interval of a "rim" at a point d inside its wall (d < 0: outside), or None."""
+    h, how, r = n[2], n[3], n[4]
+    if how == "inset":
+        return (0.0, h) if d >= r else None
+    if d < 0:
+        return (h - r + sqrt(r * r - (r + d) ** 2), h) if how == "flare" and -d < r else None
+    if how == "flare" or d >= r:
+        return (0.0, h)
+    return (0.0, h - r + d) if how == "chamfer" else (0.0, h - r + sqrt(r * r - (r - d) ** 2))
+
+
 def chord(n, o, d):
     """Sorted disjoint t intervals where the line o + t d is inside the compiled solid."""
     k = n[0]
@@ -162,6 +187,21 @@ def chord(n, o, d):
                       2 * (o[0] * d[0] + o[1] * d[1] - rz * dz),
                       o[0] * o[0] + o[1] * o[1] - rz * rz)
         return _clip(iv, s[0], s[1])
+    if k == "prism":
+        s = _slab(o[2], d[2], 0.0, n[2])
+        if s is None:
+            return []
+        return _clip(bezier.crossings(n[1], (o[0], o[1]), (d[0], d[1])), s[0], s[1])
+    if k in ("turn", "rim"):
+        if abs(d[0]) > 1e-12 or abs(d[1]) > 1e-12:
+            raise ValueError("a %s is only integrated along Z" % k)
+        if k == "turn":
+            z = bezier.crossings(n[1], (sqrt(o[0] * o[0] + o[1] * o[1]), 0.0), (0.0, 1.0))
+        else:
+            top = _rim_top(n, bezier.depth(n[1], o[0], o[1]))
+            z = [top] if top else []
+        iv = [((a - o[2]) / d[2], (b - o[2]) / d[2]) for a, b in z]
+        return sorted((a, b) if a < b else (b, a) for a, b in iv)
     if k == "torus":
         if abs(d[0]) > 1e-12 or abs(d[1]) > 1e-12:
             raise ValueError("a torus is only integrated along its own axis")
@@ -177,8 +217,11 @@ def chord(n, o, d):
         no = n[1][0] * o[0] + n[1][1] * o[1] + n[1][2] * o[2]
         return _quad_le(0.0, nd, no - n[2])
     if k == "union":
-        out = []
-        for c in n[1]:
+        out, kids = [], n[1]
+        if len(n) > 2 and d[0] == 0 and d[1] == 0:
+            x, y = o[0], o[1]
+            kids = [c for c, b in zip(kids, n[2]) if b[0] <= x <= b[2] and b[1] <= y <= b[3]]
+        for c in kids:
             out = _union(out, chord(c, o, d))
         return out
     if k == "inter":

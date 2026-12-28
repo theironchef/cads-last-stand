@@ -532,6 +532,21 @@ def _sketch_frame(doc, o, x, y, prof, curves=None):
         c, a, b = point(cu, cv), point(cu, cv - r), point(cu, cv + r)
         ents.append({"id": nid("c"), "type": "arc", "center": c, "start": a, "end": b})
         ents.append({"id": nid("c"), "type": "line", "start": b, "end": a})
+    elif kind == "outline":
+        # lines and Bezier curves that share their end points: a spline entity with `degree`
+        # and one more control point than that is a Bezier curve
+        first = at = point(F(prof["start"][0]), F(prof["start"][1]))
+        for k, seg in enumerate(prof["segments"]):
+            inner = [point(F(u), F(v)) for u, v in seg.get("control", [])]
+            closing = k == len(prof["segments"]) - 1 and seg["to"] == prof["start"]
+            to = first if closing else point(F(seg["to"][0]), F(seg["to"][1]))
+            if seg["kind"] == "line":
+                ents.append({"id": nid("c"), "type": "line", "start": at, "end": to})
+            elif seg["kind"] == "bezier":
+                ents.append({"id": nid("c"), "type": "spline", "degree": len(inner) + 1, "control": [at] + inner + [to]})
+            else:
+                raise Unsupported("a %s in an outline" % seg["kind"])
+            at = to
     elif kind == "offset":
         # the polygon as construction lines (not in profiles), offset below by MitCad's own
         # sketch.offset of their closed chain

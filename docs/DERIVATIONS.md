@@ -686,6 +686,68 @@ r 25 and h 4 with g 0.01, r 2 and h 50 with g 0.000005 (subtol).
 **Not used.** Fill patches with tangency or curvature conditions (the surface is not
 unique); continuity or fairness (not a volume).
 
+## Free-form outlines
+
+A closed outline of Bezier curves encloses an area that is rational in its control points
+(Green's theorem: ½ ∮ x dy − y dx, the integral of a polynomial), and so are its first moments. Its
+length is not, in general: the speed |P'(t)| is the square root of a polynomial. The curves
+here (`cadexact/bezier.py`) are the ones whose speed is itself a polynomial. Read the plane as
+the complex numbers and take P'(t) = s w(t)² with w a complex polynomial with rational
+coefficients: then |P'| = s |w|² = s (Re w² + Im w²), and the length is rational. A w of degree 1 gives a
+cubic, degree 2 a quintic (Pythagorean-hodograph curves). The recipe gives only the control
+points, as any program takes them.
+
+**Closing one.** Give the curves the coefficients w₀, w₁, …, then i w₀, i w₁, …: i² = −1, so the
+second half's derivative is the first half's reversed, the outline ends where it began, and it is its own image
+under a half turn. Where one curve ends with the coefficient the next begins with, the two
+meet with one tangent. Each step from w to i w turns the tangent by π (it turns twice as fast as w).
+
+**Extruded and turned.** With A the area and L the length: a prism h high is A h, with area
+2A + L h. A profile turned by the angle θ about an axis it does not cross is θ ∫ x dA (Pappus),
+its skin θ ∫ x ds, rational multiples of θ because x |P'| is a polynomial too; a turn that
+is not a full one has the profile at both ends, 2A more. Windows, pockets and bosses add and take prisms.
+The halved oval is cut along the line through the middles of two curves that the half turn swaps:
+the line passes through the centre, so it halves the area and the length.
+
+**Moved inward.** A smooth closed outline that does not meet itself turns once: ∮ κ ds = 2π. Moved inward by d,
+less than its least radius of curvature (and less than half of its narrowest neck), an element ds becomes
+(1 − κ d) ds. So the length becomes L − 2π d and the area A − L d + π d², whatever the shape. The least radius is
+exact: along a cubic it is s |w|⁴ / (2 w₀ × w₁), least where |w| is, and the generator refuses
+an item whose wall, round or chamfer does not stay under it.
+
+- **Hollowed** to a wall t with the top open: A h − (A − L t + π t²)(h − t).
+- **Worked along the rim.** A cross-section of area a with its first moment m about the wall,
+  carried along the rim square to it, sweeps ∮ ∫ (1 − κ x) dx dy ds = L a − 2π m on the inside of the
+  outline and L a + 2π m on the outside (a hole's mouth). A round of radius r takes the square less
+  a quarter disc, a = r² (1 − π/4) and m = r³ (5/6 − π/4). A chamfer c takes a triangle, c²/2 and c³/6.
+- **Areas.** The round's face is a quarter circle carried the same way: L π r/2 ∓ 2π r² (π/2 − 1). The chamfer's is
+  √2 (L c − π c²). The top left inside the rim is A − L r + π r².
+
+The programs draw these offset walls and rounds as splines fitted to their own tolerance, as
+they have no simple form; the band is the same as for every other item. Checked again in
+tests/test_freeform.py from the recipe's control points alone: Gauss quadrature of the curves, and
+outlines moved point by point along their normals.
+
+## Large parts
+
+part.plate, part.flange and part.housing (`cadexact/fam_part.py`) are sums. Every feature
+stands on, or opens from, one face and keeps clear of every other, except one made in another on purpose (a
+hole in a boss, a counterbore over its hole), so each adds or takes its own volume and area, by
+the formulas above: a through hole of radius r in a wall t takes π r² t and changes the area by 2π r t − 2π r²; a
+counterbore, countersink, pocket, boss or vent likewise. Where two boxes share a face of area f, the
+area loses 2f.
+
+- **part.plate**: a block with its four vertical edges rounded (its cross-section less (4 − π) r²),
+  and one feature in each cell of a grid. The features are chosen by a word read round and round.
+- **part.flange**: a disc and a hub, their rims rounded or chamfered as above with A = π R²,
+  L = 2π R; a groove; a bore; and rings of holes. The holes sit at (1, 0), (0.6, 0.8), (0.96, 0.28), (0.8, 0.6) and
+  (0.28, 0.96) times the ring's radius, points of the circle with short decimals, each patterned four times
+  round the axis, so no centre is rounded.
+- **part.housing**: the rounded block hollowed (the cavity's corners keep the same axes, with radius r − t),
+  standoffs, ribs, vents, ports and feet.
+
+tests/test_part.py adds each part up again from its steps and checks that no two features meet.
+
 ## Holes and direct edits
 
 - **feature.hole**: the removed tool is a cylinder π r² t, plus a 90° drill point

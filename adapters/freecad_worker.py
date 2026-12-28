@@ -628,6 +628,22 @@ def profile(pl, prof):
         return constrained(fr, prof)
     if kind == "offset":
         return offset2d(profile(pl, prof["of"]), F(prof["d"]))
+    if kind == "outline":        # lines and Bezier curves, each curve by its control points
+        at, edges = prof["start"], []
+        for seg in prof["segments"]:
+            if seg["kind"] == "line":
+                edges.append(Part.makeLine(on(fr, at), on(fr, seg["to"])))
+            elif seg["kind"] == "bezier":
+                curve = Part.BezierCurve()
+                curve.setPoles([on(fr, p) for p in [at] + seg["control"] + [seg["to"]]])
+                edges.append(curve.toShape())
+            else:
+                raise Unsupported("a %s in an outline" % seg["kind"])
+            at = seg["to"]
+        wire = Part.Wire(edges)
+        if not wire.isClosed():
+            raise Refused("the outline's wire is not closed")
+        return wire
     c, r = on(fr, prof["center"]), F(prof["r"])
     if kind == "circle":
         return Part.Wire([Part.Circle(c, fr[3], r).toShape()])
