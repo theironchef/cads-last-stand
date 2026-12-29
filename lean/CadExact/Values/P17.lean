@@ -5,10 +5,6 @@ namespace CadExact.Values
 
 open CadExact
 
-/-- `9800 + 15411/200*pi`, first used by `feature.std_hole.bde38d6b35`. -/
-theorem v_56ddbf0622fe : Encloses (20084150843844723 / 2000000000000) (1569074284675369 / 156250000000) (9800) (15411 / 200) (0) :=
-  encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
-
 /-- `36674975/1287`, first used by `angle.pad.f0864187a7`. -/
 theorem v_56deb1539b29 : Encloses (142482420357420357 / 5000000000000) (56992968142968143 / 2000000000000) (36674975 / 1287) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
@@ -803,6 +799,10 @@ theorem v_5bb025492f01 : Encloses (245658517880307629 / 2500000000000) (98263407
 
 /-- `56000000160*pi^2`, first used by `surface.sweep_bend.7070877871`. -/
 theorem v_5bb687cec9e4 : Encloses (276348924020070393 / 500000) (552697848040140787 / 1000000) (0) (0) (56000000160) :=
+  encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
+
+/-- `800 + 800*pi`, first used by `sketch.revolve.ada4e998ff`. -/
+theorem v_5bbb28b69a29 : Encloses (331327412287183459 / 100000000000000) (16566370614359173 / 5000000000000) (800) (800) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
 end CadExact.Values

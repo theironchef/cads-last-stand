@@ -258,14 +258,14 @@ def _split(o):
 @family("freeform.dome", SUB, ["u"],
         _cases(("case", "u"), [("dome", "1"), ("bowl", "1"), ("bored", "1"), ("throat", "1")],
                [("cut_off", "1"), ("cup", "1"), ("spindle", "1"), ("drained", "1"), ("bored_dome", "1"), ("four_domes", "1"),
-                ("four_bowls", "1"), ("dome", "0.2"), ("bowl", "0.3"), ("refilled", "1")]),
-        "A free-form profile turned about an axis and worked: a dome on a block and a bowl cut into one, four of "
-        "each, a bowl drained by a hole down its axis, a bowl filled again by the dome that fits it, a throat with "
+                ("four_bowls", "1"), ("small_dome", "1"), ("small_bowl", "1"), ("refilled", "1")]),
+        "A free-form profile turned about an axis and worked: a dome on a block and a bowl cut into one, a small "
+        "one and four of each, a bowl drained by a hole down its axis, a bowl filled again by the dome that fits it, a throat with "
         "an S-shaped wall through a block, and a dome drilled down its axis, cut off flat, hollowed by a smaller "
         "copy of itself, or joined to its mirror image. The holes and the cut meet the "
         "free-form surface at the middle of its curve.")
 def freeform_dome(case, u):
-    o = _nose(u)
+    o = _nose(u * {"small_dome": Q(1, 5), "small_bowl": Q(3, 10)}.get(case, 1))
     V, _ = _revolved(o, 360)
     skin = PI * 2 * B.x_moment_of_length(o[1])
     R, H = o[0][1][0], o[1][-1][1]
@@ -289,10 +289,10 @@ def freeform_dome(case, u):
     def core(text, build, ref, v, area, **kw):
         return Core("freeform.dome", SUB, params, text, build, ref=ref, volume=v, area=area, **kw)
     mid = (a / 2, b / 2, c)
-    if case in ("dome", "bored_dome"):
+    if case in ("dome", "small_dome", "bored_dome"):
         build, ref = block + [turned("K", o, mid, "join")], S.union(solid, S.place(S.turn(o), mid))
         text = host + "%s, standing on the middle of its top, turned all the way about its axis and joined: a dome." % curve
-        if case == "dome":
+        if case != "bored_dome":
             return core(text, build, ref, v0 + V, a0 + skin - disc, stages=[v0, v0 + V], traps={"no_feature": v0})
         # the hole takes the dome's top off where the curve is as wide as the hole
         ring, _ = _revolved(B.closed([((rm, 0), (R, 0)), low, ((rm, zm), (rm, 0))]), 360)
@@ -302,11 +302,11 @@ def freeform_dome(case, u):
                     build + [cyl_step("H", (a / 2, b / 2, 0), rm, c + H, mode="cut", target="A")],
                     S.diff(ref, S.cyl(rm, c + H, base=(a / 2, b / 2, 0))), v,
                     a0 - disc + side + PI * 2 * rm * (c + zm) - PI * rm * rm, stages=[v0, v0 + V, v], traps={"no hole": v0 + V})
-    if case in ("bowl", "drained", "refilled"):
+    if case in ("bowl", "small_bowl", "drained", "refilled"):
         d = _down(o)
         build, ref = block + [turned("K", d, mid, "cut")], S.diff(solid, S.place(S.turn(d), mid))
         text = host + "%s, hanging down from the middle of its top, turned all the way about its axis and cut: a bowl." % curve
-        if case == "bowl":
+        if case in ("bowl", "small_bowl"):
             return core(text, build, ref, v0 - V, a0 + skin - disc, stages=[v0, v0 - V], traps={"no_feature": v0})
         if case == "refilled":
             return core(text + " Then the same profile turned again and joined: the block again, whole.",

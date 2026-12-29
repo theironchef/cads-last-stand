@@ -5,10 +5,6 @@ namespace CadExact.Values
 
 open CadExact
 
-/-- `127223998437599991479999987/18000000000000*pi`, first used by `chain.chamfer_cap.64fc9c850d`. -/
-theorem v_fbb67959dde6 : Encloses (222047766028824147 / 10000) (55511941507206037 / 2500) (0) (127223998437599991479999987 / 18000000000000) (0) :=
-  encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
-
 /-- `50006`, first used by `freeform.extrude.311c59bc99`. -/
 theorem v_fbb69f3a0d0d : Encloses (50006) (50006) (50006) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])

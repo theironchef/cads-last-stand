@@ -77,10 +77,6 @@ theorem v_7dfbc15f4a22 : Encloses (1100) (1100) (1100) (0) (0) :=
 theorem v_7e029a3445f7 : Encloses (30127780540350687 / 25000) (120511122161402749 / 100000) (0) (1000000000000 / 3) (16000000000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1152 + 117207/8750*pi`, first used by `freeform.dome.7ac1fe2710`. -/
-theorem v_7e02e2886a88 : Encloses (59704095143710279 / 50000000000000) (119408190287420559 / 100000000000000) (1152) (117207 / 8750) (0) :=
-  encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
-
 /-- `3064`, first used by `freeform.sweep.4210e09db8`. -/
 theorem v_7e0361f8c954 : Encloses (3064) (3064) (3064) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
@@ -803,6 +799,10 @@ theorem v_82f941a04dd8 : Encloses (10119999840) (10119999840) (10119999840) (0) 
 
 /-- `27/31250*pi^2`, first used by `prim.torus.60f2f5afce`. -/
 theorem v_82f951ea8f7b : Encloses (106591727531765073 / 12500000000000000000) (170546764050824117 / 20000000000000000000) (0) (0) (27 / 31250) :=
+  encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
+
+/-- `-202880`, first used by `pattern.circular.f7f594ce37`. -/
+theorem v_8304a6e32146 : Encloses (-(202880)) (-(202880)) (-(202880)) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
 end CadExact.Values

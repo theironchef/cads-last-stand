@@ -5,10 +5,6 @@ namespace CadExact.Values
 
 open CadExact
 
-/-- `53220000000000 + 5005000000000/3*pi + 6500000000*pi^2`, first used by `blend.mixed_block.1bd3992dc7`. -/
-theorem v_4788deb8e252 : Encloses (23410150468938421 / 400) (292626880861730263 / 5000) (53220000000000) (5005000000000 / 3) (6500000000) :=
-  encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
-
 /-- `1250091/25`, first used by `isect.cone_ball.3328faba65`. -/
 theorem v_479608567294 : Encloses (1250091 / 25) (1250091 / 25) (1250091 / 25) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
@@ -803,6 +799,10 @@ theorem v_4d2656b66c13 : Encloses (239355468750000) (239355468750000) (239355468
 
 /-- `12/125*pi^2`, first used by `prim.torus.abd4db09b1`. -/
 theorem v_4d2d5ce63bff : Encloses (947482022504578427 / 1000000000000000000) (236870505626144607 / 250000000000000000) (0) (0) (12 / 125) :=
+  encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
+
+/-- `61000`, first used by `asm.mate.87c2b0d777`. -/
+theorem v_4d32df2ca444 : Encloses (61000) (61000) (61000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
 end CadExact.Values

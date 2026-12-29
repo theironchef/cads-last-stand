@@ -5,14 +5,6 @@ namespace CadExact.Values
 
 open CadExact
 
-/-- `28000`, first used by `mesh.solid.0ca8748b5b`. -/
-theorem v_f1722ecb1138 : Encloses (28000) (28000) (28000) (0) (0) :=
-  encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
-
-/-- `575943905/11516`, first used by `edit.vertex_chamfer.14d52365ba`. -/
-theorem v_f17277f8a15e : Encloses (6251562011549149 / 125000000000) (500124960923931921 / 10000000000000) (575943905 / 11516) (0) (0) :=
-  encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
-
 /-- `80160*pi`, first used by `prim.cylinder.12503a829b`. -/
 theorem v_f17b2e41e1ff : Encloses (10073202684470313 / 40000000000) (125915033555878913 / 500000000000) (0) (80160) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
@@ -537,6 +529,10 @@ theorem v_f4f330ed3043 : Encloses (107300918290545753 / 50000) (2146018365810915
 theorem v_f4f5bc5996b9 : Encloses (81849555921538759 / 5000000000000) (163699111843077519 / 10000000000000) (12600) (1200) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
+/-- `144000 - 3164589/70000*pi`, first used by `freeform.dome.3daa3a3eaa`. -/
+theorem v_f4f62da367fc : Encloses (35964493394449889 / 250000000000) (143857973577799557 / 1000000000000) (144000) (-(3164589 / 70000)) (0) :=
+  encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
+
 /-- `-468000243/62500000`, first used by `isect.cone_ball.6c6ab758c2`. -/
 theorem v_f525555e851a : Encloses (-(468000243 / 62500000)) (-(468000243 / 62500000)) (-(468000243 / 62500000)) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
@@ -803,6 +799,10 @@ theorem v_f6c2d8f13ad2 : Encloses (889161277394803249 / 100000000) (355664510957
 
 /-- `11772000000000*pi`, first used by `chain.chamfer_cap.2e31616d26`. -/
 theorem v_f6c442050f52 : Encloses (18491414359029523 / 500) (369828287180590461 / 10000) (0) (11772000000000) (0) :=
+  encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
+
+/-- `-5000144/25`, first used by `prim.cylinder.a7e9cfb14e`. -/
+theorem v_f6c80376c7bb : Encloses (-(5000144 / 25)) (-(5000144 / 25)) (-(5000144 / 25)) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
 end CadExact.Values

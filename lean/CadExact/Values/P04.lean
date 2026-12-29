@@ -117,6 +117,10 @@ theorem v_14ac4fcb288b : Encloses (-(624914509 / 3125)) (-(624914509 / 3125)) (-
 theorem v_14adf46e25a1 : Encloses (27141592653589793 / 2500000) (108566370614359173 / 10000000) (9600000000) (400000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
+/-- `144000 + 117207/8750*pi`, first used by `freeform.dome.8e5e1beee7`. -/
+theorem v_14ae2339938a : Encloses (28808416380574841 / 200000000000) (72021040951437103 / 500000000000) (144000) (117207 / 8750) (0) :=
+  encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
+
 /-- `170550000000000 + 112500000000*pi`, first used by `blend.mixed_pad.d5013add8c`. -/
 theorem v_14bf08c51689 : Encloses (170903429173528851 / 1000) (42725857293382213 / 250) (170550000000000) (112500000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
@@ -431,10 +435,6 @@ theorem v_16dd66af56e3 : Encloses (2760) (2760) (2760) (0) (0) :=
 
 /-- `17160`, first used by `sketch.taper.803b1472be`. -/
 theorem v_16ecf0358aee : Encloses (17160) (17160) (17160) (0) (0) :=
-  encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
-
-/-- `3888`, first used by `freeform.dome.57d261a490`. -/
-theorem v_16f6e9d0532c : Encloses (3888) (3888) (3888) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
 /-- `5048999999999989/125000000000 + 11/500000000000*pi`, first used by `chain.tray.dde2b06c18`. -/
