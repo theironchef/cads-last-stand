@@ -111,6 +111,36 @@ class SolidCraftExit(unittest.TestCase):
         (cmd, params), = solidcraft.sheet_commands({"op": "stitch", "name": "A", "bodies": ["W", "B"]}, 0, {})
         self.assertEqual((cmd, params["tolerance"]), ("surface.stitch", 1e-5))
 
+    def test_a_section_distance_undercut_and_short_edges_are_asked_and_read(self):
+        def ask(what, **more):
+            step = dict({"op": "measure", "what": [what], "body": "A"}, **more)
+            (cmd,), read = solidcraft._ask_commands(step), lambda r: solidcraft._one_reply(what, step, r)
+            return cmd["command"], cmd["params"], read
+
+        cmd, p, read = ask("section", plane={"point": ["0", "0", "10"], "normal": ["0", "0", "1"]})
+        self.assertEqual((cmd, p["plane"], p["bodies"]),
+                         ("inspect.section.measure", {"origin": [0, 0, 10], "normal": [0, 0, 1]}, ["A"]))
+        self.assertEqual(read({"area_mm2": 5.0, "unmeasured": []})[0], {"section": 5.0})
+        self.assertEqual(read({"area_mm2": 5.0, "unmeasured": ["A"]})[0], {})
+
+        cmd, p, read = ask("distance", point=["90", "20", "12.5"])
+        self.assertEqual((cmd, p["points"]), ("inspect.distance_to_body", [[90, 20, 12.5]]))
+        self.assertEqual(read({"results": [{"distance_mm": 30.0}]})[0], {"distance": 30.0})
+
+        cmd, p, read = ask("undercut", pull=["0", "0", "1"])
+        self.assertEqual((cmd, p["setups"]), ("inspect.machinability", [[0, 0, 1], [0, 0, -1]]))
+        self.assertEqual(read({"summary": {"undercuts": 3}, "unjudged_faces": []})[0], {"undercut": 3})
+        self.assertEqual(read({"summary": {"undercuts": 3}, "unjudged_faces": [7]})[0], {})
+
+        cmd, p, read = ask("short_edges", length="1")
+        self.assertEqual((cmd, p["tiny_mm"]), ("inspect.check_body", 1.0))
+        edge, other = {"kind": "short_edge"}, {"kind": "sliver_face"}
+        self.assertEqual(read({"bodies": [{"body": "A", "findings": [edge, edge, other]}]})[0], {"short_edges": 2})
+        self.assertEqual(read({"bodies": [{"body": "A", "findings": []}]})[0], {"short_edges": 0})
+        # a list cut off at 200 gives its full number, which is of short edges only if all are
+        cut = {"body": "A", "findings": [edge] * 200, "findings_total": 720}
+        self.assertEqual(read({"bodies": [cut]})[0], {"short_edges": 720})
+        self.assertEqual(read({"bodies": [dict(cut, findings=[edge] * 199 + [other])]})[0], {})
 
     def test_a_step_after_a_round_trip_names_the_body_read_back(self):
         pk = {"point": ["35", "20", "10"], "margin": "5"}

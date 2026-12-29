@@ -982,10 +982,10 @@ def summarise(data, sheets=False):
     return obs
 
 
-def write_step(cli, tmp, scr, timeout):
-    """Run the script and write its bodies to a STEP file: (path or None, message, seconds)."""
+def write_file(cli, tmp, scr, timeout, fmt="step"):
+    """Run the script and write its bodies to a STEP or IGES file: (path or None, message, seconds)."""
     path = os.path.join(tmp, "filed.json")
-    out = os.path.join(tmp, "filed.step")
+    out = os.path.join(tmp, "filed." + ("igs" if fmt == "iges" else "step"))
     with open(path, "w", encoding="utf-8") as f:
         json.dump(scr, f)
     t0 = time.perf_counter()
@@ -995,7 +995,7 @@ def write_step(cli, tmp, scr, timeout):
     except subprocess.TimeoutExpired:
         return None, "no file in %d s" % timeout, time.perf_counter() - t0
     if p.returncode != 0 or not os.path.exists(out):
-        return None, "the STEP file was not written: " + first_error(p.stderr + p.stdout), time.perf_counter() - t0
+        return None, "the %s file was not written: " % fmt.upper() + first_error(p.stderr + p.stdout), time.perf_counter() - t0
     return out, "", time.perf_counter() - t0
 
 
@@ -1078,11 +1078,7 @@ ASKS = {"inertia": ("assembly.mass_properties", {}), "interference": ("inspect.i
 
 
 # questions asked of a finished body that this tool has no command for
-NO_COMMAND = {"distance": "no command measures from a point in space to a body (inspect.measure takes "
-                          "selections of the model only)",
-              "section": "no command gives the area of a plane section (inspect.section only shows one)",
-              "draft_angle": "no command reads a face's draft angle (inspect.draft only colours the faces)",
-              "undercut": "no command counts undercut faces (inspect.draft only colours the faces)",
+NO_COMMAND = {"draft_angle": "no command reads a face's draft angle (inspect.draft only colours the faces)",
               "cut_length": "no command gives a frame's cut list (assembly.bom lists components, not members)"}
 
 
@@ -1124,6 +1120,22 @@ def _ask_commands(step, names=None):
             cmds.append({"command": ASKS[w][0], "params": dict(ASKS[w][1], **pair)})
         elif w in ASKS:
             cmds.append({"command": ASKS[w][0], "params": ASKS[w][1]})
+        elif w == "section":
+            pl = step["plane"]
+            cmds.append({"command": "inspect.section.measure", "params": {
+                "plane": {"origin": V(pl["point"]), "normal": V(pl["normal"])}, "bodies": [step["body"]]}})
+        elif w == "distance":
+            cmds.append({"command": "inspect.distance_to_body", "params": {"body": step["body"],
+                                                                          "points": [V(step["point"])]}})
+        elif w == "short_edges":
+            cmds.append({"command": "inspect.check_body", "params": {"bodies": [step["body"]],
+                                                                    "tiny_mm": F(step["length"])}})
+        elif w == "undercut":
+            # the machining check, with a tool from each end of the pull: a face neither tool
+            # reaches is one neither mold half draws off (inspect.draft only colours faces)
+            n = V(step["pull"])
+            cmds.append({"command": "inspect.machinability", "params": {"body": step["body"],
+                                                                       "setups": [n, [0 - c for c in n]]}})
         elif w == "contains":
             cmds.append({"command": "inspect.classify_points", "params": {"body": step["body"],
                                                                          "points": [V(p) for p in step["points"]]}})
@@ -1186,6 +1198,37 @@ def _topology(replies):
     return {"solids": len(bodies), "voids": voids, "genus": genus2 // 2}
 
 
+def _one_reply(what, step, r):
+    """The number in the reply to a question of one command: ({name: value}, message)."""
+    if what == "section":
+        if r.get("unmeasured") or r.get("area_mm2") is None:
+            return {}, "the section was not measured: %s" % r.get("unmeasured")
+        return {"section": r["area_mm2"]}, ""
+    if what == "distance":
+        rows = r.get("results") or []
+        if len(rows) != 1 or rows[0].get("distance_mm") is None:
+            return {}, "no distance from the point was reported"
+        return {"distance": rows[0]["distance_mm"]}, ""
+    if what == "undercut":
+        n = (r.get("summary") or {}).get("undercuts")
+        if n is None or r.get("unjudged_faces"):
+            return {}, "faces the machining check did not judge: %s" % r.get("unjudged_faces")
+        return {"undercut": n}, ""
+    rows = [b for b in r.get("bodies") or [] if b.get("body", b.get("name")) == step["body"]]
+    if len(rows) != 1:
+        return {}, "no check of %s was reported" % step["body"]
+    # the check lists its first 200 findings and gives the number of them all; that number
+    # counts short edges only if nothing else was found
+    found = rows[0].get("findings") or []
+    short = sum(f.get("kind") == "short_edge" for f in found)
+    total = rows[0].get("findings_total", r.get("findings_total"))
+    if total is not None and total > len(found):
+        if short != len(found):
+            return {}, "%d findings of several kinds, of which %d are listed" % (total, len(found))
+        short = total
+    return {"short_edges": short}, ""
+
+
 def measures(cli, tmp, scr, step, timeout):
     """The measures a closing step asks for: ({name: value}, message, seconds). The script is
     run once more with one inspection command per measure, and their replies are read."""
@@ -1219,6 +1262,9 @@ def measures(cli, tmp, scr, step, timeout):
     replies = data.get("results", data) if isinstance(data, dict) else data
     if p.returncode != 0 or not isinstance(replies, list) or len(replies) < len(cmds):
         return {}, first_error(p.stderr + p.stdout) or "the measure was not reported", secs
+    if what[0] in ("section", "distance", "undercut", "short_edges"):
+        got, msg = _one_reply(what[0], step, replies[-1])
+        return got, msg, secs
     if "topology" in what:
         t = _topology(replies[-len(cmds):])
         if t is None:
@@ -1366,7 +1412,7 @@ def _observe(cli, version, item, opts, workdir):
         after = steps[rt + 1:] if filed else []
         if filed:
             fmt = steps[rt].get("format", "step")
-            if fmt != "step":
+            if fmt not in ("step", "iges"):
                 obs.update(status="unsupported", message="SolidCraft writes no %s file (file.export has no such "
                                                          "format)" % fmt.upper())
                 return obs
@@ -1429,8 +1475,8 @@ def _observe(cli, version, item, opts, workdir):
         before = (data.get("total") or {}).get("volume_mm3") if status == "built" else None
         step_file = None
         if status == "built" and filed:
-            # written to a STEP file by one process, read back and measured by another
-            step_file, msg, secs = write_step(cli, tmp, scr, opts.timeout)
+            # written to a file by one process, read back and measured by another
+            step_file, msg, secs = write_file(cli, tmp, scr, opts.timeout, fmt)
             total += secs
             if step_file is None:
                 status = "refused"
