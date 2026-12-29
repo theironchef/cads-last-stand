@@ -16,10 +16,10 @@ python -m cadexact.history results/mitcad-*.jsonl
 python -m cadexact.history results/freecad-*.jsonl
 ```
 
-SolidCraft 0.75.0, MitCad 0.97.0, FreeCAD 26.3 and Fusion 2707.1.23 also have a row for each of the 193 items
-corpus 0.8.0 added, run on their own; those have
-[one section](#the-193-items-of-corpus-080). Corpus 0.8.0 removed and changed no earlier item,
-and every other figure on this page is from before it.
+SolidCraft 0.75.0, MitCad 0.97.0, FreeCAD 26.3 and Fusion 2707.1.23 also have a row for each of the 504 items
+corpus 0.9.0 added and the 193 corpus 0.8.0 added, each set run on its own; they have a section each
+([0.9.0](#the-504-items-of-corpus-090), [0.8.0](#the-193-items-of-corpus-080)). Neither version removed
+or changed an earlier item, and every other figure on this page is from before both.
 
 Before that, the files were recorded on three versions of the corpus. SolidCraft 0.68.0, 0.67.1, 0.66.0
 and 0.65.0, MitCad 0.93.0, 0.91.0 and 0.85.0 and FreeCAD 26.3 were run on the whole of
@@ -47,6 +47,35 @@ for each of the five programs run on them:
 [FreeCAD 26.3](#freecad-263-on-corpus-070),
 [SOLIDWORKS 2027 SP0.0](#solidworks-2027-sp00-on-corpus-070) and
 [Fusion 2707.1.23](#fusion-2707123-on-corpus-070).
+
+### The 504 items of corpus 0.9.0
+
+Corpus 0.9.0 added 333 items of angled work (`angle.*`: slanted holes, bosses, pockets and pads, work
+square to a slanted face, crossing and patterned slanted holes) and 171 with rounds of mixed sizes
+(`blend.mixed_*`). All are must-build. Four programs have been run on them, 120 s to an item:
+
+| | SolidCraft 0.75.0 | MitCad 0.97.0 | FreeCAD 26.3 | Fusion 2707.1.23 |
+|---|---|---|---|---|
+| must-build items asked | 504 | 504 | 504 | 504 |
+| **built exactly** | 504 (100%) | 504 (100%) | 504 (100%) | 495 (98.2%) |
+| **gaps**: valid request refused | 0 | 0 | 0 | 0 |
+| a wrong body | 0 | 0 | 0 | 9 |
+| designs right in every pose and scale | 155 of 155 | 155 of 155 | 155 of 155 | 148 of 155 |
+| area agrees, on exact results | 504 of 504 | 504 of 504 | 504 of 504 | 495 of 495 |
+| `angle.*` | 333 of 333 | 333 of 333 | 333 of 333 | 329 of 333 |
+| `blend.mixed_*` | 171 of 171 | 171 of 171 | 171 of 171 | 166 of 171 |
+
+- **Fusion**'s nine are one valid body each with a volume just outside the band: a slanted pocket and a
+  slanted pad with a free-form oval outline (2 parts in a million at size 1, 3 in a billion at a thousand
+  times that), and three stepped shafts and two pockets with rounds, all at a thousand times size (up to
+  1 part in 100 million).
+- **FreeCAD**'s bounding box disagrees on 119 of the 201 items that check one. It is a secondary measure
+  and decides no verdict; the reason has not been looked into.
+- **MitCad**'s adapter first failed on 12 of them. Where a round is as large as the corner it meets, an edge shrinks to
+  a point, which MitCad lists without a name, and the adapter sent that empty name back. It now leaves
+  such edges out, and all 504 rows are from the corrected adapter.
+
+The SOLIDWORKS, CivilKit, FerroCAD and Claude 3D Builds files have no row for these items either.
 
 ### The 193 items of corpus 0.8.0
 
