@@ -24,6 +24,10 @@ How each step is asked for (adapters/fusion.py lists the same in its notes):
   extrude, revolve, sweep, loft        a sketch on a construction plane in the recipe's
                                        plane, then the feature, with its own join, cut or
                                        intersect operation on the target
+  text                                 a sketch text in the font by its installed name, its height
+                                       the capitals', then Extrude of the text; a region profile
+                                       is all its outlines and holes in one sketch, and Extrude of
+                                       the profiles inside an outline
   fillet, chamfer, shell, draft,       the features of those names on the picked edges or
   offset_face, delete_face, hole,      faces, tangent chains off; mirror, split, scale and
   mirror, split, scale, move           move of whole bodies
@@ -169,6 +173,10 @@ class Unsupported(Exception):
 
 class Refused(Exception):
     pass
+
+
+class NoFont(Exception):
+    """Fusion does not have the corpus's font: nothing the program did, so the run stops."""
 
 
 # ------------------------------------------------------------------ numbers and geometry
@@ -414,6 +422,24 @@ class Build:
         if len(profs) != 1:
             raise Refused("the sketch of the profile has %d regions" % len(profs))
         return sk, profs[0]
+
+    def region(self, pl, prof):
+        """Several outlines and the holes in them in one sketch: Fusion's profiles whose outer loop
+        is one of the outlines, so the letters and not their holes, which are profiles too."""
+        sk, fr = self.sketch(pl)
+        outer = {c.entityToken for o in prof["outlines"] for c in outline(sk, fr, o)}
+        for h in prof["holes"]:
+            outline(sk, fr, h)
+        profs = items(sk.profiles)
+        letters = []
+        for p in profs:
+            rim = [lp for lp in items(p.profileLoops) if lp.isOuter]
+            if len(rim) == 1 and all(c.sketchEntity.entityToken in outer for c in items(rim[0].profileCurves)):
+                letters.append(p)
+        if len(letters) != len(prof["outlines"]) or len(profs) != len(letters) + len(prof["holes"]):
+            raise Refused("the sketch of %d outlines and %d holes has %d regions, %d of them outlines"
+                          % (len(prof["outlines"]), len(prof["holes"]), len(profs), len(letters)))
+        return sk, coll(letters)
 
     # ---- the steps
     def step(self, st):
@@ -849,8 +875,41 @@ class Build:
         fin.add(ins)
         self.claim(st["name"] if mode == "new" else st["target"])
 
+    def op_text(self, st):
+        """Fusion's sketch text in the installed font, its height the capitals', then Extrude of the
+        text itself. The text fills the left of a rectangle, wide enough for one line and `cap` high,
+        whose corner is the recipe's point; the angle and the flip, which Fusion makes about the
+        rectangle's centre, lay it along the recipe's x and make it read from the normal's side,
+        for a construction plane's sketch keeps its own axes."""
+        sk, fr = self.sketch(st["plane"])
+        cap = D(st["cap"])
+        w, h = cap * (2 * len(st["text"]) + 2), cap
+        a, b, c = [model_to_sketch(sk, on(fr, u, v)) for u, v in ((0, 0), (w, 0), (w / 2, h / 2))]
+        dx, dy = cm(w / 2), cm(h / 2)
+        ins = sk.sketchTexts.createInput2(st["text"], cm(cap))
+        ins.setAsMultiLine(adsk.core.Point3D.create(c.x - dx, c.y - dy, 0), adsk.core.Point3D.create(c.x + dx, c.y + dy, 0),
+                           adsk.core.HorizontalAlignments.LeftHorizontalAlignment,
+                           adsk.core.VerticalAlignments.BottomVerticalAlignment, 0)
+        name = self.fonts[st["font"]]
+        try:
+            ins.fontName = name
+        except RuntimeError as e:
+            raise NoFont("%s: %s" % (name, " ".join(str(e).split())))
+        ins.angle = math.atan2(b.y - a.y, b.x - a.x)
+        ins.isVerticalFlip = sk.xDirection.crossProduct(sk.yDirection).dotProduct(Vec(st["plane"]["normal"])) < 0
+        made = sk.sketchTexts.add(ins)
+        if made is None:
+            raise Refused("Fusion made no sketch text")
+        if made.fontName != name:
+            raise NoFont("%s: Fusion used %s" % (name, made.fontName))
+        self.push(st, sk, made)
+
     def op_extrude(self, st):
-        sk, prof = self.profile(st["plane"], st["profile"])
+        sk, prof = (self.region if st["profile"]["kind"] == "region" else self.profile)(st["plane"], st["profile"])
+        self.push(st, sk, prof)
+
+    def push(self, st, sk, prof):
+        """Fusion's Extrude of a profile, several or a sketch text."""
         d1, d2 = D(st["d1"]), D(st["d2"])
         # which way Fusion's positive extent points: along the sketch's own normal
         n = Vec(st["plane"]["normal"])
@@ -1729,7 +1788,8 @@ class Build:
     def op_sheet_flange(self, st):
         """Fusion's edge flange on the picked edge: the angle is twice the angle whose tangent
         is tan_half, the height from the outer faces (the outer virtual sharp) and the bend
-        inside the edge (the flange's outer face where the edge was)."""
+        inside the edge (the flange's outer face where the edge was). It bends toward the face
+        whose edge is picked, so the recipe's `side` needs no setting."""
         name = st["body"]
         edges = self.picks("edge", name, [st["edge"]])
         ff = self.feats.flangeFeatures
@@ -2048,9 +2108,10 @@ def control_spline(sk, a, inner, b):
 
 def outline(sk, fr, prof):
     """Lines and Bezier curves end to end, each starting on the end point of the one before and
-    the last one ending on the first one's start."""
+    the last one ending on the first one's start. Returns the curves."""
     curves, segs = sk.sketchCurves, prof["segments"]
     first = at = model_to_sketch(sk, on(fr, *prof["start"]))
+    out = []
     for k, seg in enumerate(segs):
         to = first if k == len(segs) - 1 else model_to_sketch(sk, on(fr, *seg["to"]))
         if seg["kind"] == "line":
@@ -2064,6 +2125,8 @@ def outline(sk, fr, prof):
         if k == 0:
             first = a
         at = b
+        out.append(made)
+    return out
 
 
 def constrained(sk, fr, prof):
@@ -2184,6 +2247,7 @@ def observe(job):
                   # every part of an assembly by mates is a component of its own
                   + ([st["name"] for st in build if st.get("mode") == "new"]
                      if any(st["op"] == "mate" for st in build) else []))
+        b.fonts = job.get("fonts") or {}
         stages = []
         for st in build:
             b.step(st)
@@ -2210,6 +2274,8 @@ def observe(job):
                 obs["mesh_chord"] = write_mesh([x for x in b.all_bodies() if x.isSolid], obs, job["mesh"])
             except Exception as e:  # noqa: BLE001  no mesh is an observation too
                 obs["mesh_error"] = ("%s: %s" % (type(e).__name__, " ".join(str(e).split())))[:200]
+    except NoFont as e:
+        obs = {"id": job["id"], "status": "no font", "message": str(e)[:600]}       # adapters/fusion.py stops
     except Unsupported as e:
         obs = {"id": job["id"], "status": "unsupported", "message": str(e)[:600]}
     except Refused as e:

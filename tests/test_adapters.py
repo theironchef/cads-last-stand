@@ -1,11 +1,13 @@
 """How the adapters read what a program says when it stops."""
 import io
+import math
 import os
 import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "adapters"))
+import fonts  # noqa: E402
 import fusion  # noqa: E402
 import mitcad  # noqa: E402
 import solidcraft  # noqa: E402
@@ -178,6 +180,35 @@ class SolidWorksMessages(unittest.TestCase):
     def test_what_solidworks_says_is_kept(self):
         msg = "Revolved Cut: Cut-Revolve1: The intended cut does not intersect the model. Please check the sketch."
         self.assertEqual(solidworks.scrub(msg, self.ENV), msg)
+
+
+class Corpus0110(unittest.TestCase):
+    """Text, regions of several outlines, and flat patterns with cut-outs."""
+    PLANE = {"point": ["1", "2", "3"], "normal": ["0", "0", "1"], "x": ["1", "0", "0"]}
+    SQUARE = [[0, 0], [10, 0], [10, 10], [0, 10]]
+
+    def test_solidcraft_asks_for_text_by_the_font_file_and_the_capitals_height(self):
+        st = {"op": "text", "name": "T", "mode": "cut", "target": "A", "plane": self.PLANE, "font": "last-stand.ttf",
+              "text": "B8", "cap": "7", "d1": "0", "d2": "0.5"}
+        cmds = solidcraft.commands(st, [], 1)
+        self.assertEqual([c for c, _ in cmds], ["sketch.create", "sketch.text", "sketch.finish", "solid.extrude"])
+        self.assertEqual((cmds[1][1]["text"], cmds[1][1]["height"]), ("B8", 7.0))
+        self.assertTrue(os.path.isfile(cmds[1][1]["font"]))
+        self.assertEqual(cmds[3][1]["direction"], "negative")
+
+    def test_cut_outs_are_taken_off_the_flat_area(self):
+        flat = {"outline": [self.SQUARE], "cutouts": [[[1, 1], [2, 1], [2, 2], [1, 2]], [[5, 4], [6, 5], [5, 6], [4, 5]]],
+                "cutout_shapes": [{"segments": [{"line": []}] * 4}, {"circle": {"center": [5, 5], "radius": 1}}]}
+        self.assertAlmostEqual(solidcraft._outline_area(flat), 99 - math.pi, 12)
+        flat["cutout_shapes"][0] = {"segments": [{"arc": []}]}
+        self.assertIsNone(solidcraft._outline_area(flat))
+
+    def test_mitcad_takes_the_letters_and_not_their_counters(self):
+        self.assertEqual(mitcad._outlines([{"region": "a", "outline": True}, {"region": "b", "outline": False}]), ["a"])
+
+    def test_a_missing_font_file_stops_the_run(self):
+        with self.assertRaises(SystemExit):
+            fonts.need([{"build": [{"op": "text", "font": "no-such.ttf"}]}])
 
 
 if __name__ == "__main__":

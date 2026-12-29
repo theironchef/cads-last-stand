@@ -68,6 +68,10 @@ Notes on what the rows test:
   "InternalValidationError : featVec.size() > 0" in a parametric design and ends the Fusion
   process in direct modelling, on a plain box face as well. `vertex_chamfer` is
   unsupported: no Fusion feature cuts a corner off by a plane.
+- text: a sketch text in the corpus's font, extruded as it is. Fusion takes an installed font by
+  name and no file, and reads the list as it starts, so the font is added for the signed-in
+  session (adapters/fonts.py) before Fusion is started and taken away after it is stopped. A
+  Fusion that does not have it ends the run: that is no result of the program.
 - Sheets: Fusion's surface features (Extrude, Revolve, Loft and Sweep with `isSolid`
   false, Patch, Thicken, Stitch at 1e-5 mm, Trim, Extend, Offset); an open chain of curves
   is an open profile, or for a loft a path; the side of a thicken or an offset is the
@@ -155,6 +159,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import _run  # noqa: E402
+import fonts  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 URL = "http://127.0.0.1:27182/mcp"
@@ -357,6 +362,8 @@ class Fusion:
     def __init__(self, exe, log):
         self.exe, self.log = exe, log
         self.client, self.version, self.stamp = None, None, None
+        self.fonts = None               # the corpus's font, there while Fusion runs (adapters/fonts.py)
+        self.no_font = None             # Fusion's words when it did not have it all the same
         self.ran = 0                    # items since Fusion was started
         self.mine = set()               # the Fusion processes this adapter started: it stops no other
         self.started = set()            # every one it ever started (whose error-report windows it closes)
@@ -377,6 +384,8 @@ class Fusion:
                              % ", ".join(str(p) for p in sorted(others)))
         if not self.alive():
             self.stop()
+            self.fonts = fonts.session()        # Fusion reads the list of fonts as it starts
+            self.fonts.__enter__()
             p = subprocess.Popen([self.exe], creationflags=0x00000008 | 0x00000200, close_fds=True)
             self.mine.add(p.pid)
             t0 = time.time()
@@ -444,6 +453,9 @@ class Fusion:
             time.sleep(1)
         self.mine = set(self.alive())
         self.client = None
+        if self.fonts is not None and not self.mine:
+            held, self.fonts = self.fonts, None
+            held.__exit__(None, None, None)
 
     def memory_mb(self):
         return sum(_memory_mb(p) or 0 for p in self.alive())
@@ -456,6 +468,8 @@ def scrub(msg, workdir):
 
 
 def observe(fusion, item, opts, workdir, log):
+    if fusion.no_font:
+        raise SystemExit(fusion.no_font)
     if free_memory_mb() < opts.pause_below:
         if fusion.client is not None:
             # Fusion's own memory is part of what is short: stop it first (it starts again
@@ -472,7 +486,7 @@ def observe(fusion, item, opts, workdir, log):
     fusion.up()
     head = {"id": item["id"], "adapter": "fusion", "version": fusion.version}
     mesh_path = os.path.join(workdir, "mesh.obj")
-    task = {"id": item["id"], "build": item["build"], "tmp": workdir}
+    task = {"id": item["id"], "build": item["build"], "tmp": workdir, "fonts": fonts.NAMES}
     if opts.torus_revolve:
         task["torus"] = "revolve"
     if opts.mesh:
@@ -517,6 +531,9 @@ def observe(fusion, item, opts, workdir, log):
             continue
         obs = dict(head, status="crash", message=("no observation came back: %s" % out[-400:])[:600])
         break
+    if obs["status"] == "no font":              # not a result of the program: the run ends here
+        fusion.no_font = "Fusion does not have the corpus's font (%s)" % obs["message"]
+        raise SystemExit(fusion.no_font)
     fusion.ran += 1
     obs["seconds"] = round(time.perf_counter() - t0, 3)
     chord = obs.pop("mesh_chord", None)
@@ -581,6 +598,7 @@ def main():
         items = [json.loads(l) for l in f]
     order = [i["id"] for i in items]
     items = [{"id": i["id"], "build": i["build"]} for i in _run.select(items, opts)]
+    fonts.need(items)
     out = opts.out or os.path.join(ROOT, "results", "fusion-%s.jsonl" % version)
     own = opts.workdir is None
     workdir = os.path.abspath(opts.workdir or tempfile.mkdtemp(prefix="cadexact-fusion-"))

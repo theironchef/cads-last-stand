@@ -403,3 +403,15 @@ and its GUI where a command's own settings are named).
   are a compound of faces, which Convert to solid does not take: "No shells or compsolids
   found in shape"); and writes and reads a round trip with Part's `exportStep` or
   `exportIges` and `Part.read`, rather than the File menu's Export and Import.
+- `text` is each program's own text command, but only SolidCraft and FreeCAD take the font's file
+  as their adapters otherwise work. MitCad's MCP server refuses a font file, so an item with text
+  goes through `mitcad-cli run`, which takes it: the same commands and queries, the script run
+  again from the start for each answer, so its `seconds` are not to be compared with other items'.
+  Fusion takes an installed font by name only, and gets it for the signed-in session
+  (adapters/fonts.py) from before it starts until it is stopped. A program that says it does not
+  have the font ends the run; no row is written for it.
+- Fusion draws a sketch on a construction plane from the side it chooses, whichever way the
+  plane's normal points, so its adapter turns the text to the recipe's `x` and, where the sketch
+  is seen from behind, flips it, to be read from the normal's side.
+- SolidCraft's flat pattern gives its cut-outs as polygons, and the round ones as circles too: the
+  adapter takes the circles' own radii for `flat_area`.

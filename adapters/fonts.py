@@ -19,6 +19,14 @@ def path(name):
     return os.path.join(FOLDER, name)
 
 
+def need(items):
+    """Stop here if a font file that the items' recipes name is missing: that is this copy of the
+    corpus, not something a program refused."""
+    for name in sorted({st["font"] for it in items for st in it["build"] if st["op"] == "text"}):
+        if name not in NAMES or not os.path.isfile(path(name)):
+            raise SystemExit("the font file %s is missing" % path(name))
+
+
 @contextlib.contextmanager
 def session():
     added = []
