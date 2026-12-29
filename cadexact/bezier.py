@@ -224,6 +224,7 @@ def _parts(outline):
     return out
 
 
+@lru_cache(maxsize=None)
 def hull_box(outline):
     ps = _parts(outline)
     return min(p[0] for p in ps), min(p[1] for p in ps), max(p[2] for p in ps), max(p[3] for p in ps)

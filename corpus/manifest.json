@@ -1,13 +1,13 @@
 {
-  "core": 5328,
+  "core": 5515,
   "counts": {
     "class": {
       "convention": 182,
-      "degenerate": 698,
+      "degenerate": 699,
       "empty": 75,
-      "invalid": 51,
+      "invalid": 56,
       "nonmanifold": 205,
-      "regular": 8614,
+      "regular": 8813,
       "subtol": 2443
     },
     "family": {
@@ -152,7 +152,10 @@
       "seam.pole_notch": 148,
       "seam.slot_cyl": 132,
       "seam.torus_meridian": 148,
+      "sheet.bends": 20,
+      "sheet.bracket": 20,
       "sheet.flange": 20,
+      "sheet.tray": 20,
       "sketch.constrained": 20,
       "sketch.extrude": 24,
       "sketch.extrude_on": 24,
@@ -181,6 +184,12 @@
       "surface.thicken_axis": 22,
       "surface.trim": 24,
       "surface.trim_reach": 24,
+      "text.drawn": 25,
+      "text.emboss": 24,
+      "text.engrave": 27,
+      "text.plate": 23,
+      "text.solid": 23,
+      "text.stencil": 23,
       "topo.cross_holes": 20,
       "topo.holes": 20,
       "topo.membrane": 20,
@@ -190,7 +199,7 @@
     "label": {
       "application": 673,
       "kernel": 10867,
-      "modeler": 728
+      "modeler": 933
     },
     "subsystem": {
       "angled": 333,
@@ -224,24 +233,25 @@
       "primitive": 123,
       "query": 110,
       "seam": 428,
-      "sheet": 20,
+      "sheet": 80,
       "sketch": 629,
       "state": 20,
       "subdivision": 20,
       "surface": 336,
+      "text": 145,
       "topology": 100,
       "validation": 20
     }
   },
-  "items": 12268,
+  "items": 12473,
   "relative_allowance": "0.000000001",
-  "scored": 12086,
-  "sha256": "4f046edddc217936262f6ca9ee3a0ed755946a54b35c032f5569dbda434fa75d",
+  "scored": 12291,
+  "sha256": "627ba84144d71ed78af913fe0412e66a481abcfdad24dec4c631201589845ba4",
   "size_box_mm": "500000",
-  "tier_A": 9590,
-  "tier_B": 1434,
+  "tier_A": 9777,
+  "tier_B": 1447,
   "tier_P": 1074,
   "tolerance_mm": "0.00001",
-  "version": "0.10.0",
-  "weak": 1248
+  "version": "0.11.0",
+  "weak": 1250
 }

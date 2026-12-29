@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKER = os.path.join(ROOT, "adapters", "freecad_worker.py")
 sys.path.insert(0, ROOT)
 import _run  # noqa: E402
+import fonts  # noqa: E402
 
 
 def observe(cmd, version, item, timeout, workdir, want_mesh=False):
@@ -27,7 +28,7 @@ def observe(cmd, version, item, timeout, workdir, want_mesh=False):
     job, out = os.path.join(tmp, "build.json"), os.path.join(tmp, "obs.json")
     with open(job, "w", encoding="utf-8") as f:
         json.dump({"id": item["id"], "build": item["build"]}, f)
-    env = dict(os.environ, OC_BUILD=job, OC_OUT=out)
+    env = dict(os.environ, OC_BUILD=job, OC_OUT=out, OC_FONTS=fonts.FOLDER)
     obj = os.path.join(tmp, "mesh.obj")
     if want_mesh:
         env["OC_MESH"] = obj
@@ -93,6 +94,7 @@ def main():
         items = [json.loads(l) for l in f]
     order = [i["id"] for i in items]
     items = _run.select(items, opts)
+    fonts.need(items)
     out = opts.out or os.path.join(ROOT, "results", "freecad-%s.jsonl" % version)
     workdir = tempfile.mkdtemp(prefix="cadexact-freecad-")
     try:

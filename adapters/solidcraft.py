@@ -7,6 +7,13 @@
 An adapter turns the neutral build recipe into one program's commands, runs them, and
 writes down what the program did (adapters/README.md). It never reads the expected
 values and never decides whether a result is right.
+
+- text is `sketch.text` with the font file's path, whose `height` is the height of the capitals by
+  the font's own table (OS/2), its baseline starting at the plane's point, then `solid.extrude` of
+  the sketch as for any profile; a region is all its outlines and holes drawn in one sketch.
+- sheet_flange bends toward the face whose edge is picked, so `side` needs no setting.
+- flat_area is the area inside the flat pattern's outline less its cut-outs, a round one by the radius
+  `cutout_shapes` gives it.
 """
 import argparse
 import json
@@ -22,6 +29,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import _run  # noqa: E402
+import fonts  # noqa: E402
 
 AXES = {"+x": [1, 0, 0], "+y": [0, 1, 0], "+z": [0, 0, 1]}
 OPS = {"new": "new", "join": "join", "cut": "cut", "intersect": "intersect"}
@@ -109,6 +117,8 @@ def _draw(prof, flip=False):
         side = [(ax + bx) / 2 + k * nx * min(abs(d), 1) / 2, (ay + by) / 2 + k * ny * min(abs(d), 1) / 2]
         return [("sketch.line", {"points": pts, "closed": True, "ids": ids, "construction": True}),
                 ("sketch.offset", {"curves": [ids[0]], "distance": "%r mm" % abs(d), "side": side})]
+    if kind == "region":         # the outlines and the holes in them, all in this one sketch
+        return [c for o in prof["outlines"] + prof["holes"] for c in _draw(o, flip)]
     if kind == "outline":
         # lines and Bezier curves end to end: a control-point spline whose degree is one less
         # than its number of points is a Bezier curve
@@ -187,7 +197,13 @@ def _extrude(st, k):
         p.update(distance=d1)
     if "taper" in st:
         p["taper"] = "%r deg" % math.degrees(math.atan(F(st["taper"])))
-    return _sketched(sk, st["plane"], st["profile"]) + [("solid.extrude", _combine(st, p))]
+    if st["op"] == "text":
+        drawn = [_sketch(sk, st["plane"]),
+                 ("sketch.text", {"text": st["text"], "at": [0, 0], "height": F(st["cap"]), "font": fonts.path(st["font"])}),
+                 ("sketch.finish", {})]
+    else:
+        drawn = _sketched(sk, st["plane"], st["profile"])
+    return drawn + [("solid.extrude", _combine(st, p))]
 
 
 def _sweep(st, k):
@@ -592,7 +608,7 @@ def commands(st, bodies, k, signs=None):
         return sheet
     if op == "subdiv":
         return _subdiv(st)
-    if op == "extrude":
+    if op in ("extrude", "text"):
         return _extrude(st, k)
     if op == "revolve":
         return _revolve(st, k)
@@ -1168,13 +1184,24 @@ def _ask_commands(step, names=None):
 
 
 def _outline_area(flat):
-    """The area of a flat pattern's outline (sheet.flat_pattern's `outline`: one loop of
-    points here, with no cut-outs), by the shoelace formula on the program's own points."""
-    loops = flat.get("outline") or []
-    if len(loops) != 1 or flat.get("cutout_shapes") or len(loops[0]) < 3:
+    """The area of a flat pattern (sheet.flat_pattern): inside its `outline`, one loop of points
+    here, less its cut-outs, a circle by the radius `cutout_shapes` gives it and one of straight
+    lines by its points in `cutouts`; none where a cut-out has another shape."""
+    def inside(pts):
+        return abs(sum(pts[i - 1][0] * pts[i][1] - pts[i][0] * pts[i - 1][1] for i in range(len(pts)))) / 2
+
+    loops, cuts, shapes = flat.get("outline") or [], flat.get("cutouts") or [], flat.get("cutout_shapes") or []
+    if len(loops) != 1 or len(loops[0]) < 3 or len(cuts) != len(shapes):
         return None
-    pts = loops[0]
-    return abs(sum(pts[i - 1][0] * pts[i][1] - pts[i][0] * pts[i - 1][1] for i in range(len(pts)))) / 2
+    area = inside(loops[0])
+    for pts, shape in zip(cuts, shapes):
+        if "circle" in shape:
+            area -= math.pi * shape["circle"]["radius"] ** 2
+        elif shape.get("segments") and all("line" in g for g in shape["segments"]):
+            area -= inside(pts)
+        else:
+            return None
+    return area
 
 
 def _topology(replies):
@@ -1279,7 +1306,7 @@ def measures(cli, tmp, scr, step, timeout):
     if "flat_area" in what:
         a = _outline_area(replies[-1])
         if a is None:
-            return {}, "the flat pattern's outline is not one loop", secs
+            return {}, "the flat pattern's outline is not one loop, or a cut-out is neither round nor straight-sided", secs
         return {"flat_area": a}, "", secs
     if "compare" in what:
         # the regions inspect.compare finds, each measured by an exact cut (measured_by
@@ -1561,6 +1588,7 @@ def main():
         items = [json.loads(l) for l in f]
     order = [i["id"] for i in items]
     items = _run.select(items, opts)
+    fonts.need(items)
     out = opts.out or os.path.join(ROOT, "results", "solidcraft-%s.jsonl" % version.split()[-1])
     workdir = tempfile.mkdtemp(prefix="cadexact-solidcraft-")
     try:

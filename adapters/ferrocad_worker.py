@@ -267,6 +267,8 @@ def profile(pl, prof):
         if not wire.isClosed():
             raise Refused("the outline's wire is not closed")
         return wire
+    if kind == "region":         # several outlines with holes in one sketch: not written
+        raise Unsupported("the adapter draws no profile of several outlines")
     c, r = on(fr, prof["center"]), F(prof["r"])
     if kind == "circle":
         return Part.Wire([Part.Circle(c, fr[3], r).toShape()])

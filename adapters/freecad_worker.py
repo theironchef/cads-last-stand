@@ -124,6 +124,13 @@ workbench's, at the settings its dialog starts with:
                                      profile's wire, Create solid on; the extrusion along the
                                      plane's normal (a Custom direction), the taper its
                                      TaperAngle
+  text                               Draft's ShapeString of the font file, Size the height of the
+                                     capitals (it scales the text by the font's own M), every
+                                     other setting as the command starts, placed on the plane;
+                                     then Part's Extrude of it as of a profile. It rounds the
+                                     points of the outlines, and the letters stay as it draws them
+  region profile                     Part's Make face from wires of all the outlines and holes, a
+                                     face with holes for each outline, extruded as one profile
   sheet_patch, sheet_extrude,        a sheet is a Part face or shell: Part's Make face from
   sheet_revolve, sheet_loft          wires, and Extrude, Revolve and Loft with Create solid
                                      off, of the curve's wire
@@ -628,6 +635,8 @@ def profile(pl, prof):
         return constrained(fr, prof)
     if kind == "offset":
         return offset2d(profile(pl, prof["of"]), F(prof["d"]))
+    if kind == "region":         # a face for each outline, the holes in it left open
+        return part_face(*[profile(pl, o) for o in prof["outlines"] + prof["holes"]])
     if kind == "outline":        # lines and Bezier curves, each curve by its control points
         at, edges = prof["start"], []
         for seg in prof["segments"]:
@@ -871,15 +880,17 @@ def built(doc, obj, what):
     return obj.Shape.copy()
 
 
-def part_face(wire):
-    """Part's Make face from wires (Part::Face) of the profile, at the command's face maker
-    (Part::FaceMakerUnified)."""
+def part_face(*wires):
+    """Part's Make face from wires (Part::Face) of the profile's wires, at the command's face
+    maker (Part::FaceMakerUnified)."""
     doc = App.newDocument("face")
     try:
-        src = doc.addObject("Part::Feature", "Profile")
-        src.Shape = wire
+        srcs = []
+        for wire in wires:
+            srcs.append(doc.addObject("Part::Feature", "Profile"))
+            srcs[-1].Shape = wire
         f = doc.addObject("Part::Face", "Face")
-        f.Sources = [src]
+        f.Sources = srcs
         return built(doc, f, "the face")
     finally:
         App.closeDocument(doc.Name)
@@ -941,6 +952,23 @@ def part_loft(sections, solid):
         return built(doc, lo, "the loft")
     finally:
         App.closeDocument(doc.Name)
+
+
+def text(st):
+    """Draft's ShapeString of the font file, Size the capitals' height and every other setting as
+    the command starts, placed on the recipe's plane, then Part's Extrude of it."""
+    import Draft
+    o, x, y, n = frame(st["plane"])
+    doc = App.newDocument("text")
+    try:
+        App.setActiveDocument(doc.Name)             # the ShapeString is made in the active document
+        s = Draft.make_shapestring(String=st["text"], FontFile=os.path.join(os.environ["OC_FONTS"], st["font"]),
+                                   Size=F(st["cap"]))
+        s.Placement = App.Placement(o, App.Rotation(x, y, n, "ZXY"))
+        letters = built(doc, s, "the text")
+    finally:
+        App.closeDocument(doc.Name)
+    return part_extrude(st["plane"], letters, F(st["d1"]), F(st["d2"]), True)
 
 
 def extrude(st):
@@ -1474,7 +1502,7 @@ def mate(bodies, st):
         App.closeDocument(doc.Name)
 
 
-SKETCHED = {"extrude": extrude, "revolve": revolve, "sweep": sweep, "loft": loft, "helix_sweep": helix,
+SKETCHED = {"extrude": extrude, "text": text, "revolve": revolve, "sweep": sweep, "loft": loft, "helix_sweep": helix,
             "mesh_solid": mesh_solid, "pipe": pipe}
 
 

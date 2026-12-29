@@ -1156,6 +1156,8 @@ def op_sheet_flange(m, st):
     and position set as the README has them (IEdgeFlangeFeatureData): Blind, H, from the Outer Virtual Sharp, and
     Bend from Virtual Sharp. SOLIDWORKS takes the length from the profile until it is set so; Material Inside puts
     the flange's outer face through the picked edge, which is the same only at 90 degrees."""
+    if st.get("side", "upper") != "upper":
+        raise Unsupported("the adapter bends flanges toward the sheet's upper face only")
     edges = m.edges_at(m.bodies_for(st["body"]), st["edge"])
     if len(edges) != 1:
         raise Refused("Edge Flange: %d edges at the pick" % len(edges))
@@ -1383,6 +1385,8 @@ def draw_profile(sk, pl, prof):
     if kind == "polygon":
         sk.polygon([on(fr, p) for p in prof["points"]])
         return on(fr, prof["points"][0])
+    if kind == "region":         # several outlines with holes in one sketch: not written
+        raise Unsupported("the adapter draws no profile of several outlines")
     c, r = on(fr, prof["center"]), F(prof["r"])
     if kind == "circle":
         sk.circle(c, r)

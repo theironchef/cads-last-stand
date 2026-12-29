@@ -1329,5 +1329,37 @@
     "Every item of corpus 0.9.0 is still here under the same id with the same expected values, so results on those items carry over; they are on the corpus 0.9.0 page."
    ]
   ]
+ },
+ "0.11.0": {
+  "after": "0.10.0",
+  "new_families": [
+   "sheet.bends",
+   "sheet.bracket",
+   "sheet.tray",
+   "text.drawn",
+   "text.emboss",
+   "text.engrave",
+   "text.plate",
+   "text.solid",
+   "text.stencil"
+  ],
+  "changes": [
+   [
+    "Text",
+    "145 items in 6 families: letters of a font file cut into a part, raised on it, cut right through it, standing alone and on name plates, by the program's own text command, and the same letters drawn as sketch curves. The font is the corpus's own, so every outline is known exactly. About one part in a hundred of a large public set of real assemblies carries text."
+   ],
+   [
+    "Sheet metal with several bends",
+    "60 items in 3 families: strips bent up to eight times towards either face, trays and boxes of up to twelve bends, and brackets with holes through their flats, each with its volume and its flat pattern's area. Until now no item had more than two bends; real bent parts typically have two to eight."
+   ],
+   [
+    "The score",
+    "The text subsystem is new and weighs as much as every other in the score, and the bent sheets join the sheet subsystem, so a program's figure on 0.11.0 is not comparable with its figure on 0.10.0."
+   ],
+   [
+    "Unchanged",
+    "Every item of corpus 0.10.0 is still here under the same id with the same expected values, so results on those items carry over; they are on the corpus 0.10.0 page."
+   ]
+  ]
  }
 }

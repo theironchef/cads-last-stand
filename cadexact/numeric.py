@@ -52,7 +52,7 @@ def compile_node(n):
                     parts.append(S.sphere(r, (x, y, z)))
         return compile_node(S.union(*parts))
     if k == "prism":
-        return ("prism", bezier.polyline(n[1], 64), float(n[2]))
+        return ("prism", bezier.polyline(n[1], 64), float(n[2]), _f(bezier.hull_box(n[1])))
     if k == "turn":
         return ("turn", bezier.polyline(n[1], 64))
     if k in ("tube", "band"):
@@ -192,6 +192,10 @@ def chord(n, o, d):
     if k == "prism":
         s = _slab(o[2], d[2], 0.0, n[2])
         if s is None:
+            return []
+        x0, y0, x1, y1 = n[3]                       # a line that misses the outline's box misses it
+        u, v = _slab(o[0], d[0], x0, x1), _slab(o[1], d[1], y0, y1)
+        if u is None or v is None or max(u[0], v[0]) > min(u[1], v[1]):
             return []
         return _clip(bezier.crossings(n[1], (o[0], o[1]), (d[0], d[1])), s[0], s[1])
     if k in ("turn", "rim", "tube", "band"):

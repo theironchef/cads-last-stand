@@ -49,8 +49,15 @@ them. The process is ended after the item; a crash or a hang loses only that ite
   reference's example has them) and a base Face of the sketched profile. A flange is
   MitCad's Flange on the boundary the `sheet_reference` query names for the picked
   edge, position `inside` and length mode `outer` (both from the outer virtual sharp).
-  flat_area: `set_flat_pattern` with its defaults, then the `flat_pattern` query's
+  `side` lower is a negative angle. flat_area: `set_flat_pattern` with its defaults, then the `flat_pattern` query's
   `area`.
+- text: MitCad's `sketch.add_text` of the font file with `cap_height` (the height is the
+  capitals', measured on the font's A), then Extrude of the regions its `profiles` query marks
+  `outline`, which are the letters without their holes; a drawn region likewise. The MCP server
+  takes no font file, so an item with text goes through `mitcad-cli run`, the same commands and
+  queries in a script. An installed font would do through MCP, but MitCad does not see one that is
+  added for the session only, and draws another font in its place with a notice; the adapter stops
+  the run at such a notice.
 - Sheets are MitCad's surface features: extrude, revolve, sweep and loft with
   `surface: true` (a closed profile by its region, an open chain by its curves; a loft of
   chains of curves, so a loft to a point is unsupported), Patch of a sketch region,
@@ -137,6 +144,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import _run  # noqa: E402
+import fonts  # noqa: E402
 
 AXES = {"+x": [1.0, 0.0, 0.0], "+y": [0.0, 1.0, 0.0], "+z": [0.0, 0.0, 1.0]}
 PROBE = 0.0001          # half the side of the cube a pick is measured against
@@ -488,6 +496,55 @@ class Doc:
 
 
 # ------------------------------------------------------------------ the steps
+class Script(Doc):
+    """The same document driven through `mitcad-cli run`, for a recipe with text: the MCP server
+    takes no font file ("not available through MCP: it would read the file"), and the script does.
+    A script answers only when it ends, so each command or query runs the commands so far again."""
+
+    def __init__(self, cli, folder, deadline):
+        self.cli, self.folder, self.deadline, self.log = cli, folder, deadline, []
+
+    def _run(self, cmds, query=None):
+        at = {n: os.path.join(self.folder, n + ".json") for n in ("script", "answers", "query", "answer")}
+        args = [self.cli, "run", at["script"], "--json", "--answers", at["answers"]]
+        with open(at["script"], "w", encoding="utf-8") as f:
+            json.dump(cmds, f)
+        if query:
+            args += ["--query", at["query"], at["answer"]]
+            with open(at["query"], "w", encoding="utf-8") as f:
+                json.dump(query, f)
+        try:
+            p = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=self.folder,
+                               timeout=max(0.01, self.deadline - time.perf_counter()))
+        except subprocess.TimeoutExpired:
+            raise Late()
+        said = p.stderr.strip()
+        if p.returncode not in (0, 1) or "panicked" in said:
+            raise Died("the MitCad process ended (exit code %s): %s" % (p.returncode, said[-500:]))
+        if p.returncode:
+            raise MCPError(said.split("mitcad-cli: ", 1)[-1])
+        with open(at["answer" if query else "answers"], encoding="utf-8") as f:
+            return json.load(f)
+
+    def cmd(self, c):
+        if not isinstance(c, dict):
+            raise Unsupported("a pick in a recipe with text")
+        try:
+            res = self._run(self.log + [c])[-1]
+        except MCPError as e:
+            raise (Unsupported if _unknown(str(e)) else Refused)(str(e))
+        if isinstance(res, dict) and (res.get("failed_features") or res.get("error")):
+            raise Refused(_error_text(res))
+        self.log.append(c)
+        return {"result": res}
+
+    def q(self, query, optional=()):
+        try:
+            return self._run(self.log, query)
+        except MCPError as e:
+            raise (Unsupported if _unknown(str(e)) else Refused)("the %s query: %s" % (query.get("query"), e))
+
+
 def _ref(st, names):
     return names[st["body"]]
 
@@ -536,21 +593,23 @@ def _sketch_frame(doc, o, x, y, prof, curves=None):
         c, a, b = point(cu, cv), point(cu, cv - r), point(cu, cv + r)
         ents.append({"id": nid("c"), "type": "arc", "center": c, "start": a, "end": b})
         ents.append({"id": nid("c"), "type": "line", "start": b, "end": a})
-    elif kind == "outline":
+    elif kind in ("outline", "region"):
         # lines and Bezier curves that share their end points: a spline entity with `degree`
         # and one more control point than that is a Bezier curve
-        first = at = point(F(prof["start"][0]), F(prof["start"][1]))
-        for k, seg in enumerate(prof["segments"]):
-            inner = [point(F(u), F(v)) for u, v in seg.get("control", [])]
-            closing = k == len(prof["segments"]) - 1 and seg["to"] == prof["start"]
-            to = first if closing else point(F(seg["to"][0]), F(seg["to"][1]))
-            if seg["kind"] == "line":
-                ents.append({"id": nid("c"), "type": "line", "start": at, "end": to})
-            elif seg["kind"] == "bezier":
-                ents.append({"id": nid("c"), "type": "spline", "degree": len(inner) + 1, "control": [at] + inner + [to]})
-            else:
-                raise Unsupported("a %s in an outline" % seg["kind"])
-            at = to
+        for chain in prof["outlines"] + prof["holes"] if kind == "region" else [prof]:
+            first = at = point(F(chain["start"][0]), F(chain["start"][1]))
+            for k, seg in enumerate(chain["segments"]):
+                inner = [point(F(u), F(v)) for u, v in seg.get("control", [])]
+                closing = k == len(chain["segments"]) - 1 and seg["to"] == chain["start"]
+                to = first if closing else point(F(seg["to"][0]), F(seg["to"][1]))
+                if seg["kind"] == "line":
+                    ents.append({"id": nid("c"), "type": "line", "start": at, "end": to})
+                elif seg["kind"] == "bezier":
+                    ents.append({"id": nid("c"), "type": "spline", "degree": len(inner) + 1,
+                                 "control": [at] + inner + [to]})
+                else:
+                    raise Unsupported("a %s in an outline" % seg["kind"])
+                at = to
     elif kind == "offset":
         # the polygon as construction lines (not in profiles), offset below by MitCad's own
         # sketch.offset of their closed chain
@@ -593,13 +652,44 @@ def _sketch_frame(doc, o, x, y, prof, curves=None):
     if curves is not None:
         curves.extend(e["id"] for e in ents if e["type"] != "point" and not e.get("construction"))
     regs = doc.q({"query": "profiles", "sketch": uid})
+    if kind == "region":
+        letters = _outlines(regs)
+        if len(letters) != len(prof["outlines"]) or len(regs) != len(letters) + len(prof["holes"]):
+            raise Refused("the sketch of %d outlines and %d holes has %d regions, %d of them outlines"
+                          % (len(prof["outlines"]), len(prof["holes"]), len(regs), len(letters)))
+        return uid, letters
     if len(regs) != 1:
         raise Refused("the sketch of the profile has %d regions" % len(regs))
     return uid, regs[0]["region"]
 
 
+def _outlines(regs):
+    """The regions of a sketch that MitCad itself calls outlines: the inside of a letter, and not
+    the holes in it, which are regions too."""
+    return [r["region"] for r in regs if r.get("outline")]
+
+
+def _text(doc, st, names):
+    """MitCad's sketch.add_text on the recipe's plane: the font file, `cap_height` (the height is the
+    capitals'), the baseline starting at the plane's point; then the extrude of its letters."""
+    o, x, y, _ = _frame(st["plane"])
+    uid = doc.add({"type": "sketch", "plane": "xy", "frame": {"origin": o, "x_axis": x, "y_axis": y}, "entities": []})
+    r = doc.cmd({"cmd": "sketch.add_text", "sketch": uid, "text": st["text"], "at": [0, 0], "height": F(st["cap"]),
+                 "cap_height": True, "font_file": fonts.path(st["font"])})
+    if "not installed" in json.dumps(r):
+        raise SystemExit("MitCad did not use the font file: %s" % json.dumps(r)[:600])
+    letters = _outlines(doc.q({"query": "profiles", "sketch": uid}))
+    if not letters:
+        raise Refused("the text has no regions")
+    return _push(doc, st, names, uid, letters)
+
+
 def _extrude(doc, st, names):
     sk, reg = _sketch(doc, st["plane"], st["profile"])
+    return _push(doc, st, names, sk, reg if isinstance(reg, list) else [reg])
+
+
+def _push(doc, st, names, sk, regs):
     d1, d2 = F(st["d1"]), F(st["d2"])
 
     def side(d):
@@ -608,7 +698,7 @@ def _extrude(doc, st, names):
             s["taper"] = math.atan(F(st["taper"]))
         return s
 
-    d = {"type": "extrude", "profiles": [{"sketch": sk, "region": reg}]}
+    d = {"type": "extrude", "profiles": [{"sketch": sk, "region": r} for r in regs]}
     if d1 > 0 and d2 > 0:
         d["extent"] = {"type": "two_sides", "side1": side(d1), "side2": side(d2)}
     elif d2 > 0:
@@ -819,7 +909,8 @@ def _sheet_flange(doc, st, names):
     `inside` (the stationary tangent at minus the outer setback: the outer virtual sharp
     on the edge), length mode `outer` (the straight length is the entered length less
     (r + t) tan(a/2): measured from the outer virtual sharp), the angle 2 atan(tan_half),
-    positive: towards the side the base Face's material lies on."""
+    positive towards the sheet's upper face (the side the base Face's material lies on) and
+    negative towards its lower one: which of the two faces' edges is picked says nothing."""
     b = _ref(st, names)
     edge = doc.picks("edge", b, [st["edge"]])
     if len(edge) != 1:
@@ -827,7 +918,8 @@ def _sheet_flange(doc, st, names):
     r = doc.q({"query": "sheet_reference", "body": b, "edge": edge[0], "at": V(st["edge"]["point"])})
     if not r.get("boundary"):
         raise Refused("the picked edge is no panel's boundary: %s" % json.dumps(r)[:300])
-    doc.add({"type": "sheet_flange", "body": b, "boundary": r["boundary"], "angle": 2 * math.atan(F(st["tan_half"])),
+    doc.add({"type": "sheet_flange", "body": b, "boundary": r["boundary"],
+             "angle": (-2 if st.get("side") == "lower" else 2) * math.atan(F(st["tan_half"])),
              "length": {"mode": "outer", "value": F(st["H"])}, "position": "inside"})
 
 
@@ -1275,9 +1367,9 @@ def step(doc, st, names, feats):
     if op in SHEET_STEPS:
         SHEET_STEPS[op](doc, st, names)
         return
-    if op in ("box", "cylinder", "cone", "sphere", "torus", "extrude", "revolve", "sweep", "loft", "helix_sweep",
+    if op in ("box", "cylinder", "cone", "sphere", "torus", "extrude", "text", "revolve", "sweep", "loft", "helix_sweep",
               "pipe", "subdiv", "mesh_solid"):
-        uid = {"extrude": _extrude, "revolve": _revolve, "sweep": _sweep, "loft": _loft,
+        uid = {"extrude": _extrude, "text": _text, "revolve": _revolve, "sweep": _sweep, "loft": _loft,
                "helix_sweep": _helix, "pipe": _pipe, "subdiv": _subdiv,
                "mesh_solid": _mesh_solid}.get(op, _primitive)(doc, st, names)
         if st["mode"] == "new":
@@ -1751,6 +1843,10 @@ def _observe(cli, version, item, opts, workdir):
         if w in NO_ASK:
             obs.update(status="unsupported", message=NO_ASK[w])
             return obs
+    text = any(st["op"] == "text" for st in steps)
+    if text and (filed or asked):
+        obs.update(status="unsupported", message="a file or a measure after a text (the adapter does not drive it)")
+        return obs
     tmp = tempfile.mkdtemp(prefix="item-", dir=workdir)
     ws = os.path.join(tmp, "ws")
     os.makedirs(ws)
@@ -1758,10 +1854,13 @@ def _observe(cli, version, item, opts, workdir):
     srv, stage, got = None, "start", {}
     head = {k: obs[k] for k in ("id", "adapter", "version")}
     try:
-        srv = Server(cli, ws, os.path.join(tmp, "stderr.txt"), opts.memory)
         deadline = t0 + opts.timeout
-        srv.start(deadline)
-        doc = Doc(srv, deadline)
+        if text:
+            doc = Script(cli, ws, deadline)
+        else:
+            srv = Server(cli, ws, os.path.join(tmp, "stderr.txt"), opts.memory)
+            srv.start(deadline)
+            doc = Doc(srv, deadline)
         doc.cli, doc.ws = cli, ws
         doc.configured = configured(steps)
         for fields in doc.configured.values():
@@ -1890,6 +1989,7 @@ def main():
         items = [json.loads(l) for l in f]
     order = [i["id"] for i in items]
     items = _run.select(items, opts)
+    fonts.need(items)
     out = opts.out or os.path.join(ROOT, "results", "mitcad-%s.jsonl" % version.split()[-1])
     workdir = tempfile.mkdtemp(prefix="cadexact-mitcad-")
     try:

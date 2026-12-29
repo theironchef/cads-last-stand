@@ -68,7 +68,8 @@ Steps that make a shape take `name`, and `mode`: `new` (a new body called `name`
 | `edit` | `step` (an earlier step's `name`), `set` {field: value} | change the named step's fields (in the recipe's own terms: a box's `size`, a cylinder's `r` or `h`) with the program's own history edit and rebuild everything after it. Picks are not given again: each later feature keeps what it was given when it was built, as the program carries it through the edit. A rebuild in which a later feature fails is a refusal. A program without a history edit is `unsupported` (never rebuilt from scratch with the new value) |
 | `configurations` | `rows` [{`name`, `set` {step: {field: value}}}], `activate` [row names] | give the model a table of configurations with the program's own table command: one row per entry, each setting the named earlier steps' fields (a box's `size`, a cylinder's `r` or `h`, in the recipe's terms); every row sets every field the table sets. Then make the rows in `activate` active, in order, and rebuild; the part is the last one's. Picks are carried as for `edit`; a row whose rebuild fails is a refusal. A program without configurations is `unsupported` (never rebuilt from scratch with the row's values) |
 | `sheet_base` | `name`, `plane`, `profile`, `t`, `R`, `k` | a flat sheet-metal body of thickness `t` filling the profile, on the side of the plane its normal points to, with the sheet's rule: inner bend radius `R` and K-factor `k` (the neutral sheet lies `k t` from the inside of a bend) |
-| `sheet_flange` | `body`, `edge` (a pick on an edge of the sheet's face on the normal's side), `tan_half`, `H` | bend a flange up (toward the normal's side) from the picked edge through the bend angle a with tan(a/2) = `tan_half` (90 degrees is 1), round the rule's radius. Its outer virtual sharp lies on the edge (the folded part's outer faces, continued, meet in it: the bend is set back inside the sheet's outline), and `H` is measured from that sharp along the flange's outer face to its far edge. A flange too short to leave a flat part is refused |
+| `sheet_flange` | `body`, `edge` (a pick on an edge of the sheet), `side` (`upper` where absent, or `lower`), `tan_half`, `H` | bend a flange from the picked edge, toward the sheet's `upper` face (the one the base plane's normal points to, followed round every bend) or its `lower` one, through the bend angle a with tan(a/2) = `tan_half` (90 degrees is 1), round the rule's radius. The pick is on the edge of the face the flange bends toward; the edge may be the base's or the far edge of an earlier flange. The flange's outer virtual sharp lies on that edge's twin on the other face (the folded part's outer faces, continued, meet in it: the bend is set back inside the sheet's outline), and `H` is measured from that sharp along the flange's outer face to its far edge. It is exactly as wide as its edge: where two flanges meet at a notched corner the corner stays open, and neither is widened to close it. A flange too short to leave a flat part, or one that leaves none behind it, is refused |
+| `text` | `name`, `mode`, `target`, `plane`, `font`, `text`, `cap`, `d1`, `d2` | the program's own text command: `text` in the font file `corpus/fonts/<font>` (its family name is in adapters/fonts.py, for a program that takes only an installed font), its baseline starting at the plane's point and running along `x`, read from the side the normal points to, capitals `cap` high; pushed `d1` along the normal and `d2` against it, each letter's counters left open. A program whose size setting is the em, or anything else, is given the size that makes capitals `cap` high by the font's own tables. With `mode` `new` each piece of a letter is a body. A program without a text command is `unsupported` (never drawn from the font's curves: text.drawn asks for that). The spacing of the letters is the program's |
 | `undo` | `count` | undo the last `count` recipe steps with the program's own undo |
 | `redo` | `count` | redo `count` undone steps with the program's own redo |
 | `save_reopen` | | save the model in the program's own file format, close it, and open the file again |
@@ -122,6 +123,9 @@ piece starts, then `control`, then `to` (two in `control` make a cubic, four a q
 is drawn with the program's control-point spline, at that degree, never as a spline fitted
 through points or as short lines; a program with no such command, or an adapter that has not
 been taught it, records `unsupported`.
+`{"kind": "region", "outlines", "holes"}` is several of these outlines in one sketch, apart from one
+another, and the holes in them, each an outline inside one of the first: what lies in an outline
+and in no hole.
 `{"kind": "offset", "of", "d"}` is the polygon profile `of` offset by `d` in its plane
 (`d` > 0 outward), every side moved along its normal and neighbours extended or trimmed
 to meet in sharp corners; `of` itself is not part of the profile.
@@ -406,3 +410,15 @@ and its GUI where a command's own settings are named).
   are a compound of faces, which Convert to solid does not take: "No shells or compsolids
   found in shape"); and writes and reads a round trip with Part's `exportStep` or
   `exportIges` and `Part.read`, rather than the File menu's Export and Import.
+- `text` is each program's own text command, but only SolidCraft and FreeCAD take the font's file
+  as their adapters otherwise work. MitCad's MCP server refuses a font file, so an item with text
+  goes through `mitcad-cli run`, which takes it: the same commands and queries, the script run
+  again from the start for each answer, so its `seconds` are not to be compared with other items'.
+  Fusion takes an installed font by name only, and gets it for the signed-in session
+  (adapters/fonts.py) from before it starts until it is stopped. A program that says it does not
+  have the font ends the run; no row is written for it.
+- Fusion draws a sketch on a construction plane from the side it chooses, whichever way the
+  plane's normal points, so its adapter turns the text to the recipe's `x` and, where the sketch
+  is seen from behind, flips it, to be read from the normal's side.
+- SolidCraft's flat pattern gives its cut-outs as polygons, and the round ones as circles too: the
+  adapter takes the circles' own radii for `flat_area`.

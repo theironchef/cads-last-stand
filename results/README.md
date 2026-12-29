@@ -16,10 +16,11 @@ python -m cadexact.history results/mitcad-*.jsonl
 python -m cadexact.history results/freecad-*.jsonl
 ```
 
-SolidCraft 0.75.0, MitCad 0.97.0, FreeCAD 26.3 and Fusion 2707.1.23 also have a row for each of the 102 items
-corpus 0.10.0 added, the 504 corpus 0.9.0 added and the 193 corpus 0.8.0 added, each set run on its own; they
-have a section each ([0.10.0](#the-102-items-of-corpus-0100), [0.9.0](#the-504-items-of-corpus-090),
-[0.8.0](#the-193-items-of-corpus-080)). None of the three versions removed
+SolidCraft 0.76.0, MitCad 0.98.0, FreeCAD 26.3 and Fusion 2707.1.23 also have a row for each of the 205 items
+corpus 0.11.0 added. They, or the SolidCraft and MitCad releases before them, were run in the same way on the 102 items corpus 0.10.0 added, the 504 corpus 0.9.0 added and the
+193 corpus 0.8.0 added, each set on its own; each has a section ([0.11.0](#the-205-items-of-corpus-0110),
+[0.10.0](#the-102-items-of-corpus-0100), [0.9.0](#the-504-items-of-corpus-090),
+[0.8.0](#the-193-items-of-corpus-080)). None of the four versions removed
 or changed an earlier item, and every other figure on this page is from before them.
 
 Before that, the files were recorded on three versions of the corpus. SolidCraft 0.68.0, 0.67.1, 0.66.0
@@ -48,6 +49,45 @@ for each of the five programs run on them:
 [FreeCAD 26.3](#freecad-263-on-corpus-070),
 [SOLIDWORKS 2027 SP0.0](#solidworks-2027-sp00-on-corpus-070) and
 [Fusion 2707.1.23](#fusion-2707123-on-corpus-070).
+
+### The 205 items of corpus 0.11.0
+
+Corpus 0.11.0 added sheet metal with several bends (`sheet.bends`, `sheet.tray`, `sheet.bracket`) and text
+(`text.*`). 200 are must-build; five sheet parts have a flat too short for its bends and must be refused. Four
+programs have been run on them, 120 s to an item:
+
+| | SolidCraft 0.76.0 | MitCad 0.98.0 | FreeCAD 26.3 | Fusion 2707.1.23 |
+|---|---|---|---|---|
+| must-build items asked | 200 | 200 | 145 | 200 |
+| **built exactly** | 187 (93.5%) | 200 (100%) | 95 (65.5%) | 200 (100%) |
+| **gaps**: valid request refused | 0 | 0 | 0 | 0 |
+| a wrong body | 13 | 0 | 50 | 0 |
+| impossible parts refused | 5 of 5 | 5 of 5 | not asked | 5 of 5 |
+| designs right in every pose and scale | 133 of 146 | 146 of 146 | 57 of 91 | 146 of 146 |
+| area agrees, on exact results | 187 of 187 | 200 of 200 | 80 of 95 | 200 of 200 |
+| `sheet.bends` | 17 of 17 | 17 of 17 | not asked | 17 of 17 |
+| `sheet.tray` | 10 of 18 | 18 of 18 | not asked | 18 of 18 |
+| `sheet.bracket` | 15 of 20 | 20 of 20 | not asked | 20 of 20 |
+| `text.engrave` | 27 of 27 | 27 of 27 | 19 of 27 | 27 of 27 |
+| `text.emboss` | 24 of 24 | 24 of 24 | 15 of 24 | 24 of 24 |
+| `text.stencil` | 23 of 23 | 23 of 23 | 16 of 23 | 23 of 23 |
+| `text.solid` | 23 of 23 | 23 of 23 | 8 of 23 | 23 of 23 |
+| `text.plate` | 23 of 23 | 23 of 23 | 12 of 23 | 23 of 23 |
+| `text.drawn` | 25 of 25 | 25 of 25 | 25 of 25 | 25 of 25 |
+
+- **SolidCraft** misses 13 trays, boxes and brackets, all for one reason: where two neighbouring flanges fold
+  toward the same face, it widens both to close the corner between them. The recipe asks for flanges as wide as
+  their edges, so the parts come out 0.6% to 13.7% too heavy, and the flat pattern too large with them. On the
+  plain tray, each of its four corner reliefs, a 3 mm gap and all four flanges in one feature gave the same.
+  If it has a setting that leaves the corner open, the adapter has not found it.
+- **FreeCAD** has no sheet metal workbench of its own, so it is not asked for the 60 sheet items. Its ShapeString rounds the points
+  of the letters' outlines, which puts 50 texts off by 4 parts in a million to 1 in 1,000. The same letters
+  drawn as curves (`text.drawn`) it builds exactly.
+- **MitCad** took the font's file through `mitcad-cli run`; its MCP server takes no font file, and draws another
+  font, with a notice, when it does not know the one named.
+- **Fusion** took the font by name, added for the signed-in Windows session only.
+
+The SOLIDWORKS, CivilKit, FerroCAD and Claude 3D Builds files have no row for these items.
 
 ### The 102 items of corpus 0.10.0
 

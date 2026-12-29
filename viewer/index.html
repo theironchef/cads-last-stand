@@ -150,15 +150,18 @@ function polyline(outline, many) {
 function compile(root, centre, scale) {
   const lines = [], fns = [], outlines = new Map(); let id = 0;
   // a function for the distance to an outline drawn from its first point; copies share it
-  function outline(o, many = 14, open = false) {
+  function outline(o, many = o.some(p => p.length === 3) ? 5 : 14, open = false, near = "0.02") {
     const pts = polyline(o, many);
     if (open) pts.push(o[o.length - 1].slice(-1)[0].map(num));
     const at = pts[0].map(x => x / scale);
-    const rel = pts.map(p => "vec2(" + p.map((x, i) => f(x / scale - at[i])).join(",") + ")"), key = rel.join(";") + open;
+    const rel = pts.map(p => "vec2(" + p.map((x, i) => f(x / scale - at[i])).join(",") + ")"), key = rel.join(";") + open + near;
     if (!outlines.has(key)) {
       const name = "outline" + outlines.size;
       outlines.set(key, name);
-      fns.push("float " + name + "(vec2 p){ float d = 1e9, s = 1.0;\n" +
+      // away from the outline's box, the distance to the box is near enough for the ray march
+      const q = pts.map(p => p.map((x, i) => x / scale - at[i])), lo = [0, 1].map(i => Math.min(...q.map(p => p[i]))), hi = [0, 1].map(i => Math.max(...q.map(p => p[i])));
+      const far = "vec2 o = max(abs(p - vec2(" + lo.map((x, i) => f((x + hi[i]) / 2)).join(",") + ")) - vec2(" + lo.map((x, i) => f((hi[i] - x) / 2)).join(",") + "), 0.0); if (dot(o, o) > " + near + ") return length(o);\n";
+      fns.push("float " + name + "(vec2 p){ " + far + "  float d = 1e9, s = 1.0;\n" +
         rel.slice(0, open ? -1 : undefined).map((a, i) => "  side(p, " + a + ", " + rel[(i + 1) % rel.length] + ", d, s);").join("\n") + "\n  return s * sqrt(d); }");
     }
     return p => outlines.get(key) + "(" + p + " - vec2(" + at.map(f).join(",") + "))";
@@ -204,7 +207,7 @@ function compile(root, centre, scale) {
     if (k === "torus") return prim("sdTorus(" + point(A, b) + ", " + f(num(n[1]) / S) + ", " + f(num(n[2]) / S) + ")");
     if (k === "turn") { const q = point(A, b); return prim(outline(n[1], 40)("vec2(length(" + q + ".xy), " + q + ".z)")); }
     if (k === "prism" || k === "rim") {
-      const q = point(A, b), h = f(num(n[2]) / S), d = prim(outline(n[1])(q + ".xy"));
+      const q = point(A, b), h = f(num(n[2]) / S), d = prim(outline(n[1], undefined, false, k === "prism" ? "0.0004" : "0.02")(q + ".xy"));
       if (k === "prism") return prim("sdPrism(" + d + ", " + q + ".z, " + h + ")");
       return prim({ inset: "sdPrism(" + d + " + ", round: "sdRound(" + d + ", ", chamfer: "sdChamfer(" + d + ", ", flare: "sdFlare(" + d + ", " }[n[3]]
         + f(num(n[4]) / S) + ", " + q + ".z, " + h + ")");

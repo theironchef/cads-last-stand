@@ -337,6 +337,9 @@ def classify(n, c):
     if k == "prism":
         if hi[2] <= 0 or lo[2] >= n[2]:
             return OUT
+        x0, y0, x1, y1 = bezier.hull_box(n[1])
+        if hi[0] <= x0 or lo[0] >= x1 or hi[1] <= y0 or lo[1] >= y1:
+            return OUT
         w = bezier.side(n[1], lo[0], lo[1], hi[0], hi[1])
         return w if w != IN or (lo[2] >= 0 and hi[2] <= n[2]) else MIX
     if k == "turn":

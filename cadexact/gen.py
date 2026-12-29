@@ -13,11 +13,12 @@ from fractions import Fraction as Q
 from . import solid as S
 from .exact import q, enclose, decimal, parse
 from .families import FAMILIES
+from . import font
 from .depth import DEPTH
 from .fam_base import SC3
 from .item import (ACCEPT, TAU, REL, area_band, band, canonical, expected_block, item_id, measure, P)
 
-VERSION = "0.10.0"
+VERSION = "0.11.0"
 POSES = ["origin", "far", "turned", "turned+far"]
 # A rotation with exact decimal entries: about Z by the 3-4-5 angle, then about X by the
 # 7-24-25 angle.
@@ -242,7 +243,7 @@ def cores():
                 sc = Q(s)
                 kw = {}
                 for k, v in base.items():
-                    v = _num(v)
+                    v = v if k == "text" else _num(v)             # a text of digits stays a text
                     kw[k] = v * sc if (k in fam["lengths"] and isinstance(v, Q)) else v
                 try:
                     core = fam["make"](**kw)
@@ -357,6 +358,7 @@ def main(argv):
     lines, manifest = render(items)
     p_items = os.path.join(ROOT, "corpus", "items.jsonl")
     p_man = os.path.join(ROOT, "corpus", "manifest.json")
+    p_font = os.path.join(ROOT, "corpus", "fonts", "last-stand.ttf")
     if "--check" in argv:
         ok = True
         for path, text in ((p_items, lines), (p_man, manifest)):
@@ -364,9 +366,15 @@ def main(argv):
                 if f.read() != text:
                     print("stale: %s" % os.path.relpath(path, ROOT))
                     ok = False
+        with open(p_font, "rb") as f:
+            if f.read() != font.truetype():
+                print("stale: %s" % os.path.relpath(p_font, ROOT))
+                ok = False
         print("corpus is up to date" if ok else "run python -m cadexact.gen")
         return 0 if ok else 1
-    os.makedirs(os.path.dirname(p_items), exist_ok=True)
+    os.makedirs(os.path.dirname(p_font), exist_ok=True)
+    with open(p_font, "wb") as f:
+        f.write(font.truetype())
     for path, text in ((p_items, lines), (p_man, manifest)):
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)

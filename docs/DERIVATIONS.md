@@ -1394,6 +1394,41 @@ tests/test_floor.py measures each part's section across X by lines along Z (the 
 is w times it) and takes the flat pattern from it: the section's area over t is its
 middle line, moved by (K − 1/2) t a at each bend.
 
+### Several bends
+
+`cadexact/fam_bent.py`. A flat between two bends, H long from one outer sharp to the next, loses the
+setback (R + t) tan(a/2) of each. That holds whichever way either bend turns: the sharp lies on the face away
+from the bend, and the two faces of a flat are the same length between lines square to it. With F the
+area of the flats that are left, w a flange's width and the sums over the bends,
+
+    volume    = t F + Σ w a ((R + t)² − R²) / 2
+    flat area = F + Σ w a (R + K t)
+    skin      = 2 F + Σ w a (2R + t) + t (the length of the flats' cut edges) + Σ a ((R + t)² − R²)
+
+A hole of radius r square through a flat takes π r² t from the volume and π r² from the flat pattern, and
+changes the skin by 2 π r t − 2 π r². No flange touches another (checked on a second kernel, and by the
+sampled volume of the reference solids, which would show a shared part), each bend runs along a whole edge, and
+the notches of a tray are deeper than its bends' setbacks, so no relief is needed. The angles are
+90 degrees and those with tan(a/2) = 1/2, 3/4 and 2, whose sines and cosines are short decimals: so is every edge to pick.
+Volume and flat area do not tell a flange bent up from one bent down; the box does, and it is given.
+
+## Text
+
+`cadexact/font.py` draws a font of 35 letters, digits and marks out of straight lines and quadratic Bezier curves,
+and writes it as a TrueType file. The area inside a letter is a polygon's plus, for each round of size r at a right-angled corner,
+what the curve cuts off, r² / 6: rational. A text of area A and outline length U, with
+capitals c high (A and U scale by (c/700)² and c/700), pushed d into a block takes A d and adds U d of
+skin; its floor is as large as its mouth. Raised, the same with the sign turned. Cut right
+through, the block loses 2 A of skin as well, and each counter is left as a body of its own.
+
+**font.quadratic_length.** The length of a quadratic curve is ∫ |P'| over [0, 1] with P' linear in the parameter.
+The length of a vector that moves along a straight line is convex, so each cell's midpoint value is no more than its mean and its chord no
+less: midpoint rule ≤ length ≤ trapezoid rule. Both are summed over 2000 cells with integer square roots rounded down in the
+first and up in the second. Only the skin depends on it.
+
+text.drawn gives the same curves as cubics, (a, a + ⅔(c − a), b + ⅔(c − b), b) for the quadratic (a, c, b), which is the same curve
+point by point.
+
 ## File exchange
 
 io.iges and io.step_inch: the body that comes back is the body that went in: a holed
