@@ -1,13 +1,13 @@
 {
-  "core": 5238,
+  "core": 5328,
   "counts": {
     "class": {
       "convention": 182,
-      "degenerate": 697,
+      "degenerate": 698,
       "empty": 75,
       "invalid": 51,
       "nonmanifold": 205,
-      "regular": 8513,
+      "regular": 8614,
       "subtol": 2443
     },
     "family": {
@@ -91,10 +91,14 @@
       "feature.std_hole": 20,
       "frame.members": 21,
       "freeform.blend": 24,
+      "freeform.channel": 33,
       "freeform.cut": 32,
+      "freeform.dome": 25,
       "freeform.extrude": 27,
+      "freeform.loop": 15,
       "freeform.revolve": 25,
       "freeform.step": 25,
+      "freeform.sweep": 29,
       "helix.pitch": 20,
       "helix.spring": 20,
       "helix.thread": 20,
@@ -185,7 +189,7 @@
     },
     "label": {
       "application": 673,
-      "kernel": 10765,
+      "kernel": 10867,
       "modeler": 728
     },
     "subsystem": {
@@ -203,7 +207,7 @@
       "exchange": 171,
       "feature": 85,
       "frame": 21,
-      "freeform": 133,
+      "freeform": 235,
       "helix": 60,
       "history": 20,
       "interaction": 1204,
@@ -229,15 +233,15 @@
       "validation": 20
     }
   },
-  "items": 12166,
+  "items": 12268,
   "relative_allowance": "0.000000001",
-  "scored": 11984,
-  "sha256": "672720eb53525dff8d49cb1b02d37a2476167620876cff4495181baa911865cd",
+  "scored": 12086,
+  "sha256": "4f046edddc217936262f6ca9ee3a0ed755946a54b35c032f5569dbda434fa75d",
   "size_box_mm": "500000",
-  "tier_A": 9488,
+  "tier_A": 9590,
   "tier_B": 1434,
   "tier_P": 1074,
   "tolerance_mm": "0.00001",
-  "version": "0.9.0",
-  "weak": 1247
+  "version": "0.10.0",
+  "weak": 1248
 }

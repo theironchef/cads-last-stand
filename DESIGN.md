@@ -313,6 +313,9 @@ is shown to be wrong, never to match a program.
 | freeform | freeform.extrude, revolve | closed outlines of cubic and quintic Bezier curves, alone or with straight sides, smooth, with corners or bending inward, extruded to one or both sides and turned about an axis (a nose that reaches it, a vase, a tube, rings, part of a turn): free-form walls, the commonest free-form faces of real parts |
 | freeform | freeform.cut | such outlines as windows, pockets and bosses of a block; a window filled again by its plug (every wall coincident with a free-form wall), an island, a step, six pockets; a free-form body drilled, halved, cut out of a block, joined to its mirror image |
 | freeform | freeform.blend | a smooth outline's body hollowed, and its rim rounded or chamfered, at one end or both, and the mouth of a free-form hole rounded: offsets and blends with no simple surface of their own and an exact volume |
+| freeform | freeform.sweep, loop | a disc, a ring or a rectangle swept along a path of Bezier curves, open or closed on itself: rods, hoses, strips and gaskets whose skin curves in two directions, by an amount that changes all along it |
+| freeform | freeform.channel | such a sweep cut through a block from side to side, along its top as a slot or a groove, or joined to it as a bead |
+| freeform | freeform.dome | a free-form profile turned and worked: domes on a block, bowls in it, a throat through it, and a dome drilled, cut off, hollowed or mirrored |
 | exchange | freeform.step | fourteen of the bodies above written to STEP and read back |
 | part | part.plate, flange, housing | parts of 64 to 949 faces that carry many different features side by side (counterbores, countersinks, blind holes, pockets, bosses, ribs, standoffs, vents, ports, feet, patterned rings of holes), each built one step at a time: the right answer has to last to the end of a long history |
 | angled | angle.hole, blind, boss | holes and round bosses on an axis that leans 4 to 53 degrees from the face they are on: right through, flat-bottomed, counterbored on the slant, and bosses with a hole down their own axis |
@@ -357,6 +360,11 @@ what they are. About one part in eight has a flat face at an angle to its main o
 about one in seven has rounds of two or more radii, a third of those of four or more. The angled
 subsystem is for the first; the blend.mixed families are for the second.
 
+Corpus 0.10.0 is for faces that curve in two directions and are no sphere, torus or round:
+between a fifth and a third of the free-form faces in those parts. Sweeps along free-form paths and turned
+free-form profiles have exact answers. Smooth lofts, and patches filled in between given edges, do not: every
+program shapes them by a rule of its own, so there is no one right volume to ask for, and they stay out.
+
 Not yet covered, with the exact answer each would use: a helix with a profile out of the
 plane through the axis (a thread cut square to the helix, not Pappus); spline-radius
 blends (no closed form in general: orbit and symmetry relations only); file formats other
@@ -397,6 +405,7 @@ take a control net by their own commands.
 | the shortest distance between two bodies | hand derivation only | unverified here |
 | volume, area and face count of the 140 designs of the freeform and part subsystems | each recipe built once with Open CASCADE 8.0, run by hand when the families were written, not in CI: volume and area to 1 part in 10⁶ but on the hollowed, rounded and chamfered free-form walls, whose surfaces it approximates (to 6 parts in 10⁴ for the chamfers, 2 in 10⁵ for the rest); and by a second method in tests/test_freeform.py and tests/test_part.py, in CI | numerical |
 | volume, area and picks of the 155 designs of the angled subsystem and the blend.mixed families | each recipe built once with Open CASCADE 8.0, run by hand when the families were written, not in CI: volume and area to 1 part in 10⁹; and by a second method in tests/test_angle.py and tests/test_mixed.py, in CI | numerical |
+| volume and area of the 60 designs of freeform.sweep, loop, channel and dome | each recipe built once with Open CASCADE 8.0, run by hand when the families were written, not in CI: volume to 1 part in 10⁶, area to 1 in 10⁸; and by a second method in tests/test_curved.py, to 1 part in 10⁹, in CI | numerical |
 | other area and centre-of-mass closed forms | hand derivation only | unverified here; secondary measures |
 | the recipe denotes the reference solid | reading; then every program that builds it | by agreement |
 | each adapter builds a recipe with the program's own commands at the settings they start with, and refuses no size or setting for the program | reading the adapters against the rules in adapters/README.md; what an adapter still composes or does otherwise is listed there under Known limits, the FreeCAD entries measured in FreeCAD 26.3 | by reading; the rows of a step listed there test the calls it names |

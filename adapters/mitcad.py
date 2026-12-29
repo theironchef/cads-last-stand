@@ -1022,6 +1022,10 @@ def _chain_entities(chain, point, nid, ents):
         if seg["kind"] == "line":
             ents.append({"id": cid, "type": "line", "start": cur, "end": nxt})
             t = [to[0] - at[0], to[1] - at[1]]
+        elif seg["kind"] == "bezier":           # by its control points, as in an outline
+            uv = [[F(u), F(v)] for u, v in seg["control"]]
+            ents.append({"id": cid, "type": "spline", "degree": len(uv) + 1, "control": [cur] + [point(*p) for p in uv] + [nxt]})
+            t = [uv[0][0] - at[0], uv[0][1] - at[1]]
         else:
             cc = [F(seg["center"][0]), F(seg["center"][1])]
             c = point(*cc)

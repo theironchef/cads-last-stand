@@ -55,6 +55,8 @@ def compile_node(n):
         return ("prism", bezier.polyline(n[1], 64), float(n[2]))
     if k == "turn":
         return ("turn", bezier.polyline(n[1], 64))
+    if k in ("tube", "band"):
+        return (k, bezier.polyline(n[1], 48)) + tuple(float(x) for x in n[2:])
     if k == "rim":
         return ("rim", bezier.polyline(n[1], 48), float(n[2]), n[3], float(n[4]))
     if k in ("union", "inter"):
@@ -192,11 +194,15 @@ def chord(n, o, d):
         if s is None:
             return []
         return _clip(bezier.crossings(n[1], (o[0], o[1]), (d[0], d[1])), s[0], s[1])
-    if k in ("turn", "rim"):
+    if k in ("turn", "rim", "tube", "band"):
         if abs(d[0]) > 1e-12 or abs(d[1]) > 1e-12:
             raise ValueError("a %s is only integrated along Z" % k)
         if k == "turn":
             z = bezier.crossings(n[1], (sqrt(o[0] * o[0] + o[1] * o[1]), 0.0), (0.0, 1.0))
+        elif k in ("tube", "band"):
+            off = abs(bezier.depth(n[1], o[0], o[1]))
+            up = (sqrt(max(n[2] ** 2 - off * off, 0.0)) if k == "tube" else n[3] / 2 if off < n[2] / 2 else 0.0)
+            z = [(-up, up)] if up else []
         else:
             top = _rim_top(n, bezier.depth(n[1], o[0], o[1]))
             z = [top] if top else []

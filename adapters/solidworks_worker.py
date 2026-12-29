@@ -1490,6 +1490,8 @@ def path_sketch(m, path):
         if seg["kind"] == "line":
             s = sk.line(on(fr, at), on(fr, to))
             t = [to[0] - at[0], to[1] - at[1]]
+        elif seg["kind"] == "bezier":
+            raise Unsupported("a path with a Bezier curve")
         else:
             c = P(seg["center"])
             right = seg["turn"] == "right"

@@ -409,6 +409,8 @@ class Part:
         segs = path["segments"]
         for i, g in enumerate(segs):
             to = vec(g["to"])
+            if g["kind"] == "bezier":
+                raise Unsupported("a path with a Bezier curve")
             if g["kind"] == "arc":
                 if i == 0 or i == len(segs) - 1 or segs[i - 1]["kind"] != "line" or segs[i + 1]["kind"] != "line":
                     raise Unsupported("a path whose arcs do not each lie between two lines")

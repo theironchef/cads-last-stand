@@ -22,6 +22,11 @@ Primitives, all in their own frame:
                                a hole's mouth), "inset" (only what is r or more from the wall)
   ("turn", outline)            the outline in the half plane (distance from Z, z), turned
                                all the way about Z
+  ("tube", path, r)            the points within r of a path in the plane z = 0
+  ("band", path, w, h)         the points of -h/2 <= z <= h/2 whose distance from the path,
+                               seen along Z, is w/2 or less
+A path is a chain of pieces like an outline's, open or closed. An open one's tube and band
+have round ends; swept() cuts them square.
 An outline (cadexact/bezier.py) is a tuple of pieces run counter-clockwise, each a tuple of
 control points: two for a line, four for a cubic Bezier curve, six for a quintic one.
 Operations:
@@ -148,6 +153,26 @@ def turn(outline):
     return ("turn", bezier.freeze(outline))
 
 
+def swept(path, section):
+    """The section ("disc", r) or ("rect", w, h) carried along a path in the plane z = 0, square
+    to it all the way: the tube or the band, less what an open path's round ends add. Right only
+    for a path that bends less tightly than the section is wide and keeps clear of itself."""
+    path = bezier.freeze(path)
+    size = tuple(Q(x) for x in section[1:])
+    if section[0] == "disc":
+        node, end = ("tube", path) + size, lambda p: sphere(size[0], (*p, 0))
+    else:
+        w, h = size
+        node, end = ("band", path, w, h), lambda p: cyl(w / 2, h, base=(*p, -h / 2))
+    a, b = path[0][0], path[-1][-1]
+    if a == b:
+        return node
+    da = tuple(v - u for u, v in zip(a, path[0][1]))
+    db = tuple(v - u for u, v in zip(path[-1][-2], b))
+    return diff(node, union(inter(end(a), half((*da, 0), da[0] * a[0] + da[1] * a[1])),
+                            inter(end(b), half((-db[0], -db[1], 0), -db[0] * b[0] - db[1] * b[1]))))
+
+
 def union(*a):
     return ("union", list(a))
 
@@ -188,6 +213,10 @@ def bbox(n):
         x0, y0, x1, y1 = bezier.hull_box(n[1])
         g = n[4] if k == "rim" and n[3] == "flare" else 0
         return (x0 - g, y0 - g, Q(0)), (x1 + g, y1 + g, n[2])
+    if k in ("tube", "band"):
+        x0, y0, x1, y1 = bezier.hull_box(n[1])
+        g, z = (n[2], n[2]) if k == "tube" else (n[2] / 2, n[3] / 2)
+        return (x0 - g, y0 - g, -z), (x1 + g, y1 + g, z)
     if k == "turn":
         x0, y0, x1, y1 = bezier.hull_box(n[1])
         return (-x1, -x1, y0), (x1, x1, y1)
@@ -316,6 +345,14 @@ def classify(n, c):
         return bezier.side(n[1], _sqrt_bounds(ax + ay)[0], lo[2], _sqrt_bounds(bx + by)[1], hi[2])
     if k == "rim":
         return _rim(n, lo, hi)
+    if k in ("tube", "band"):
+        near2, far2 = bezier.distance2(n[1], lo[0], lo[1], hi[0], hi[1])
+        zmn, zmx = _sq_range(lo[2], hi[2])
+        if k == "tube":
+            r2 = n[2] * n[2]
+            return IN if far2 + zmx <= r2 else OUT if near2 + zmn >= r2 else MIX
+        r2, h2 = n[2] * n[2] / 4, n[3] * n[3] / 4
+        return IN if far2 <= r2 and zmx <= h2 else OUT if near2 >= r2 or zmn >= h2 else MIX
     if k == "union":
         res = OUT
         for ch in n[1]:
@@ -497,6 +534,8 @@ def from_json(j):
         return ("half", fv(j[1]), f(j[2]))
     if k == "rbox":
         return ("rbox", fv(j[1]), fv(j[2]), f(j[3]))
+    if k in ("tube", "band"):
+        return (k, tuple(tuple(fv(p) for p in piece) for piece in j[1])) + tuple(f(x) for x in j[2:])
     if k in ("prism", "rim", "turn"):
         o = tuple(tuple(fv(p) for p in piece) for piece in j[1])
         return (k, o) if k == "turn" else (k, o, f(j[2])) if k == "prism" else (k, o, f(j[2]), j[3], f(j[4]))

@@ -183,6 +183,31 @@ def x_moment_of_length(piece):
     return q(_pint(_pmul([p[0] for p in piece], _speed(piece))))
 
 
+def least_radius(path):
+    """A lower bound on the radius of curvature along a path of lines and curves, whichever way
+    it bends, within about a hundredth of the least: |P'|^3 / |P' x P''|, each held between the
+    least and the greatest of its Bernstein coefficients on every 32nd part of a curve. None for
+    a path that is straight all along."""
+    best = None
+    for piece in path:
+        if len(piece) == 2:
+            continue
+        bits = [piece]
+        for _ in range(5):
+            bits = [h for b in bits for h in halve(b)]
+        for b in bits:
+            _, _, dx, dy = _xy(b)
+            m = len(dx) - 1
+            ddx, ddy = [m * (v - u) for u, v in zip(dx, dx[1:])], [m * (v - u) for u, v in zip(dy, dy[1:])]
+            turn = max(abs(u - v) for u, v in zip(_pmul(dx, ddy), _pmul(dy, ddx)))
+            slow = min(_speed(b))
+            if slow <= 0:
+                raise ValueError("the curve all but stops")
+            if turn and (best is None or slow ** 3 / turn < best):
+                best = slow ** 3 / turn
+    return best
+
+
 # --- where a rectangle lies ------------------------------------------------------------------
 
 @lru_cache(maxsize=None)
