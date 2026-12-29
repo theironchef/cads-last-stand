@@ -13,7 +13,7 @@ builds exactly right, averaged so that every kind of work counts the same. 100% 
 
 | program | corpus | Last Stand score |
 |---|---|---|
-| SolidCraft 0.75.0 | 0.10.0 | 97.5% |
+| SolidCraft 0.76.0 | 0.10.0 | 97.6% |
 | MitCad 0.97.0 | 0.10.0 | 96.1% |
 | FreeCAD 26.3 | 0.10.0 | 87.8% |
 | Fusion 2707.1.23 | 0.10.0 | 97.8% |
