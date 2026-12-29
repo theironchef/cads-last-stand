@@ -198,6 +198,11 @@ them, 120 s to an item:
 SolidCraft 0.75.0's 20 `blend.full_round` rows are new too: the adapter used to skip them, and
 all 20 are exact.
 
+SolidCraft 0.76.0's file has answers to 81 items its adapter used to skip, though the program
+had commands for them: all 20 each of `query.section`, `query.distance`, `check.short_edges` and
+`io.iges`, and the undercut item of `query.analysis`. All 81 are exact, and the score went from
+97.6% to 97.8% with no other row changed. Earlier SolidCraft files still show the 81 as skipped.
+
 The SOLIDWORKS, CivilKit, FerroCAD and Claude 3D Builds files have no row for the new items, so
 their scores are still those on corpus 0.7.0.
 

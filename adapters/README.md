@@ -373,6 +373,13 @@ and its GUI where a command's own settings are named).
 - The Fusion adapter builds a chamfer of two distances, or of a distance and an angle,
   unflipped and, where the distance does not land on the picked face or the feature fails,
   puts the body back and builds it again flipped; untested here.
+- SolidCraft's `undercut` is read from its machining check (`inspect.machinability`) with a
+  tool from each end of the pull, whose undercuts are the faces neither tool reaches; its
+  draft analysis only colours faces. The check judges flat and cylindrical faces only, and
+  the adapter gives no answer where a face was left unjudged. Its `short_edges` is read from
+  `inspect.check_body`, which lists at most 200 findings and gives the number of them all:
+  past 200 the adapter reports that number if every listed finding is a short edge, and no
+  answer otherwise.
 - FreeCAD has no command for these, and its adapter composes them: `sheet_trim` is a
   `generalFuse` of the sheet with each tool's surface made larger than the sheet,
   keeping the piece at the recipe's point, and the adapter refuses where the fuse does
