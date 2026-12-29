@@ -16,10 +16,11 @@ python -m cadexact.history results/mitcad-*.jsonl
 python -m cadexact.history results/freecad-*.jsonl
 ```
 
-SolidCraft 0.75.0, MitCad 0.97.0, FreeCAD 26.3 and Fusion 2707.1.23 also have a row for each of the 504 items
-corpus 0.9.0 added and the 193 corpus 0.8.0 added, each set run on its own; they have a section each
-([0.9.0](#the-504-items-of-corpus-090), [0.8.0](#the-193-items-of-corpus-080)). Neither version removed
-or changed an earlier item, and every other figure on this page is from before both.
+SolidCraft 0.75.0, MitCad 0.97.0, FreeCAD 26.3 and Fusion 2707.1.23 also have a row for each of the 102 items
+corpus 0.10.0 added, the 504 corpus 0.9.0 added and the 193 corpus 0.8.0 added, each set run on its own; they
+have a section each ([0.10.0](#the-102-items-of-corpus-0100), [0.9.0](#the-504-items-of-corpus-090),
+[0.8.0](#the-193-items-of-corpus-080)). None of the three versions removed
+or changed an earlier item, and every other figure on this page is from before them.
 
 Before that, the files were recorded on three versions of the corpus. SolidCraft 0.68.0, 0.67.1, 0.66.0
 and 0.65.0, MitCad 0.93.0, 0.91.0 and 0.85.0 and FreeCAD 26.3 were run on the whole of
@@ -47,6 +48,41 @@ for each of the five programs run on them:
 [FreeCAD 26.3](#freecad-263-on-corpus-070),
 [SOLIDWORKS 2027 SP0.0](#solidworks-2027-sp00-on-corpus-070) and
 [Fusion 2707.1.23](#fusion-2707123-on-corpus-070).
+
+### The 102 items of corpus 0.10.0
+
+Corpus 0.10.0 added surfaces that curve in two directions: sections swept along free-form paths
+(`freeform.sweep`, `freeform.loop`), the same cut into or joined to a block (`freeform.channel`), and free-form
+profiles turned and worked (`freeform.dome`). All are must-build. Four programs have been run on them, 120 s
+to an item:
+
+| | SolidCraft 0.75.0 | MitCad 0.97.0 | FreeCAD 26.3 | Fusion 2707.1.23 |
+|---|---|---|---|---|
+| must-build items asked | 102 | 102 | 102 | 102 |
+| **built exactly** | 98 (96.1%) | 101 (99.0%) | 97 (95.1%) | 90 (88.2%) |
+| **gaps**: valid request refused | 2 | 0 | 0 | 0 |
+| a wrong body | 2 | 1 | 5 | 12 |
+| designs right in every pose and scale | 56 of 60 | 59 of 60 | 55 of 60 | 49 of 60 |
+| area agrees, on exact results | 98 of 98 | 101 of 101 | 94 of 97 | 88 of 90 |
+| `freeform.sweep` | 28 of 29 | 28 of 29 | 26 of 29 | 29 of 29 |
+| `freeform.loop` | 13 of 15 | 15 of 15 | 15 of 15 | 15 of 15 |
+| `freeform.channel` | 32 of 33 | 33 of 33 | 31 of 33 | 25 of 33 |
+| `freeform.dome` | 25 of 25 | 25 of 25 | 25 of 25 | 21 of 25 |
+
+- **SolidCraft** refuses the two thickest discs swept along the one quintic path (radius 12 and 8, where the
+  path bends no tighter than 13.5): "SMLib's check refuses the result". Its two wrong bodies are closed loops at a thousand
+  times size, off by 1 part in 100 million.
+- **MitCad** misses one: a rectangle 4 across and 20 high swept along an S, off by 1 part in 100,000. FreeCAD misses
+  the same item by the same amount. Its volume is section times length, 80 × 56 = 4480, and an Open CASCADE 8.0 sweep
+  at a tighter tolerance gives that.
+- **FreeCAD** is off by 0.5% to 5% on all three items with the quintic path, whose bend changes side half way. Its adapter leaves
+  the sweep's Frenet setting on, as the program starts it; whether that is the cause has not been looked into. Its other miss is a bead at a
+  thousand times size, off by 4 parts in 10 million.
+- **Fusion** builds every plain sweep and loop, and misses 8 of the 33 cut into or joined to a block (by 7 parts in a
+  billion to 3 in 100,000) and four of the domes and bowls that are drilled or cut off (up to 2 in 10,000). Each is one body it calls valid.
+- **SolidCraft**'s adapter names a path's splines as SolidCraft does (s1, s2, ...), since its command takes no name for them.
+
+The SOLIDWORKS, CivilKit, FerroCAD and Claude 3D Builds files have no row for these items.
 
 ### The 504 items of corpus 0.9.0
 
