@@ -893,6 +893,12 @@ class Build:
                     b = start_pt
                 c = sk.sketchCurves.sketchLines.addByTwoPoints(a, b)
                 t = [float(to[0] - at[0]), float(to[1] - at[1])]
+            elif seg["kind"] == "bezier":
+                b = model_to_sketch(sk, on(fr, to[0], to[1]))
+                if start_pt is not None and to == [D(c) for c in path["start"]]:
+                    b = start_pt
+                c = control_spline(sk, a, [model_to_sketch(sk, on(fr, *p)) for p in seg["control"]], b)
+                t = [float(D(seg["control"][0][i]) - at[i]) for i in (0, 1)]
             else:
                 cc = [float(D(c)) for c in seg["center"]]
                 left = seg["turn"] == "left"
@@ -2028,10 +2034,21 @@ def draw(sk, fr, prof):
         raise Unsupported("a %s profile" % kind)
 
 
+def control_spline(sk, a, inner, b):
+    """A Bezier curve: Fusion's control point spline, which it offers in degrees 3 and 5, with
+    one more control point than its degree."""
+    degrees = {3: adsk.fusion.SplineDegrees.SplineDegreeThree, 5: adsk.fusion.SplineDegrees.SplineDegreeFive}
+    if len(inner) + 1 not in degrees:
+        raise Unsupported("a Bezier curve of degree %d" % (len(inner) + 1))
+    made = sk.sketchCurves.sketchControlPointSplines.add([a] + inner + [b], degrees[len(inner) + 1])
+    if made is None:
+        raise Refused("Fusion made no control point spline")
+    return made
+
+
 def outline(sk, fr, prof):
     """Lines and Bezier curves end to end, each starting on the end point of the one before and
-    the last one ending on the first one's start: Fusion's control point spline, which it
-    offers in degrees 3 and 5, with one more control point than its degree is a Bezier curve."""
+    the last one ending on the first one's start."""
     curves, segs = sk.sketchCurves, prof["segments"]
     first = at = model_to_sketch(sk, on(fr, *prof["start"]))
     for k, seg in enumerate(segs):
@@ -2040,13 +2057,7 @@ def outline(sk, fr, prof):
             made = curves.sketchLines.addByTwoPoints(at, to)
             a, b = made.startSketchPoint, made.endSketchPoint
         elif seg["kind"] == "bezier":
-            inner = [model_to_sketch(sk, on(fr, *p)) for p in seg["control"]]
-            degrees = {3: adsk.fusion.SplineDegrees.SplineDegreeThree, 5: adsk.fusion.SplineDegrees.SplineDegreeFive}
-            if len(inner) + 1 not in degrees:
-                raise Unsupported("a Bezier curve of degree %d" % (len(inner) + 1))
-            made = curves.sketchControlPointSplines.add([at] + inner + [to], degrees[len(inner) + 1])
-            if made is None:
-                raise Refused("Fusion made no control point spline")
+            made = control_spline(sk, at, [model_to_sketch(sk, on(fr, *p)) for p in seg["control"]], to)
             a, b = made.startSketchPoint, made.endSketchPoint
         else:
             raise Unsupported("a %s in an outline" % seg["kind"])

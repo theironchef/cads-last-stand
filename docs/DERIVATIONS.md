@@ -728,6 +728,30 @@ they have no simple form; the band is the same as for every other item. Checked 
 tests/test_freeform.py from the recipe's control points alone: Gauss quadrature of the curves, and
 outlines moved point by point along their normals.
 
+## Curved in two directions
+
+`cadexact/fam_curved.py` carries sections along paths of the curves above, and turns profiles of them.
+
+**Swept.** At the point s along a path in a plane, with n the normal to the left, a point of the section is
+P(s) + x n + z e. The derivative along s is (1 − κ x) T, so the volume is ∫∬ (1 − κ x) dA ds = A L − (∫ κ ds)(∫ x dA), and
+the second part is zero because the path goes through the section's centroid. The skin is ∫∮ (1 − κ x) dl ds =
+U L with U the section's perimeter, as every section here is its own image under x → −x. Both need 1 − κ x > 0:
+the generator refuses a path whose least radius of curvature does not pass the section's reach (a proven lower
+bound, from Bernstein coefficients), and tests/test_curved.py checks that no path comes back to within a section's
+width of itself. L is rational. An open path has two flat ends, 2 A; a closed one none.
+
+- **freeform.channel**: a bore from side to side takes A L and opens two mouths: U L − 2 A more skin. A groove or a bead has its path in the block's
+  top, so half the section counts: A L / 2, and by the mirror symmetry in that plane U L / 2 of
+  skin in place of a strip as wide as the section, w L (the strip's edges are at ± w / 2, and their κ x terms cancel).
+  Its ends add two halves, A; a slot open at both sides loses them instead.
+- **freeform.dome**: a profile turned is Pappus's theorem, as above. Where a hole or a flat cut meets
+  the free-form surface it does so at the curve's middle parameter: de Casteljau's cut gives the two parts control points of their own, so
+  what is left is again a turned outline of lines and one such curve.
+
+Turned or swept, the surfaces are no simple ones, and most programs hold the swept ones as splines fitted to a
+tolerance. The band is the same as for every other item. The second method, in CI, integrates the
+skin as a surface of two parameters, with nothing said about the path's length or how it bends.
+
 ## Large parts
 
 part.plate, part.flange and part.housing (`cadexact/fam_part.py`) are sums. Every feature

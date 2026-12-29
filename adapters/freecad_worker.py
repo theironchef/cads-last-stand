@@ -962,6 +962,12 @@ def sweep(st):
         if seg["kind"] == "line":
             edges.append(Part.makeLine(on(fr, at), on(fr, to)))
             tangent = [to[0] - at[0], to[1] - at[1]]
+        elif seg["kind"] == "bezier":            # by its control points, as in an outline
+            pts = [at] + [[F(c) for c in p] for p in seg["control"]] + [to]
+            curve = Part.BezierCurve()
+            curve.setPoles([on(fr, p) for p in pts])
+            edges.append(curve.toShape())
+            tangent = [pts[1][0] - at[0], pts[1][1] - at[1]]
         else:
             c = [F(x) for x in seg["center"]]
             right = seg["turn"] == "right"

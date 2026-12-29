@@ -110,7 +110,9 @@ point i to point i + 1, the last back to the first) and what its sides must sati
 they are drawn until every constraint holds; a set of constraints it cannot satisfy is a
 refusal, never a profile extruded unsolved. A sweep's **path** starts at `start` in its plane and is a list of
 `{"kind": "line", "to"}` and `{"kind": "arc", "center", "to", "turn"}` (`left` is
-counter-clockwise seen from the normal's side); consecutive pieces meet tangent. Its
+counter-clockwise seen from the normal's side) and `{"kind": "bezier", "control", "to"}`, the
+curve on its control points that an outline has (below); consecutive pieces meet tangent, and the
+last may end at `start`, which closes the path. A `bezier` piece is drawn as in an outline, or recorded `unsupported`. Its
 **section** is `{"kind": "disc", "r"}`, `{"kind": "ring", "r", "t"}` (outer radius and
 wall) or `{"kind": "rect", "w", "h"}` (`w` in the path's plane, `h` along its normal).
 `{"kind": "outline", "start", "segments"}` is a closed chain of pieces run counter-clockwise,

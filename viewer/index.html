@@ -103,9 +103,13 @@ function bounds(n, R, t) {
   if (k === "sphere") { const r = num(n[1]); return hull([-r, -r, -r], [r, r, r]); }
   if (k === "torus") { const a = num(n[1]) + num(n[2]), r = num(n[2]); return hull([-a, -a, -r], [a, a, r]); }
   if (k === "rbox") { const r = num(n[3]); return hull(vec(n[1]).map(x => x - r), vec(n[2]).map(x => x + r)); }
-  if (k === "prism" || k === "rim" || k === "turn") {
+  if (k === "prism" || k === "rim" || k === "turn" || k === "tube" || k === "band") {
     const pts = n[1].flat().map(p => p.map(num)), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    if (k === "tube" || k === "band") {
+      const g = num(n[2]) / (k === "tube" ? 1 : 2), z = k === "tube" ? g : num(n[3]) / 2;
+      return hull([x0 - g, y0 - g, -z], [x1 + g, y1 + g, z]);
+    }
     if (k === "turn") return hull([-x1, -x1, y0], [x1, x1, y1]);
     const g = n[3] === "flare" ? num(n[4]) : 0;
     return hull([x0 - g, y0 - g, 0], [x1 + g, y1 + g, num(n[2])]);
@@ -146,14 +150,16 @@ function polyline(outline, many) {
 function compile(root, centre, scale) {
   const lines = [], fns = [], outlines = new Map(); let id = 0;
   // a function for the distance to an outline drawn from its first point; copies share it
-  function outline(o, many = 14) {
-    const pts = polyline(o, many), at = pts[0].map(x => x / scale);
-    const rel = pts.map(p => "vec2(" + p.map((x, i) => f(x / scale - at[i])).join(",") + ")"), key = rel.join(";");
+  function outline(o, many = 14, open = false) {
+    const pts = polyline(o, many);
+    if (open) pts.push(o[o.length - 1].slice(-1)[0].map(num));
+    const at = pts[0].map(x => x / scale);
+    const rel = pts.map(p => "vec2(" + p.map((x, i) => f(x / scale - at[i])).join(",") + ")"), key = rel.join(";") + open;
     if (!outlines.has(key)) {
       const name = "outline" + outlines.size;
       outlines.set(key, name);
       fns.push("float " + name + "(vec2 p){ float d = 1e9, s = 1.0;\n" +
-        rel.map((a, i) => "  side(p, " + a + ", " + rel[(i + 1) % rel.length] + ", d, s);").join("\n") + "\n  return s * sqrt(d); }");
+        rel.slice(0, open ? -1 : undefined).map((a, i) => "  side(p, " + a + ", " + rel[(i + 1) % rel.length] + ", d, s);").join("\n") + "\n  return s * sqrt(d); }");
     }
     return p => outlines.get(key) + "(" + p + " - vec2(" + at.map(f).join(",") + "))";
   }
@@ -202,6 +208,14 @@ function compile(root, centre, scale) {
       if (k === "prism") return prim("sdPrism(" + d + ", " + q + ".z, " + h + ")");
       return prim({ inset: "sdPrism(" + d + " + ", round: "sdRound(" + d + ", ", chamfer: "sdChamfer(" + d + ", ", flare: "sdFlare(" + d + ", " }[n[3]]
         + f(num(n[4]) / S) + ", " + q + ".z, " + h + ")");
+    }
+    if (k === "tube" || k === "band") {
+      // the distance to the path seen along Z; an open path has no inside, so its sign is dropped
+      const o = n[1], ends = [o[0][0], o[o.length - 1].slice(-1)[0]].map(p => p.map(num));
+      const q = point(A, b), d = prim("abs(" + outline(o, 14, ends[0][0] !== ends[1][0] || ends[0][1] !== ends[1][1])(q + ".xy") + ")");
+      if (k === "tube") return prim("length(vec2(" + d + ", " + q + ".z)) - " + f(num(n[2]) / S));
+      const h = num(n[3]) / S;
+      return prim("sdPrism(" + d + " - " + f(num(n[2]) / 2 / S) + ", " + q + ".z + " + f(h / 2) + ", " + f(h) + ")");
     }
     if (k === "half") {
       const nn = vec(n[1]), d = num(n[2]) / S;

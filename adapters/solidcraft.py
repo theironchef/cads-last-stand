@@ -202,6 +202,10 @@ def _sweep(st, k):
         if seg["kind"] == "line":
             cmds.append(("sketch.line", {"points": [at, to], "ids": [cid]}))
             tangent = [to[0] - at[0], to[1] - at[1]]
+        elif seg["kind"] == "bezier":           # by its control points, as in an outline
+            pts = [at] + [[F(u), F(v)] for u, v in seg["control"]] + [to]
+            cmds.append(("sketch.spline.control_point", {"points": pts, "degree": len(pts) - 1, "id": cid}))
+            tangent = [pts[1][0] - at[0], pts[1][1] - at[1]]
         else:
             c = [F(seg["center"][0]), F(seg["center"][1])]
             right = seg["turn"] == "right"

@@ -16,7 +16,9 @@ from cadexact import judge
 from cadexact import solid as S
 from tests import independent as I
 
-ITEMS = [i for i in judge.load_items().values() if i["subsystem"] == "freeform"]
+# the sweeps draw paths and no outline: tests/test_curved.py
+SWEPT = ("freeform.sweep", "freeform.loop", "freeform.channel")
+ITEMS = [i for i in judge.load_items().values() if i["subsystem"] == "freeform" and i["family"] not in SWEPT]
 NODES = list(zip(*I.gauss_legendre(12)))
 
 
