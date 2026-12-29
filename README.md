@@ -13,10 +13,10 @@ builds exactly right, averaged so that every kind of work counts the same. 100% 
 
 | program | corpus | Last Stand score |
 |---|---|---|
-| SolidCraft 0.76.0 | 0.10.0 | 97.6% |
-| MitCad 0.98.0 | 0.10.0 | 96.0% |
-| FreeCAD 26.3 | 0.10.0 | 87.8% |
-| Fusion 2707.1.23 | 0.10.0 | 97.8% |
+| SolidCraft 0.76.0 | 0.11.0 | 97.1% |
+| MitCad 0.98.0 | 0.11.0 | 96.2% |
+| FreeCAD 26.3 | 0.11.0 | 87.1% |
+| Fusion 2707.1.23 | 0.11.0 | 97.8% |
 | SOLIDWORKS 2027 SP0.0 | 0.7.0 | 94.7% |
 | CivilKit kernel 0.8.56 | 0.7.0 | 95.6% |
 | FerroCAD 0.1.7 | 0.7.0 | 93.2% |
