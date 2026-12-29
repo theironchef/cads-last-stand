@@ -293,6 +293,8 @@ is shown to be wrong, never to match a program.
 | configuration | config.table | one model with a table of two size rows (block size, hole radius), each row made active, and one row left for the other: each must be the part built directly at that row's sizes |
 | sketch | sketch.constrained | a profile given by side lengths, equal sides, right angles and parallels from a rough start, solved by the program's sketch solver and extruded: a 3-4-5 triangle, a square, a right trapezoid; side lengths no triangle has must be refused |
 | sheet | sheet.flange | a sheet with a flange bent from an edge at 90 degrees, at the 3-4-5 angle and at its supplement, and a channel of two flanges: the folded volume (flat parts and ring sectors) and the flat pattern's area (`flat_area`, bend allowance a (R + K t)); a flange shorter than its setback must be refused |
+| sheet | sheet.bends | a strip bent one to eight times, each flange from the far edge of the last, toward either face: Z, hat, lipped channel, rail, stairs, waves, purlin and sigma sections; the folded volume and the flat pattern's area; three with a flat shorter than its bends' setbacks, to be refused |
+| sheet | sheet.tray, bracket | a notched rectangle folded along two to four sides into trays, covers and boxes, plain or rimmed, up to twelve bends (two to be refused); brackets, rails and boxes with 2 to 24 holes cut through their flats after folding, which the flat pattern has to show |
 | exchange | io.iges, step_inch, mesh | a holed block and a torus through IGES and through STEP written in inches; a holed block and a cylinder exported as STL at a chord of 0.01, judged on watertightness and a volume band proven from the chord |
 | state | state.undo | a block, a hole and a round, then one step undone, two undone and one redone, or the model saved in the native format and reopened: exactly the part the steps in force build |
 | many | many.features | 1,000 holes cut one step at a time, a 50 x 50 pattern of holes, 200 edges rounded in one step, and seventeen more parts (up to 10,000 holes in one pattern, 2,400 cut one by one, blind holes, pockets, slots, studs, pins, 1,024 edges rounded in one step, a disc for a plate): elementary answers, the count is the test, and each sum is done again from the steps; a timeout reads as a hang |
@@ -323,6 +325,8 @@ is shown to be wrong, never to match a program.
 | angled | angle.face | a block with an edge cut away to a slanted face, and a hole, counterbore, boss or drilled boss square to that face |
 | angled | angle.cross, ring | two slanted holes of one radius crossing in an X (a slanted Steinmetz solid shared), and a slanted hole patterned round a disc, which has to turn the hole's direction with it |
 | blend | blend.mixed_edges, mixed_block, mixed_shaft, mixed_pocket, mixed_pad | rounds of up to six radii in one part, a step each: vertical edges at four radii, then loops run over them at others (a torus of another size at every corner); a stepped shaft with five; pockets and pads with their foot, rim and corners all different |
+| text | text.engrave, emboss, stencil, solid, plate | the program's own text command with the corpus's own font file: words, part numbers and the whole alphabet cut into a face, raised on it, cut right through (every counter falls out as a loose piece), standing alone, and on name plates (in a recess, level with its rim or not, on both faces, in two lines, filled again, cut in two) |
+| text | text.drawn | the same letters given as sketch curves, all in one profile with the counters as holes |
 | validation | refuse.input | input checking: the program must say no |
 
 Every item also carries a **label**, the part of a program it loads: `kernel` (geometry
@@ -365,6 +369,10 @@ between a fifth and a third of the free-form faces in those parts. Sweeps along 
 free-form profiles have exact answers. Smooth lofts, and patches filled in between given edges, do not: every
 program shapes them by a rule of its own, so there is no one right volume to ask for, and they stay out.
 
+Corpus 0.11.0 is for text (about one part in a hundred) and sheet metal with more than two bends (about one in
+seventy is a bent sheet, typically of two to eight bends). Text has an exact answer only when the font's outlines are known, so
+the corpus brings a font of its own, drawn in cadexact/font.py and handed to each program as a TrueType file.
+
 Not yet covered, with the exact answer each would use: a helix with a profile out of the
 plane through the axis (a thread cut square to the helix, not Pappus); spline-radius
 blends (no closed form in general: orbit and symmetry relations only); file formats other
@@ -406,6 +414,7 @@ take a control net by their own commands.
 | volume, area and face count of the 140 designs of the freeform and part subsystems | each recipe built once with Open CASCADE 8.0, run by hand when the families were written, not in CI: volume and area to 1 part in 10⁶ but on the hollowed, rounded and chamfered free-form walls, whose surfaces it approximates (to 6 parts in 10⁴ for the chamfers, 2 in 10⁵ for the rest); and by a second method in tests/test_freeform.py and tests/test_part.py, in CI | numerical |
 | volume, area and picks of the 155 designs of the angled subsystem and the blend.mixed families | each recipe built once with Open CASCADE 8.0, run by hand when the families were written, not in CI: volume and area to 1 part in 10⁹; and by a second method in tests/test_angle.py and tests/test_mixed.py, in CI | numerical |
 | volume and area of the 60 designs of freeform.sweep, loop, channel and dome | each recipe built once with Open CASCADE 8.0, run by hand when the families were written, not in CI: volume to 1 part in 10⁶, area to 1 in 10⁸; and by a second method in tests/test_curved.py, to 1 part in 10⁹, in CI | numerical |
+| volume, area and box of the 57 buildable designs of sheet.bends, tray and bracket, and volume, area and bodies of the 91 text designs | each reference solid built once with Open CASCADE 8.0, run by hand when the families were written, not in CI: volume and area to 1 part in 10⁷ (the one 44-letter text left out); and by a second method in tests/test_bent.py (the recipe walked along the sheet's middle) and tests/test_text.py (the font file read by a reader of its own), in CI | numerical |
 | other area and centre-of-mass closed forms | hand derivation only | unverified here; secondary measures |
 | the recipe denotes the reference solid | reading; then every program that builds it | by agreement |
 | each adapter builds a recipe with the program's own commands at the settings they start with, and refuses no size or setting for the program | reading the adapters against the rules in adapters/README.md; what an adapter still composes or does otherwise is listed there under Known limits, the FreeCAD entries measured in FreeCAD 26.3 | by reading; the rows of a step listed there test the calls it names |

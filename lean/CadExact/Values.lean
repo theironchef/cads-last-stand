@@ -50,5 +50,9 @@ import CadExact.Values.P47
 import CadExact.Values.P48
 import CadExact.Values.P49
 import CadExact.Values.P50
+import CadExact.Values.P51
+import CadExact.Values.P52
+import CadExact.Values.P53
+import CadExact.Values.P54
 
-/-! 10161 values, one theorem each. -/
+/-! 10871 values, one theorem each. -/
