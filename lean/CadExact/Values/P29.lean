@@ -5,804 +5,804 @@ namespace CadExact.Values
 
 open CadExact
 
-/-- `14999999499998499999/250000`, first used by `offset.shell_box.a0cfad567a`. -/
-theorem v_b6442068eb6f : Encloses (599999979999939999 / 10000) (59999997999994) (14999999499998499999 / 250000) (0) (0) :=
+/-- `7*pi^2`, first used by `bool.torus_half.3a945696da`. -/
+theorem v_945220e076b2 : Encloses (690872308076255103 / 10000000000000000) (5397439906845743 / 78125000000000) (0) (0) (7) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `195000000210000000080000/3000000003000000001`, first used by `sketch.taper.16b218f1fa`. -/
-theorem v_b64dacdbb006 : Encloses (650000000049999999 / 10000000000000) (13000000001 / 200000) (195000000210000000080000 / 3000000003000000001) (0) (0) :=
+/-- `4320*pi`, first used by `mass.inertia.8c530f1cf1`. -/
+theorem v_9453c2af0abb : Encloses (135716802635079067 / 10000000000000) (33929200658769767 / 2500000000000) (0) (4320) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `17696000000`, first used by `offset.shell_box.7af783131c`. -/
-theorem v_b6571c2f3170 : Encloses (17696000000) (17696000000) (17696000000) (0) (0) :=
+/-- `1437601/500*pi^2`, first used by `isect.villarceau.18ec50bda4`. -/
+theorem v_945a96236f75 : Encloses (14188553156610463 / 500000000000) (283771063132209261 / 10000000000000) (0) (0) (1437601 / 500) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `34464`, first used by `chain.crown.c0baa113da`. -/
-theorem v_b6591077fea9 : Encloses (34464) (34464) (34464) (0) (0) :=
+/-- `388600000000000/3*pi - 10000000000000*pi^2`, first used by `blend.mixed_shaft.f405c5a098`. -/
+theorem v_945aee66a701 : Encloses (308244924384104297 / 1000) (154122462192052149 / 500) (0) (388600000000000 / 3) (-(10000000000000)) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `9960000000`, first used by `contact.flush.dac6d56d05`. -/
-theorem v_b666d471c68d : Encloses (9960000000) (9960000000) (9960000000) (0) (0) :=
+/-- `500000000000*pi^2`, first used by `bool.torus_half.8572e12c15`. -/
+theorem v_945c3fe3f104 : Encloses (49348022005446793 / 10000) (493480220054467931 / 100000) (0) (0) (500000000000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `9243/2000000*pi`, first used by `chain.cone_cap.32f4b65e10`. -/
-theorem v_b670baca300c : Encloses (72594352242826147 / 5000000000000000000) (29037740897130459 / 2000000000000000000) (0) (9243 / 2000000) (0) :=
+/-- `15625/6*pi`, first used by `bool.napkin.f114cbd504`. -/
+theorem v_94603d8c1638 : Encloses (818123086872341989 / 100000000000000) (81812308687234199 / 10000000000000) (0) (15625 / 6) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `13120000000`, first used by `surface.extend.33b77022d2`. -/
-theorem v_b6745afb1151 : Encloses (13120000000) (13120000000) (13120000000) (0) (0) :=
+/-- `121500`, first used by `blend.mixed_pocket.59ce617dcd`. -/
+theorem v_946dab4cdce5 : Encloses (121500) (121500) (121500) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `48*pi + 2100003/25000*pi^2`, first used by `surface.sweep_bend.d9f2922086`. -/
-theorem v_b6754963980d : Encloses (97984440141634433 / 100000000000000) (979844401416344331 / 1000000000000000) (0) (48) (2100003 / 25000) :=
+/-- `136167/5`, first used by `angle.pad.1db62f23a5`. -/
+theorem v_946e31baa467 : Encloses (136167 / 5) (136167 / 5) (136167 / 5) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `29749994399991/1250000000 + 11680012000027/15000000000*pi + 1/12500*pi^2`, first used by `chain.pocket.df21ec6a28`. -/
-theorem v_b67a1116332f : Encloses (262462523024361821 / 10000000000000) (131231261512180911 / 5000000000000) (29749994399991 / 1250000000) (11680012000027 / 15000000000) (1 / 12500) :=
+/-- `60000 - 4225*pi`, first used by `feature.std_hole.0de11f561f`. -/
+theorem v_947e36ef1e77 : Encloses (93453542077166247 / 2000000000000) (116816927596457809 / 2500000000000) (60000) (-(4225)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `-199960`, first used by `surface.extend.480a1a4ca6`. -/
-theorem v_b67f0f1cb315 : Encloses (-(199960)) (-(199960)) (-(199960)) (0) (0) :=
+/-- `3600089999/25000625*pi`, first used by `contact.ball_in_ball.9f0d4666a2`. -/
+theorem v_94933ce82a80 : Encloses (452389341991269661 / 1000000000000000) (226194670995634831 / 500000000000000) (0) (3600089999 / 25000625) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1000451/20`, first used by `sketch.extrude_on.e90026dae1`. -/
-theorem v_b6810fce7c34 : Encloses (1000451 / 20) (1000451 / 20) (1000451 / 20) (0) (0) :=
+/-- `80000040000015/10666669333334`, first used by `sketch.loft_top.afe88a712c`. -/
+theorem v_9493d531e718 : Encloses (375000093750023437 / 50000000000000000) (48000012000003 / 6400000000000) (80000040000015 / 10666669333334) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `31000000000000/3*pi`, first used by `surface.offset.03cdaaafcb`. -/
-theorem v_b6822e41bce6 : Encloses (324631240870945301 / 10000) (162315620435472651 / 5000) (0) (31000000000000 / 3) (0) :=
+/-- `493832/25*pi`, first used by `chain.cone_boss.016819947f`. -/
+theorem v_9498c50664bf : Encloses (620567593323021909 / 10000000000000) (62056759332302191 / 1000000000000) (0) (493832 / 25) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `-378195148800000000000*pi^2`, first used by `mass.inertia.6eef433f92`. -/
-theorem v_b68642dee710 : Encloses (-(3732636505067124870000)) (-(3732636505067124860000)) (0) (0) (-(378195148800000000000)) :=
+/-- `49800 + 2550*pi`, first used by `blend.mixed_block.21a52effb7`. -/
+theorem v_949925a976bc : Encloses (578110612666539727 / 10000000000000) (36131913291658733 / 625000000000) (49800) (2550) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `5022928981335493333/200000000000000*pi - 7679987840006199999/2000000000000000*pi^2`, first used by `chain.boss.4cd1a5327f`. -/
-theorem v_b68a8eae1633 : Encloses (205003815216576367 / 5000000000000) (82001526086630547 / 2000000000000) (0) (5022928981335493333 / 200000000000000) (-(7679987840006199999 / 2000000000000000)) :=
+/-- `36400189/10000000`, first used by `isect.cone_ball.7f1f0cd4dc`. -/
+theorem v_949ab890e590 : Encloses (36400189 / 10000000) (36400189 / 10000000) (36400189 / 10000000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `759/5000*pi`, first used by `surface.offset.35b897e5a9`. -/
-theorem v_b68f11e7c673 : Encloses (476893764814930613 / 1000000000000000000) (238446882407465307 / 500000000000000000) (0) (759 / 5000) (0) :=
+/-- `500000001/100000*pi`, first used by `asm.pin.96ca7d74e3`. -/
+theorem v_94a18a1e8343 : Encloses (157079632993648927 / 10000000000000) (4908738531051529 / 312500000000) (0) (500000001 / 100000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `15500`, first used by `mesh.solid.a88e6ccf48`. -/
-theorem v_b69655e955c5 : Encloses (15500) (15500) (15500) (0) (0) :=
+/-- `18000000000000`, first used by `draft.box.0c5b90e636`. -/
+theorem v_94a67ab234c0 : Encloses (18000000000000) (18000000000000) (18000000000000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `876375292499249999/75000000000000*pi + 19124767500550001/250000000000000*pi^2`, first used by `chain.cup.270b73d34b`. -/
-theorem v_b69b4081e585 : Encloses (374645379673496231 / 10000000000000) (46830672459187029 / 1250000000000) (0) (876375292499249999 / 75000000000000) (19124767500550001 / 250000000000000) :=
+/-- `350/11`, first used by `sketch.extrude_on.3a2436bcba`. -/
+theorem v_94ba5ecba71f : Encloses (318181818181818181 / 10000000000000000) (159090909090909091 / 5000000000000000) (350 / 11) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `4005001/5000*pi`, first used by `isect.ball_bore.b32386e4ed`. -/
-theorem v_b6b047360c75 : Encloses (25164163438439551 / 10000000000000) (251641634384395511 / 100000000000000) (0) (4005001 / 5000) (0) :=
+/-- `799999999999999999999/50000000`, first used by `contact.edge.104e90bf73`. -/
+theorem v_94bc2a558e89 : Encloses (159999999999999999 / 10000) (16000000000000) (799999999999999999999 / 50000000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `9/2000*pi + 9/40000000*pi^2`, first used by `sketch.revolve_axis.124660d6e8`. -/
-theorem v_b6bb107672dc : Encloses (70696938010721573 / 5000000000000000000) (141393876021443147 / 10000000000000000000) (0) (9 / 2000) (9 / 40000000) :=
+/-- `500992/5`, first used by `freeform.cut.4799efca39`. -/
+theorem v_94bdf97a5e3d : Encloses (500992 / 5) (500992 / 5) (500992 / 5) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `576*pi`, first used by `isect.cone_inball.9ed1fe080d`. -/
-theorem v_b6bdaef94afa : Encloses (18095573684677209 / 10000000000000) (180955736846772091 / 100000000000000) (0) (576) (0) :=
+/-- `60000 - 400*pi`, first used by `angle.hole.0a9a9189af`. -/
+theorem v_94be08ce787c : Encloses (587433629385640827 / 10000000000000) (146858407346410207 / 2500000000000) (60000) (-(400)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `2355/2 + 45/8*pi`, first used by `blend.full_round.20f29722b9`. -/
-theorem v_b6c477c2d099 : Encloses (59758572933822129 / 50000000000000) (119517145867644259 / 100000000000000) (2355 / 2) (45 / 8) (0) :=
+/-- `59100059999/1000000 - 1600059999/4000000*pi`, first used by `chain.tray.a368580869`. -/
+theorem v_94cf74f65387 : Encloses (57843375814459677 / 1000000000000) (578433758144596771 / 10000000000000) (59100059999 / 1000000) (-(1600059999 / 4000000)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `3750010000010/750001500001`, first used by `sketch.taper.7a7d2acd21`. -/
-theorem v_b6ce746dd973 : Encloses (125000083333333333 / 25000000000000000) (500000333333333333 / 100000000000000000) (3750010000010 / 750001500001) (0) (0) :=
+/-- `6249/2*pi + 1221/2*pi^2`, first used by `blend.mixed_shaft.c1b9c2d783`. -/
+theorem v_94d39cb6a66b : Encloses (19801624666257953 / 1250000000000) (1267303978640509 / 80000000000) (0) (6249 / 2) (1221 / 2) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `18708000059999999/2000 + 899999940000001/8000*pi`, first used by `chain.mirror_tray.9a1b922ad7`. -/
-theorem v_b6dc5bddf7bb : Encloses (970742917996690673 / 100000) (485371458998345337 / 50000) (18708000059999999 / 2000) (899999940000001 / 8000) (0) :=
+/-- `874164582121/75075025000`, first used by `sketch.taper.4e0f578203`. -/
+theorem v_94dbc347643a : Encloses (58219400001598401 / 5000000000000000) (116438800003196803 / 10000000000000000) (874164582121 / 75075025000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1778948610497/128`, first used by `chain.draft_tub.8034a20106`. -/
-theorem v_b6e114d495e2 : Encloses (1778948610497 / 128) (1778948610497 / 128) (1778948610497 / 128) (0) (0) :=
+/-- `57000000000000 + 750000000000*pi`, first used by `edit.delete_face.46ecd252e6`. -/
+theorem v_94dd83473953 : Encloses (593561944901923449 / 10000) (11871238898038469 / 200) (57000000000000) (750000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1775700/79`, first used by `blend.chamfer_edge.724d63166d`. -/
-theorem v_b6e8547fb0e7 : Encloses (224772151898734177 / 10000000000000) (112386075949367089 / 5000000000000) (1775700 / 79) (0) (0) :=
+/-- `2100`, first used by `sketch.constrained.1e461920df`. -/
+theorem v_94ded6bd3382 : Encloses (2100) (2100) (2100) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `346000000007/5000000`, first used by `offset.face.8836330292`. -/
-theorem v_b6ee5fde8cd5 : Encloses (346000000007 / 5000000) (346000000007 / 5000000) (346000000007 / 5000000) (0) (0) :=
+/-- `3/50 + 5001/10000000000*pi`, first used by `asm.pin.beea91c98e`. -/
+theorem v_94e29039842c : Encloses (300007855552430301 / 5000000000000000000) (600015711104860603 / 10000000000000000000) (3 / 50) (5001 / 10000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `5000033/100`, first used by `prim.box.96197c4caa`. -/
-theorem v_b6ef634aa027 : Encloses (5000033 / 100) (5000033 / 100) (5000033 / 100) (0) (0) :=
+/-- `73/12500*pi`, first used by `pattern.circular.f5d2e07df2`. -/
+theorem v_94e9c1fd0fa3 : Encloses (7338760438785757 / 400000000000000000) (91734505484821963 / 5000000000000000000) (0) (73 / 12500) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `50015`, first used by `offset.face.b836ef5f9c`. -/
-theorem v_b6f649acb911 : Encloses (50015) (50015) (50015) (0) (0) :=
+/-- `117000 - 3170*pi`, first used by `config.table.e342e04479`. -/
+theorem v_94f81fb27bbc : Encloses (21408230257624071 / 200000000000) (26760287822030089 / 250000000000) (117000) (-(3170)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `8721/250000`, first used by `combo.fillet_shell.8d417bc794`. -/
-theorem v_b6f7f0385584 : Encloses (8721 / 250000) (8721 / 250000) (8721 / 250000) (0) (0) :=
+/-- `21338666906661333/16004000000000000000*pi`, first used by `contact.ball_in_ball.28fa19ac42`. -/
+theorem v_94fdc7f751eb : Encloses (16755161007589823 / 4000000000000000000) (52359878148718197 / 12500000000000000000) (0) (21338666906661333 / 16004000000000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `13632000000000`, first used by `offset.shell_box.1dc5dcf788`. -/
-theorem v_b707a2cb0cb9 : Encloses (13632000000000) (13632000000000) (13632000000000) (0) (0) :=
+/-- `1002/125*pi`, first used by `prim.cylinder.dc75a57d5c`. -/
+theorem v_95040e6034fd : Encloses (10073202684470313 / 400000000000000) (125915033555878913 / 5000000000000000) (0) (1002 / 125) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `920000000*pi`, first used by `surface.thicken.2666f3549e`. -/
-theorem v_b70d6d7b06ed : Encloses (289026524130260977 / 100000000) (144513262065130489 / 50000000) (0) (920000000) (0) :=
+/-- `81/125000*pi^2`, first used by `bool.torus_half.0698359ac5`. -/
+theorem v_9507893b1012 : Encloses (319775182595295219 / 50000000000000000000) (639550365190590439 / 100000000000000000000) (0) (0) (81 / 125000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `330227/1432500`, first used by `blend.chamfer_edge.bee0c985dd`. -/
-theorem v_b7199ed72b96 : Encloses (230524956369982547 / 1000000000000000000) (57631239092495637 / 250000000000000000) (330227 / 1432500) (0) (0) :=
+/-- `332800 - 71145/4*pi`, first used by `many.features.bdfcb08a8d`. -/
+theorem v_95238e422158 : Encloses (13846142383254427 / 50000000000) (276922847665088541 / 1000000000000) (332800) (-(71145 / 4)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `400050001/5000000000*pi`, first used by `isect.ball_bore.14f4956d44`. -/
-theorem v_b73617708718 : Encloses (251358828842037887 / 1000000000000000000) (1963740850328421 / 7812500000000000) (0) (400050001 / 5000000000) (0) :=
+/-- `3/50 + 81/125000*pi`, first used by `angle.boss.aeb3f9c778`. -/
+theorem v_9536947ad879 : Encloses (31017876019763093 / 500000000000000000) (620357520395261861 / 10000000000000000000) (3 / 50) (81 / 125000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `161373500/10779`, first used by `blend.chamfer_edge.c35d15db56`. -/
-theorem v_b752d61e00e0 : Encloses (14971101215326097 / 1000000000000) (149711012153260971 / 10000000000000) (161373500 / 10779) (0) (0) :=
+/-- `3999996000001/2500000000*pi`, first used by `isect.cone_ball.84e647f5f9`. -/
+theorem v_9537379bbacf : Encloses (502654321919668007 / 100000000000000) (62831790239958501 / 12500000000000) (0) (3999996000001 / 2500000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `13827455280016001/48012000000000000000*pi`, first used by `contact.ball_in_ball.829a34bdb6`. -/
-theorem v_b7676073a94e : Encloses (452389318561397839 / 500000000000000000000) (904778637122795679 / 1000000000000000000000) (0) (13827455280016001 / 48012000000000000000) (0) :=
+/-- `7200000000000 - 450000000000*pi`, first used by `surface.trim.ecde4a623a`. -/
+theorem v_953b81a3e22d : Encloses (72328541323557413 / 12500) (115725666117691861 / 20000) (7200000000000) (-(450000000000)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `2656000000*pi`, first used by `chain.chamfer_cap.031a685478`. -/
-theorem v_b767acd8ce0c : Encloses (208601752198362271 / 25000000) (166881401758689817 / 20000000) (0) (2656000000) (0) :=
+/-- `37168000000000 + 2300000000000*pi`, first used by `chain.tray.717299d7cf`. -/
+theorem v_9541c83afedc : Encloses (110984157758141311 / 2500) (88787326206513049 / 2000) (37168000000000) (2300000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `25040`, first used by `offset.face.dd5d71ba5d`. -/
-theorem v_b771aa7fc32f : Encloses (25040) (25040) (25040) (0) (0) :=
+/-- `57728000000000 + 1648000000000/3*pi + 4000000000*pi^2`, first used by `chain.crown.9c915229b1`. -/
+theorem v_9541e62c5fe9 : Encloses (118986519963952701 / 2000) (297466299909881753 / 5000) (57728000000000) (1648000000000 / 3) (4000000000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `14616 + 7625/3*pi`, first used by `combo.fillet_shell.ce6566ac61`. -/
-theorem v_b773a22887bc : Encloses (113004406639370289 / 5000000000000) (226008813278740579 / 10000000000000) (14616) (7625 / 3) (0) :=
+/-- `883497829997399999/125000000000000*pi`, first used by `chain.chamfer_cap.0e27748513`. -/
+theorem v_954c8fa3bcdf : Encloses (222047223374588471 / 10000000000000) (27755902921823559 / 1250000000000) (0) (883497829997399999 / 125000000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `300065/3`, first used by `mass.inertia.7ff94db4a7`. -/
-theorem v_b777271fa51b : Encloses (50010833333333333 / 500000000000) (100021666666666667 / 1000000000000) (300065 / 3) (0) (0) :=
+/-- `30000 - 500*pi`, first used by `direct.after_import.a86cf879c7`. -/
+theorem v_955a4d2ab82d : Encloses (284292036732051033 / 10000000000000) (142146018366025517 / 5000000000000) (30000) (-(500)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `3922*pi`, first used by `query.analysis.f75dbbfc37`. -/
-theorem v_b7803e84048a : Encloses (12321326387379169 / 1000000000000) (123213263873791691 / 10000000000000) (0) (3922) (0) :=
+/-- `1502500560009/12500000 - 161801200027/150000000*pi - 1/1250*pi^2`, first used by `chain.pocket.f7d1c1dacc`. -/
+theorem v_955a9470aab2 : Encloses (116811280496057573 / 1000000000000) (58405640248028787 / 500000000000) (1502500560009 / 12500000) (-(161801200027 / 150000000)) (-(1 / 1250)) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `431`, first used by `surface.loft.93cca4230c`. -/
-theorem v_b781ae3de327 : Encloses (431) (431) (431) (0) (0) :=
+/-- `65480183/1250 + 1083283979/600000*pi + 44789901/2000000*pi^2`, first used by `chain.crown.6abb202e24`. -/
+theorem v_9561b4c6d45e : Encloses (291386186761567557 / 5000000000000) (116554474704627023 / 2000000000000) (65480183 / 1250) (1083283979 / 600000) (44789901 / 2000000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `68921`, first used by `lattice.cubic.a631fc4f32`. -/
-theorem v_b787abc0793b : Encloses (68921) (68921) (68921) (0) (0) :=
+/-- `1/50`, first used by `surface.stitch_gap.d6773d7706`. -/
+theorem v_95638eb68cb4 : Encloses (1 / 50) (1 / 50) (1 / 50) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `620332 - 1904/3*pi`, first used by `part.plate.49f5564e5d`. -/
-theorem v_b78d887bd9ae : Encloses (618338135862521677 / 1000000000000) (309169067931260839 / 500000000000) (620332) (-(1904 / 3)) (0) :=
+/-- `60000 + 3125/4*pi`, first used by `angle.boss.1a6c83d4ea`. -/
+theorem v_9565f7334046 : Encloses (624543692606170259 / 10000000000000) (31227184630308513 / 500000000000) (60000) (3125 / 4) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `5250000005000000001/1000000000000000`, first used by `offset.shell_box.adafb21b98`. -/
-theorem v_b791e7be7ed1 : Encloses (1050000001 / 200000) (525000000500000001 / 100000000000000) (5250000005000000001 / 1000000000000000) (0) (0) :=
+/-- `250000371/5000`, first used by `isect.cone_ball.1db7f36d8f`. -/
+theorem v_956642737b88 : Encloses (250000371 / 5000) (250000371 / 5000) (250000371 / 5000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `45600000000000 + 3600000000000*pi`, first used by `chain.tray.717299d7cf`. -/
-theorem v_b7a14e14a926 : Encloses (142274333882308139 / 2500) (569097335529232557 / 10000) (45600000000000) (3600000000000) (0) :=
+/-- `49/50 + 23/2500*pi`, first used by `angle.blind.ec68c4ca4d`. -/
+theorem v_9571eb00c5ac : Encloses (100890265241302609 / 100000000000000000) (10089026524130261 / 10000000000000000) (49 / 50) (23 / 2500) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `91050`, first used by `freeform.cut.d4d37f853e`. -/
-theorem v_b7a75f1530a6 : Encloses (91050) (91050) (91050) (0) (0) :=
+/-- `1984000000`, first used by `freeform.extrude.0d4b83cb7f`. -/
+theorem v_9573687522d6 : Encloses (1984000000) (1984000000) (1984000000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1530*pi`, first used by `surface.offset.745ff2a025`. -/
-theorem v_b7b1a39da586 : Encloses (96132735199847673 / 20000000000000) (240331837999619183 / 50000000000000) (0) (1530) (0) :=
+/-- `1263/20000*pi + 179/20000*pi^2`, first used by `blend.mixed_shaft.5370f45eee`. -/
+theorem v_9573f611a96e : Encloses (143362267731972601 / 500000000000000000) (286724535463945203 / 1000000000000000000) (0) (1263 / 20000) (179 / 20000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `8/15625 + 1/64000*pi`, first used by `bool.boss.69d8e78e59`. -/
-theorem v_b7bb35fd5340 : Encloses (561087385212340519 / 1000000000000000000000) (14027184630308513 / 25000000000000000000) (8 / 15625) (1 / 64000) (0) :=
+/-- `4500 - 980*pi`, first used by `topo.holes.bdc682efb2`. -/
+theorem v_957b7eba8967 : Encloses (71061959974100131 / 50000000000000) (142123919948200263 / 100000000000000) (4500) (-(980)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `49/25`, first used by `prim.sphere.94343a765e`. -/
-theorem v_b7cbb6fd6077 : Encloses (49 / 25) (49 / 25) (49 / 25) (0) (0) :=
+/-- `1000*pi + 375*pi^2`, first used by `sketch.sweep.2899e25a36`. -/
+theorem v_958332a9f9a4 : Encloses (2672927462499337 / 390625000000) (684269430399830273 / 100000000000000) (0) (1000) (375) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `14949/125000 - 5932803/2500000000*pi`, first used by `chain.pocket.b7a78c3e01`. -/
-theorem v_b7ce00b7045d : Encloses (22427323974400361 / 200000000000000000) (56068309936000903 / 500000000000000000) (14949 / 125000) (-(5932803 / 2500000000)) (0) :=
+/-- `1331/93750*pi + 12/3125*pi^2`, first used by `isect.sphere_torus.17f037b316`. -/
+theorem v_9588e1b199b5 : Encloses (825015190007486283 / 10000000000000000000) (206253797501871571 / 2500000000000000000) (0) (1331 / 93750) (12 / 3125) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `4/125*pi`, first used by `offset.shell_sphere.06a9ff4a6d`. -/
-theorem v_b7d8585950fc : Encloses (100530964914873383 / 1000000000000000000) (12566370614359173 / 125000000000000000) (0) (4 / 125) (0) :=
+/-- `17664`, first used by `offset.shell_box.a668f31025`. -/
+theorem v_958a6e53b200 : Encloses (17664) (17664) (17664) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `654700001019999983/12500 + 1084199990820000197999999/600000000000*pi + 44999997899999990000001/2000000000000*pi^2`, first used by `chain.crown.8544af36a1`. -/
-theorem v_b7dc9be1a9a1 : Encloses (582749240472318143 / 10000) (36421827529519884 / 625) (654700001019999983 / 12500) (1084199990820000197999999 / 600000000000) (44999997899999990000001 / 2000000000000) :=
+/-- `27113400000`, first used by `angle.pocket.26e86a49cb`. -/
+theorem v_958a8f8e718d : Encloses (27113400000) (27113400000) (27113400000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `300035250040050010/6000005000001`, first used by `sketch.taper.f38c3378d3`. -/
-theorem v_b7e766bff214 : Encloses (6250729166892361 / 125000000000) (500058333351388881 / 10000000000000) (300035250040050010 / 6000005000001) (0) (0) :=
+/-- `5000005000001/1250000000`, first used by `sketch.taper.ea64a089ed`. -/
+theorem v_958d462a7d49 : Encloses (5000005000001 / 1250000000) (5000005000001 / 1250000000) (5000005000001 / 1250000000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `360`, first used by `query.section.eac59eaa34`. -/
-theorem v_b7fb9b128908 : Encloses (360) (360) (360) (0) (0) :=
+/-- `3187678/282275`, first used by `freeform.extrude.1dac90ba1c`. -/
+theorem v_9594544d0e29 : Encloses (14116012753520503 / 1250000000000000) (4517124081126561 / 400000000000000) (3187678 / 282275) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `200 + 522*pi`, first used by `surface.loft.0fdcde22e8`. -/
-theorem v_b8058272958d : Encloses (183991136517387207 / 100000000000000) (22998892064673401 / 12500000000000) (200) (522) (0) :=
+/-- `51200*pi`, first used by `angle.ring.55e2ba90de`. -/
+theorem v_95998129addf : Encloses (160849543863797413 / 1000000000000) (80424771931898707 / 500000000000) (0) (51200) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `-162/3125`, first used by `prim.sphere.1c0225ccf8`. -/
-theorem v_b821ee1594ad : Encloses (-(162 / 3125)) (-(162 / 3125)) (-(162 / 3125)) (0) (0) :=
+/-- `975 + 9025/4*pi`, first used by `direct.after_import.5c1fdd3015`. -/
+theorem v_959b84473da1 : Encloses (806321842466197099 / 100000000000000) (8063218424661971 / 1000000000000) (975) (9025 / 4) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `9800*pi^2`, first used by `io.step_inch.c2283a6580`. -/
-theorem v_b821f53a3353 : Encloses (120902653913344643 / 1250000000000) (193444246261351429 / 2000000000000) (0) (0) (9800) :=
+/-- `2700 + 90*pi`, first used by `bool.blind.2c4c6dc11d`. -/
+theorem v_95a0709eebcc : Encloses (298274333882308139 / 100000000000000) (14913716694115407 / 5000000000000) (2700) (90) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `84000 + 14976*pi`, first used by `many.features.48e007ed93`. -/
-theorem v_b839a0fc1d6d : Encloses (131048491580160743 / 1000000000000) (16381061447520093 / 125000000000) (84000) (14976) (0) :=
+/-- `9200000000`, first used by `sketch.loft.b0fa52b339`. -/
+theorem v_95ac2c68bf06 : Encloses (9200000000) (9200000000) (9200000000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `21600 - 1200*pi`, first used by `topo.holes.2ac5f6be10`. -/
-theorem v_b83f1dc2cd5f : Encloses (178300888156922481 / 10000000000000) (89150444078461241 / 5000000000000) (21600) (-(1200)) (0) :=
+/-- `286/25`, first used by `blend.fillet_all.3af4300536`. -/
+theorem v_95b94408b7a0 : Encloses (286 / 25) (286 / 25) (286 / 25) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `2000001/20`, first used by `sketch.loft_top.bb3bcad3e0`. -/
-theorem v_b840629bac93 : Encloses (2000001 / 20) (2000001 / 20) (2000001 / 20) (0) (0) :=
+/-- `161112 + 7471/3*pi - 99/2*pi^2`, first used by `blend.mixed_pad.8892cbbc37`. -/
+theorem v_95ba5f1f3640 : Encloses (84223533743567929 / 500000000000) (168447067487135859 / 1000000000000) (161112) (7471 / 3) (-(99 / 2)) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `2700120001/5000000000*pi`, first used by `isect.cone_cyl.a06611b89d`. -/
-theorem v_b843c94dad0e : Encloses (169653543179049303 / 100000000000000000) (21206692897381163 / 12500000000000000) (0) (2700120001 / 5000000000) (0) :=
+/-- `1871999999520001/14399999997`, first used by `blend.chamfer_edge.3aa645aecd`. -/
+theorem v_95bb53cd3b40 : Encloses (129999999993750069 / 1000000000000) (12999999999375007 / 100000000000) (1871999999520001 / 14399999997) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `-4424379/125000000`, first used by `prim.box.5cc55967c1`. -/
-theorem v_b845f687cbc6 : Encloses (-(4424379 / 125000000)) (-(4424379 / 125000000)) (-(4424379 / 125000000)) (0) (0) :=
+/-- `24300*pi`, first used by `freeform.revolve.8c58b5cf87`. -/
+theorem v_95bd96ff531e : Encloses (190851753705579939 / 2500000000000) (763407014822319757 / 10000000000000) (0) (24300) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `3906259031253/39062500`, first used by `offset.face.d1ead047a0`. -/
-theorem v_b846fab447b9 : Encloses (3906259031253 / 39062500) (3906259031253 / 39062500) (3906259031253 / 39062500) (0) (0) :=
+/-- `74999997/25000000000*pi`, first used by `surface.thicken_axis.ca98601c42`. -/
+theorem v_95bf8af76ef4 : Encloses (58904859898614133 / 6250000000000000000) (942477758377826129 / 100000000000000000000) (0) (74999997 / 25000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `14400*pi + 1080*pi^2`, first used by `pipe.route.5cc2ba79a8`. -/
-theorem v_b85db250052e : Encloses (558981069648695299 / 10000000000000) (5589810696486953 / 100000000000) (0) (14400) (1080) :=
+/-- `24172/15625 + 3/250*pi`, first used by `angle.face.88eee111e1`. -/
+theorem v_95c4ae4d8e86 : Encloses (158470711184307751 / 100000000000000000) (19808838898038469 / 12500000000000000) (24172 / 15625) (3 / 250) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `8007999/400 + 15992001/1600*pi`, first used by `blend.fillet_edges.6be25c6fcd`. -/
-theorem v_b86819b076e8 : Encloses (514202180361253919 / 10000000000000) (3213763627257837 / 62500000000) (8007999 / 400) (15992001 / 1600) (0) :=
+/-- `60000000000000 - 240000000000*pi`, first used by `angle.blind.ab85445039`. -/
+theorem v_95c4b880434f : Encloses (37028761101961531 / 625) (592460177631384497 / 10000) (60000000000000) (-(240000000000)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `11921200/621`, first used by `blend.chamfer_angle.5be4e4e11e`. -/
-theorem v_b86ae7988bc0 : Encloses (191967793880837359 / 10000000000000) (2399597423510467 / 125000000000) (11921200 / 621) (0) (0) :=
+/-- `241920000000000`, first used by `angle.pad.383d209258`. -/
+theorem v_95c5d538be01 : Encloses (241920000000000) (241920000000000) (241920000000000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `2000*pi + 275/2*pi^2`, first used by `sketch.sweep.a0c27504a5`. -/
-theorem v_b86b12a8b0d3 : Encloses (47751599452058583 / 6250000000000) (764025591232937329 / 100000000000000) (0) (2000) (275 / 2) :=
+/-- `117207/70000000*pi`, first used by `freeform.revolve.57dbf4ea4b`. -/
+theorem v_95c8e6c06562 : Encloses (526023785927569851 / 100000000000000000000) (131505946481892463 / 25000000000000000000) (0) (117207 / 70000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `35808*pi`, first used by `isect.cone_cyl.9cb23ae0d7`. -/
-theorem v_b86e48bce573 : Encloses (28123537434935829 / 250000000000) (112494149739743317 / 1000000000000) (0) (35808) (0) :=
+/-- `128600/71`, first used by `blend.chamfer_edge.5bdf6398aa`. -/
+theorem v_95ce0de63b5c : Encloses (181126760563380281 / 100000000000000) (90563380281690141 / 50000000000000) (128600 / 71) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `247500 - 1875*pi`, first used by `config.table.ab94aa9ea2`. -/
-theorem v_b873ed37bbf8 : Encloses (241609513774519137 / 1000000000000) (120804756887259569 / 500000000000) (247500) (-(1875)) (0) :=
+/-- `192 + 736*pi`, first used by `combo.fillet_shell.d1a90cb814`. -/
+theorem v_95d3c1e60096 : Encloses (125210609652104391 / 50000000000000) (250421219304208783 / 100000000000000) (192) (736) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `160000000000000`, first used by `bool.hole.016cbca852`. -/
-theorem v_b8791441ee64 : Encloses (160000000000000) (160000000000000) (160000000000000) (0) (0) :=
+/-- `124520 - 7744/3*pi - 16*pi^2`, first used by `chain.pocket.2315c08f5b`. -/
+theorem v_95fa1a416a3f : Encloses (116252588493116117 / 1000000000000) (58126294246558059 / 500000000000) (124520) (-(7744 / 3)) (-(16)) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `38600 - 2000*pi`, first used by `mesh.solid.7c3a2ac987`. -/
-theorem v_b88815554d1a : Encloses (64633629385640827 / 2000000000000) (40396018366025517 / 1250000000000) (38600) (-(2000)) (0) :=
+/-- `164567/3000000*pi - 169/80000*pi^2`, first used by `blend.mixed_shaft.7eef7c16ea`. -/
+theorem v_95fc8ea66869 : Encloses (151484620110469231 / 1000000000000000000) (9467788756904327 / 62500000000000000) (0) (164567 / 3000000) (-(169 / 80000)) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `250000960007/5000000`, first used by `offset.face.f3ccbff94d`. -/
-theorem v_b889dd080c25 : Encloses (250000960007 / 5000000) (250000960007 / 5000000) (250000960007 / 5000000) (0) (0) :=
+/-- `186/625*pi`, first used by `isect.cone_inball.0dd7f421d1`. -/
+theorem v_95fcd18b3919 : Encloses (934937973708322467 / 1000000000000000000) (233734493427080617 / 250000000000000000) (0) (186 / 625) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `81600 + 5000*pi`, first used by `many.features.a8b14d6b29`. -/
-theorem v_b88d26da460b : Encloses (973079632679489661 / 10000000000000) (486539816339744831 / 5000000000000) (81600) (5000) (0) :=
+/-- `25086805556729166667/1085069444531250`, first used by `sketch.pocket_floor.9e6ced9811`. -/
+theorem v_95fd110c0881 : Encloses (90312499997 / 3906250) (231199999992320001 / 10000000000000) (25086805556729166667 / 1085069444531250) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `-205760`, first used by `isect.cone_ball.a89f221586`. -/
-theorem v_b89178bfd8bf : Encloses (-(205760)) (-(205760)) (-(205760)) (0) (0) :=
+/-- `243200`, first used by `angle.pad.c8cb4aa4d5`. -/
+theorem v_960203873057 : Encloses (243200) (243200) (243200) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1056 + 1044*pi`, first used by `freeform.revolve.a58bff7707`. -/
-theorem v_b89388a660e7 : Encloses (216791136517387207 / 50000000000000) (86716454606954883 / 20000000000000) (1056) (1044) (0) :=
+/-- `864/7*pi`, first used by `contact.ball_in_ball.b451b7a33d`. -/
+theorem v_96047918e683 : Encloses (387762293243083051 / 1000000000000000) (96940573310770763 / 250000000000000) (0) (864 / 7) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1/40*pi`, first used by `prim.cylinder.10a6978601`. -/
-theorem v_b8969ffb00f6 : Encloses (785398163397448309 / 10000000000000000000) (78539816339744831 / 1000000000000000000) (0) (1 / 40) (0) :=
+/-- `84000 + 3000*pi`, first used by `direct.after_import.558f45e319`. -/
+theorem v_96063f16652b : Encloses (934247779607693797 / 10000000000000) (467123889803846899 / 5000000000000) (84000) (3000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `216112497291375/16`, first used by `chain.draft_tub.8034a20106`. -/
-theorem v_b8abf5f61a54 : Encloses (216112497291375 / 16) (216112497291375 / 16) (216112497291375 / 16) (0) (0) :=
+/-- `8200000000*pi`, first used by `freeform.revolve.42a57c79a5`. -/
+theorem v_9607fb91a99c : Encloses (51522119518872609 / 2000000) (128805298797181523 / 5000000) (0) (8200000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `57080/3*pi - 1100*pi^2`, first used by `chain.flange.4f9bd0ceb3`. -/
-theorem v_b8c149ff4b88 : Encloses (61146839226379381 / 1250000000000) (489174713811035049 / 10000000000000) (0) (57080 / 3) (-(1100)) :=
+/-- `881/1000*pi`, first used by `angle.ring.b40f4a24cf`. -/
+theorem v_960d5662adc0 : Encloses (17298394548828799 / 6250000000000000) (55354862556252157 / 20000000000000000) (0) (881 / 1000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `6952/3*pi + 140*pi^2`, first used by `chain.cup.79c24b3553`. -/
-theorem v_b8c17f152fa9 : Encloses (866186199207125773 / 100000000000000) (433093099603562887 / 50000000000000) (0) (6952 / 3) (140) :=
+/-- `83/100000*pi`, first used by `surface.loft_tip.ae32766f04`. -/
+theorem v_960f3bedb4b2 : Encloses (130376095123976419 / 50000000000000000000) (260752190247952839 / 100000000000000000000) (0) (83 / 100000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `47000`, first used by `mesh.solid.c3f725347d`. -/
-theorem v_b8c4e2c87023 : Encloses (47000) (47000) (47000) (0) (0) :=
+/-- `11143/180000 - 49/16000*pi`, first used by `angle.cross.49402f8542`. -/
+theorem v_9614cf42630c : Encloses (522844280539368137 / 10000000000000000000) (261422140269684069 / 5000000000000000000) (11143 / 180000) (-(49 / 16000)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `42*pi^2`, first used by `helix.spring.9a8ad17f60`. -/
-theorem v_b8e5f6647dd7 : Encloses (414523384845753061 / 1000000000000000) (207261692422876531 / 500000000000000) (0) (0) (42) :=
+/-- `145000/3`, first used by `draft.box.98c7cd2992`. -/
+theorem v_961a480c55cd : Encloses (483333333333333333 / 10000000000000) (241666666666666667 / 5000000000000) (145000 / 3) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `3840000000000*pi^2`, first used by `prim.torus.a2a8b13c9a`. -/
-theorem v_b8e76fd798d6 : Encloses (37899280900183137 / 1000) (378992809001831371 / 10000) (0) (0) (3840000000000) :=
+/-- `128*pi + 1/375*pi^2`, first used by `sketch.revolve.4ea455bfaf`. -/
+theorem v_9622143f6485 : Encloses (201075089302281553 / 500000000000000) (402150178604563107 / 1000000000000000) (0) (128) (1 / 375) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `12015650000015875003/468750781250312500`, first used by `sketch.taper.e5e61409ad`. -/
-theorem v_b8e910886d81 : Encloses (25633343944443537 / 1000000000000000) (256333439444435371 / 10000000000000000) (12015650000015875003 / 468750781250312500) (0) (0) :=
+/-- `36012001/6250000000*pi^2`, first used by `isect.villarceau.44fe0ef1b8`. -/
+theorem v_9622d19fb827 : Encloses (568678725698615013 / 10000000000000000000) (284339362849307507 / 5000000000000000000) (0) (0) (36012001 / 6250000000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `46009000000000/3*pi - 212500000000*pi^2`, first used by `chain.flange.1b5c03bf37`. -/
-theorem v_b8eebd351274 : Encloses (460832211977727769 / 10000) (46083221197772777 / 1000) (0) (46009000000000 / 3) (-(212500000000)) :=
+/-- `120000`, first used by `prim.cylinder.da23221551`. -/
+theorem v_96246f314aa2 : Encloses (120000) (120000) (120000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `4544`, first used by `freeform.extrude.a290c7edb3`. -/
-theorem v_b8f351475266 : Encloses (4544) (4544) (4544) (0) (0) :=
+/-- `139692000000000 - 123000000000*pi`, first used by `blend.mixed_pocket.4343ef4485`. -/
+theorem v_962931dfe9a5 : Encloses (27861116820721691 / 200) (17413198012951057 / 125) (139692000000000) (-(123000000000)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `9/320*pi`, first used by `surface.extend.b4c6c03d01`. -/
-theorem v_b8f5ebfc0abe : Encloses (220893233455532337 / 2500000000000000000) (883572933822129349 / 10000000000000000000) (0) (9 / 320) (0) :=
+/-- `-190896`, first used by `surface.trim_reach.618aca133c`. -/
+theorem v_962c47b1f45e : Encloses (-(190896)) (-(190896)) (-(190896)) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `14400240001/2500000*pi^2`, first used by `isect.villarceau.23a4455ab2`. -/
-theorem v_b90c30e0fdd9 : Encloses (568498688362450519 / 10000000000000) (14212467209061263 / 250000000000) (0) (0) (14400240001 / 2500000) :=
+/-- `5910000000599999999/200000 + 89999999400000001/800000*pi`, first used by `chain.mirror_tray.50e3f1a41a`. -/
+theorem v_963074b13054 : Encloses (74758572935431643 / 2500) (299034291741726573 / 10000) (5910000000599999999 / 200000) (89999999400000001 / 800000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `102514611/1000 + 4252983/500*pi`, first used by `part.housing.5e5aa83302`. -/
-theorem v_b910c8b63881 : Encloses (129236891297284559 / 1000000000000) (1615461141216057 / 12500000000) (102514611 / 1000) (4252983 / 500) (0) :=
+/-- `64567/2850`, first used by `blend.chamfer_edge.207fdaa79d`. -/
+theorem v_963e5a995471 : Encloses (28318859649122807 / 1250000000000000) (226550877192982457 / 10000000000000000) (64567 / 2850) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1396206935/2049*pi`, first used by `mass.inertia.e51b586054`. -/
-theorem v_b912a7fb91b2 : Encloses (3344858353074001 / 1562500000) (42814186919347213 / 20000000000) (0) (1396206935 / 2049) (0) :=
+/-- `13518503/5000*pi + 256549/5000*pi^2`, first used by `chain.cup.1015dc696c`. -/
+theorem v_9647b14dfdcf : Encloses (90003333703653309 / 10000000000000) (900033337036533091 / 100000000000000) (0) (13518503 / 5000) (256549 / 5000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `3072/5`, first used by `prim.sphere.abd40dd0cb`. -/
-theorem v_b915b9a3050e : Encloses (3072 / 5) (3072 / 5) (3072 / 5) (0) (0) :=
+/-- `131275001/125000000000000`, first used by `offset.shell_box.3a1d6fb74c`. -/
+theorem v_9652787f7629 : Encloses (131275001 / 125000000000000) (131275001 / 125000000000000) (131275001 / 125000000000000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `5`, first used by `prim.box.3b2eac4eb7`. -/
-theorem v_b918187ab4b3 : Encloses (5) (5) (5) (0) (0) :=
+/-- `7600`, first used by `sketch.extrude.34acb2633d`. -/
+theorem v_965282e19baa : Encloses (7600) (7600) (7600) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `2500000000000*pi`, first used by `isect.cyl_angle.043457767e`. -/
-theorem v_b9281cdf1d2d : Encloses (785398163397448309 / 100000) (78539816339744831 / 10000) (0) (2500000000000) (0) :=
+/-- `2451/250000`, first used by `chain.mirror_tray.a4adab3ac9`. -/
+theorem v_965ae1b88b44 : Encloses (2451 / 250000) (2451 / 250000) (2451 / 250000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `17881312`, first used by `mass.inertia.a9615cb034`. -/
-theorem v_b92a204f7cd4 : Encloses (17881312) (17881312) (17881312) (0) (0) :=
+/-- `3/50 + 682666658667/1000000000000000*pi`, first used by `contact.ball.2219fe8678`. -/
+theorem v_965e93a7ee28 : Encloses (621446605597189381 / 10000000000000000000) (310723302798594691 / 5000000000000000000) (3 / 50) (682666658667 / 1000000000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `-195000`, first used by `prim.box.130f4be84e`. -/
-theorem v_b92b427ed26f : Encloses (-(195000)) (-(195000)) (-(195000)) (0) (0) :=
+/-- `14447601/2500*pi + 960*pi^2`, first used by `isect.sphere_torus.efec158c41`. -/
+theorem v_9673e05f2241 : Encloses (69075527726211011 / 2500000000000) (55260422180968809 / 2000000000000) (0) (14447601 / 2500) (960) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `207/100000*pi`, first used by `surface.offset.35b897e5a9`. -/
-theorem v_b92e049143a6 : Encloses (812887099116359 / 125000000000000000) (650309679293087201 / 100000000000000000000) (0) (207 / 100000) (0) :=
+/-- `5910000000599999999/100000 - 160000000599999999/400000*pi`, first used by `chain.tray.cffa9e8b57`. -/
+theorem v_967cd557caaa : Encloses (578433629398516937 / 10000) (289216814699258469 / 5000) (5910000000599999999 / 100000) (-(160000000599999999 / 400000)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1280000000*pi`, first used by `surface.thicken.bd29701878`. -/
-theorem v_b9347c2a0856 : Encloses (201061929829746767 / 50000000) (80424771931898707 / 20000000) (0) (1280000000) (0) :=
+/-- `31360011200001/50000000000*pi^2`, first used by `isect.villarceau.d8736898c6`. -/
+theorem v_96867e77979d : Encloses (38688863069717681 / 6250000000000) (619021809115482897 / 100000000000000) (0) (0) (31360011200001 / 50000000000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `128*pi + 3599999/3750*pi^2`, first used by `sketch.revolve.350c0c304a`. -/
-theorem v_b93d10051447 : Encloses (197538829056215417 / 20000000000000) (493847072640538543 / 50000000000000) (0) (128) (3599999 / 3750) :=
+/-- `919872/25 + 33696/25*pi`, first used by `part.plate.9c5d92bd1a`. -/
+theorem v_96a300f0a3ec : Encloses (410292442422144669 / 10000000000000) (41029244242214467 / 1000000000000) (919872 / 25) (33696 / 25) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `127223843759914799987/18000000000000000*pi`, first used by `chain.chamfer_cap.46689b5d60`. -/
-theorem v_b942bbcfd066 : Encloses (867373031505217 / 39062500000) (222047496065335553 / 10000000000000) (0) (127223843759914799987 / 18000000000000000) (0) :=
+/-- `2974999943999991/125000000000 + 1168000120000027/1500000000000*pi + 1/125000*pi^2`, first used by `chain.pocket.457b20c929`. -/
+theorem v_96a38aa023c2 : Encloses (262462533618794843 / 10000000000000) (65615633404698711 / 2500000000000) (2974999943999991 / 125000000000) (1168000120000027 / 1500000000000) (1 / 125000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `141152 - 4320*pi`, first used by `topo.cross_holes.46f2609cb3`. -/
-theorem v_b9489688a4c3 : Encloses (127580319736492093 / 1000000000000) (63790159868246047 / 500000000000) (141152) (-(4320)) (0) :=
+/-- `-4104/1625`, first used by `mass.inertia.0a1dcaec46`. -/
+theorem v_96a9791067f4 : Encloses (-(126276923076923077 / 50000000000000000)) (-(252553846153846153 / 100000000000000000)) (-(4104 / 1625)) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `700000000*pi`, first used by `blend.fillet_rim.b3b9f5533e`. -/
-theorem v_b94f629b59af : Encloses (109955742875642763 / 50000000) (219911485751285527 / 100000000) (0) (700000000) (0) :=
+/-- `447/5000`, first used by `freeform.cut.78c5a3c19a`. -/
+theorem v_96b61083ec32 : Encloses (447 / 5000) (447 / 5000) (447 / 5000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `78000000081/7812500`, first used by `isect.cone_ball.2dbb29cadf`. -/
-theorem v_b97f41546554 : Encloses (78000000081 / 7812500) (78000000081 / 7812500) (78000000081 / 7812500) (0) (0) :=
+/-- `697/1250 + 39/400*pi + 9/10000*pi^2`, first used by `blend.mixed_block.59a09c0416`. -/
+theorem v_96b93657f5e9 : Encloses (872787927685985263 / 1000000000000000000) (54549245480374079 / 62500000000000000) (697 / 1250) (39 / 400) (9 / 10000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `32000 - 500*pi`, first used by `query.analysis.573c1b37f1`. -/
-theorem v_b9850ebf53bf : Encloses (304292036732051033 / 10000000000000) (152146018366025517 / 5000000000000) (32000) (-(500)) (0) :=
+/-- `899/50000*pi`, first used by `blend.mixed_shaft.ad17565560`. -/
+theorem v_96b9d1a5fbdb : Encloses (70607294889430603 / 1250000000000000000) (22594334364617793 / 400000000000000000) (0) (899 / 50000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `640 + 720*pi`, first used by `combo.fillet_shell.d1a90cb814`. -/
-theorem v_b985f1d1a77a : Encloses (290194671058465113 / 100000000000000) (145097335529232557 / 50000000000000) (640) (720) (0) :=
+/-- `250000291/2500`, first used by `sketch.sweep.235393f2b8`. -/
+theorem v_96cae22877d1 : Encloses (250000291 / 2500) (250000291 / 2500) (250000291 / 2500) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `3/3125*pi^2`, first used by `sketch.revolve.37c7278bd0`. -/
-theorem v_b986651cb9c9 : Encloses (947482022504578427 / 100000000000000000000) (236870505626144607 / 25000000000000000000) (0) (0) (3 / 3125) :=
+/-- `9/1250`, first used by `surface.extend.46f1b700cc`. -/
+theorem v_96ccb2ed63fe : Encloses (9 / 1250) (9 / 1250) (9 / 1250) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `800079999/40000000000 + 1599920001/160000000000*pi`, first used by `blend.fillet_edges.c3d7659cd5`. -/
-theorem v_b9896b63105c : Encloses (102832711468412183 / 2000000000000000000) (128540889335515229 / 2500000000000000000) (800079999 / 40000000000) (1599920001 / 160000000000) (0) :=
+/-- `60000000000000 + 750000000000000/779*pi`, first used by `angle.boss.00f50b619b`. -/
+theorem v_96ce8babcf73 : Encloses (78780799887985149 / 1250) (630246399103881193 / 10000) (60000000000000) (750000000000000 / 779) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `9025 - 9025/4*pi`, first used by `blend.fillet_edges.65276bf271`. -/
-theorem v_b991e8f0c3b6 : Encloses (1936781575338029 / 1000000000000) (193678157533802901 / 100000000000000) (9025) (-(9025 / 4)) (0) :=
+/-- `1499999/625*pi`, first used by `isect.cone_ball.de3de95b3a`. -/
+theorem v_96ceec40aef6 : Encloses (376990867103362901 / 50000000000000) (753981734206725803 / 100000000000000) (0) (1499999 / 625) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `-230832/6103515625*pi^2`, first used by `mass.inertia.af580a9d27`. -/
-theorem v_b99adc94ac8a : Encloses (-(373263650506712487 / 1000000000000000000000)) (-(186631825253356243 / 500000000000000000000)) (0) (0) (-(230832 / 6103515625)) :=
+/-- `28/46875*pi`, first used by `offset.shell_sphere.06a9ff4a6d`. -/
+theorem v_96d09e809b45 : Encloses (46914450293607579 / 25000000000000000000) (187657801174430317 / 100000000000000000000) (0) (28 / 46875) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `7753543/155`, first used by `sketch.extrude_on.556695998f`. -/
-theorem v_b99bcc5241a5 : Encloses (50022858064516129 / 1000000000000) (500228580645161291 / 10000000000000) (7753543 / 155) (0) (0) :=
+/-- `19600 + 400*pi`, first used by `compare.feature.3be29d4033`. -/
+theorem v_96d50bae32af : Encloses (52141592653589793 / 2500000000000) (208566370614359173 / 10000000000000) (19600) (400) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `2922000000*pi`, first used by `chain.chamfer_cap.6cf0260fa5`. -/
-theorem v_b99f458433d9 : Encloses (57373335836183599 / 6250000) (183594674675787517 / 20000000) (0) (2922000000) (0) :=
+/-- `125000001/2500`, first used by `sketch.pocket_floor.5c16f35562`. -/
+theorem v_96d88dbf4898 : Encloses (125000001 / 2500) (125000001 / 2500) (125000001 / 2500) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1712305089/12500000000`, first used by `prim.box.5cc55967c1`. -/
-theorem v_b9a5a78db359 : Encloses (1712305089 / 12500000000) (1712305089 / 12500000000) (1712305089 / 12500000000) (0) (0) :=
+/-- `187079993999999/10000000000 + 6000006000001/40000000000*pi`, first used by `chain.tray.dde2b06c18`. -/
+theorem v_96d9b603ad72 : Encloses (38358477538554691 / 2000000000000) (11987024230798341 / 625000000000) (187079993999999 / 10000000000) (6000006000001 / 40000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `61312 + 1882*pi`, first used by `part.plate.cb299a5a21`. -/
-theorem v_b9ae1bc59a5c : Encloses (168061193435139977 / 2500000000000) (672244773740559909 / 10000000000000) (61312) (1882) (0) :=
+/-- `6249/20000*pi + 1221/20000*pi^2`, first used by `blend.mixed_shaft.088001206e`. -/
+theorem v_96db49407410 : Encloses (19801624666257953 / 12500000000000000) (1267303978640509 / 800000000000000) (0) (6249 / 20000) (1221 / 20000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `60000 - 7225/16*pi`, first used by `feature.std_hole.dc9f806162`. -/
-theorem v_b9ae9f57c5eb : Encloses (585813745673633589 / 10000000000000) (58581374567363359 / 1000000000000) (60000) (-(7225 / 16)) (0) :=
+/-- `45240`, first used by `sketch.offset.ac719e0c4a`. -/
+theorem v_96dc08e4d9d0 : Encloses (45240) (45240) (45240) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1437601/250*pi^2`, first used by `isect.villarceau.18ec50bda4`. -/
-theorem v_b9c4977ad587 : Encloses (567542126264418521 / 10000000000000) (283771063132209261 / 5000000000000) (0) (0) (1437601 / 250) :=
+/-- `187079999993999999999/10000000 + 9000000006000000001/40000000*pi`, first used by `chain.mirror_tray.74f64c4cfa`. -/
+theorem v_96e8fa9c7a40 : Encloses (194148583469289423 / 10000) (12134286466830589 / 625) (187079999993999999999 / 10000000) (9000000006000000001 / 40000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `500163/5`, first used by `surface.trim.3e980debdf`. -/
-theorem v_b9c7b091a39b : Encloses (500163 / 5) (500163 / 5) (500163 / 5) (0) (0) :=
+/-- `54867668113999/750000000000000*pi`, first used by `isect.sphere_torus.51fbf79617`. -/
+theorem v_96f038b89b37 : Encloses (114914575377694803 / 500000000000000000) (229829150755389607 / 1000000000000000000) (0) (54867668113999 / 750000000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `7812500000001/625000100000`, first used by `sketch.pocket_floor.8d95e32988`. -/
-theorem v_b9cce13f831e : Encloses (124999980000019199 / 10000000000000000) (19531246875003 / 1562500000000) (7812500000001 / 625000100000) (0) (0) :=
+/-- `-8000000000000/9 + 2000000000000/3*pi`, first used by `isect.viviani.d1c5866ec3`. -/
+theorem v_96f6aec36b68 : Encloses (6027531067521533 / 5000) (120550621350430661 / 100000) (-(8000000000000 / 9)) (2000000000000 / 3) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `177278976/625*pi^2`, first used by `mass.inertia.03c665129b`. -/
-theorem v_b9cd2ece4dab : Encloses (69986934470008591 / 25000000000) (55989547576006873 / 20000000000) (0) (0) (177278976 / 625) :=
+/-- `73/50`, first used by `pattern.split.c2ff2b8574`. -/
+theorem v_9703ae79a8c6 : Encloses (73 / 50) (73 / 50) (73 / 50) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1/1250`, first used by `surface.trim_reach.1869d64b97`. -/
-theorem v_b9cda51a48a6 : Encloses (1 / 1250) (1 / 1250) (1 / 1250) (0) (0) :=
+/-- `1773683890625/128`, first used by `chain.draft_tub.56f1dfe17a`. -/
+theorem v_970838d74d0b : Encloses (1773683890625 / 128) (1773683890625 / 128) (1773683890625 / 128) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `120000 + 360*pi`, first used by `compare.feature.f00efe59b2`. -/
-theorem v_b9cf3a277bc7 : Encloses (4845238934211693 / 40000000000) (60565486677646163 / 500000000000) (120000) (360) (0) :=
+/-- `60000000000000 + 125000000000*pi`, first used by `edit.delete_face.7f2ebcd3b6`. -/
+theorem v_971378a76271 : Encloses (603926990816987241 / 10000) (301963495408493621 / 5000) (60000000000000) (125000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `375453/10 + 1116*pi`, first used by `part.plate.a12736d827`. -/
-theorem v_b9d8db49a949 : Encloses (102628293503515523 / 2500000000000) (410513174014062093 / 10000000000000) (375453 / 10) (1116) (0) :=
+/-- `1728000000000`, first used by `bool.hole.165b2edae6`. -/
+theorem v_971b1dc32356 : Encloses (1728000000000) (1728000000000) (1728000000000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `52629/3125000*pi`, first used by `chain.cone_boss.7ada043263`. -/
-theorem v_b9db2992c320 : Encloses (52908441525048713 / 1000000000000000000) (529084415250487131 / 10000000000000000000) (0) (52629 / 3125000) (0) :=
+/-- `830000002000*pi`, first used by `surface.loft_tip.a3d292aee9`. -/
+theorem v_971f4516ed2d : Encloses (260752190876271369 / 100000) (26075219087627137 / 10000) (0) (830000002000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1687499999997750001/140625000000000*pi`, first used by `isect.cone_cyl.04efb1a863`. -/
-theorem v_b9f0baee51eb : Encloses (188495559215136267 / 5000000000000) (75398223686054507 / 2000000000000) (0) (1687499999997750001 / 140625000000000) (0) :=
+/-- `1368478/25 + 63169/50*pi + 2997/250*pi^2`, first used by `blend.mixed_block.280ecac35c`. -/
+theorem v_9740df48fa08 : Encloses (294132310721262661 / 5000000000000) (588264621442525323 / 10000000000000) (1368478 / 25) (63169 / 50) (2997 / 250) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `11720700000000/7*pi`, first used by `freeform.revolve.9c6252e9de`. -/
-theorem v_b9fb8237a8fa : Encloses (526023785927569851 / 100000) (131505946481892463 / 25000) (0) (11720700000000 / 7) (0) :=
+/-- `160000/3*pi`, first used by `mass.inertia.8532f3a402`. -/
+theorem v_9743e9ba3a1a : Encloses (167551608191455639 / 1000000000000) (4188790204786391 / 25000000000) (0) (160000 / 3) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `12/625 + 46/625*pi`, first used by `combo.fillet_shell.d54d0f4b2e`. -/
-theorem v_b9fda2c3eaa9 : Encloses (125210609652104391 / 500000000000000000) (250421219304208783 / 1000000000000000000) (12 / 625) (46 / 625) (0) :=
+/-- `2500 - 200/3*pi`, first used by `query.section.227ef59f8b`. -/
+theorem v_976be08fc9c2 : Encloses (45811209795213609 / 20000000000000) (114528024488034023 / 50000000000000) (2500) (-(200 / 3)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `7200`, first used by `surface.extend.9478286b6e`. -/
-theorem v_b9fec5e779f7 : Encloses (7200) (7200) (7200) (0) (0) :=
+/-- `9800 + 7161/50*pi`, first used by `feature.std_hole.f92bbb64a6`. -/
+theorem v_976d9551a622 : Encloses (102499388998471301 / 10000000000000) (51249694499235651 / 5000000000000) (9800) (7161 / 50) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `4232199285996429/267859821437500`, first used by `sketch.taper.16e71ea5d7`. -/
-theorem v_ba07e7b678a8 : Encloses (31600105333333333 / 2000000000000000) (79000263333333333 / 5000000000000000) (4232199285996429 / 267859821437500) (0) (0) :=
+/-- `400000`, first used by `mold.split.bc1b84766d`. -/
+theorem v_979d316d74d7 : Encloses (400000) (400000) (400000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `11/25`, first used by `prim.cone.aabe31682f`. -/
-theorem v_ba18f7566ed7 : Encloses (11 / 25) (11 / 25) (11 / 25) (0) (0) :=
+/-- `1518*pi`, first used by `surface.offset.745ff2a025`. -/
+theorem v_97b32867604f : Encloses (476893764814930613 / 100000000000000) (238446882407465307 / 50000000000000) (0) (1518) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `603/5000 - 513/200000*pi - 27/2000000*pi^2`, first used by `chain.pocket.085b62080a`. -/
-theorem v_ba1afb3c4df4 : Encloses (56204287592063737 / 500000000000000000) (4496343007365099 / 40000000000000000) (603 / 5000) (-(513 / 200000)) (-(27 / 2000000)) :=
+/-- `117450000000000 - 112500000000*pi`, first used by `blend.mixed_pocket.42b3933e55`. -/
+theorem v_97b4603346e9 : Encloses (29274142706617787 / 250) (117096570826471149 / 1000) (117450000000000) (-(112500000000)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `9800 + 11999999999997/20000000000*pi`, first used by `contact.apex.3eb1cd82cd`. -/
-theorem v_ba1b03965e19 : Encloses (116849555921534047 / 10000000000000) (3651548622547939 / 312500000000) (9800) (11999999999997 / 20000000000) (0) :=
+/-- `-2591999999519999/14399999997`, first used by `blend.chamfer_edge.3aa645aecd`. -/
+theorem v_97b4e0dbdf33 : Encloses (-(90000000002083299 / 500000000000)) (-(180000000004166597 / 1000000000000)) (-(2591999999519999 / 14399999997)) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `900000000000*pi`, first used by `surface.loft.407a64e523`. -/
-theorem v_ba24eb5846b7 : Encloses (282743338823081391 / 100000) (17671458676442587 / 6250) (0) (900000000000) (0) :=
+/-- `54375 + 5625/4*pi`, first used by `blend.mixed_block.9854666eb4`. -/
+theorem v_97b6597f4ea6 : Encloses (587928646691106467 / 10000000000000) (146982161672776617 / 2500000000000) (54375) (5625 / 4) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `187/200`, first used by `sketch.extrude.93d3f9498c`. -/
-theorem v_ba251677bc10 : Encloses (187 / 200) (187 / 200) (187 / 200) (0) (0) :=
+/-- `381/2500*pi`, first used by `surface.thicken.c55614b978`. -/
+theorem v_97c743e6196a : Encloses (478778720407084489 / 1000000000000000000) (47877872040708449 / 100000000000000000) (0) (381 / 2500) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `7999999999999/6000000000000000*pi`, first used by `offset.shell_sphere.468cd97050`. -/
-theorem v_ba2b372f6175 : Encloses (209439510239293369 / 50000000000000000000) (418879020478586739 / 100000000000000000000) (0) (7999999999999 / 6000000000000000) (0) :=
+/-- `2328028501/600000000000*pi + 153931099/2000000000000*pi^2`, first used by `chain.cup.7e05362774`. -/
+theorem v_97c8c9063ca8 : Encloses (129491482528928919 / 10000000000000000000) (3237287063223223 / 250000000000000000) (0) (2328028501 / 600000000000) (153931099 / 2000000000000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `4400000/3`, first used by `mass.inertia.a642c6b961`. -/
-theorem v_ba40cb4a6f42 : Encloses (73333333333333333 / 50000000000) (146666666666666667 / 100000000000) (4400000 / 3) (0) (0) :=
+/-- `16729514906661333/16004000000000000000*pi`, first used by `contact.ball_in_ball.f2f5b2741c`. -/
+theorem v_97cc9fd61cd3 : Encloses (32840115676635953 / 10000000000000000000) (328401156766359531 / 100000000000000000000) (0) (16729514906661333 / 16004000000000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `4681799979601/600000000000000*pi + 16999/2000000000000000*pi^2`, first used by `chain.cup.5816d4fad5`. -/
-theorem v_ba41300232af : Encloses (4902769490607789 / 200000000000000000) (245138474530389451 / 10000000000000000000) (0) (4681799979601 / 600000000000000) (16999 / 2000000000000000) :=
+/-- `103072`, first used by `pattern.circular.ec833de455`. -/
+theorem v_97cf023c9d3a : Encloses (103072) (103072) (103072) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `3221000/43`, first used by `prim.cone.eaf3f14e57`. -/
-theorem v_ba479b0544ab : Encloses (149813953488372093 / 2000000000000) (374534883720930233 / 5000000000000) (3221000 / 43) (0) (0) :=
+/-- `1848*pi + 252*pi^2`, first used by `chain.cup.79c24b3553`. -/
+theorem v_97f726935884 : Encloses (829280353290845627 / 100000000000000) (207320088322711407 / 25000000000000) (0) (1848) (252) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `169/62500*pi`, first used by `chain.chamfer_cap.446bc3a243`. -/
-theorem v_ba4eddb6d058 : Encloses (849486653530680091 / 100000000000000000000) (212371663382670023 / 25000000000000000000) (0) (169 / 62500) (0) :=
+/-- `36674975000000/1287`, first used by `angle.pad.e1396c06e5`. -/
+theorem v_97fe293ded2c : Encloses (142482420357420357 / 5000000) (56992968142968143 / 2000000) (36674975000000 / 1287) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `14949/125000 - 148464003/62500000000*pi`, first used by `chain.pocket.15d793b590`. -/
-theorem v_ba57e188464e : Encloses (112129385261642671 / 1000000000000000000) (7008086578852667 / 62500000000000000) (14949 / 125000) (-(148464003 / 62500000000)) (0) :=
+/-- `1477500299999/25000000 + 22499700001/100000000*pi`, first used by `chain.tray.b73f7b4ba8`. -/
+theorem v_98008265431f : Encloses (299034304611355793 / 5000000000000) (598068609222711587 / 10000000000000) (1477500299999 / 25000000) (22499700001 / 100000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `12622499999989/312500000 - 1759999999989/1250000000*pi`, first used by `chain.tray.f4563bfb5f`. -/
-theorem v_ba7863815445 : Encloses (359686375437380171 / 10000000000000) (89921593859345043 / 2500000000000) (12622499999989 / 312500000) (-(1759999999989 / 1250000000)) (0) :=
+/-- `88875000237000000237000000047/9375000018750000012500000`, first used by `sketch.taper.e0ab7a3129`. -/
+theorem v_980541c5bdd7 : Encloses (948000000631999999 / 100000000000000) (118500000079 / 12500000) (88875000237000000237000000047 / 9375000018750000012500000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `51418851/1600*pi`, first used by `part.flange.a9028a8450`. -/
-theorem v_ba840315acef : Encloses (100960677848517621 / 1000000000000) (50480338924258811 / 500000000000) (0) (51418851 / 1600) (0) :=
+/-- `3081832/5*pi`, first used by `part.flange.6d45a63a58`. -/
+theorem v_980c4ef204fc : Encloses (193637215415958793 / 100000000000) (96818607707979397 / 50000000000) (0) (3081832 / 5) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `27000000000000*pi^2`, first used by `asm.links.4151d68b8b`. -/
-theorem v_ba85ebfdb4b1 : Encloses (133239659414706341 / 500) (266479318829412683 / 1000) (0) (0) (27000000000000) :=
+/-- `92/375`, first used by `angle.pad.4be25c01d9`. -/
+theorem v_9814ca46b56d : Encloses (245333333333333333 / 1000000000000000000) (122666666666666667 / 500000000000000000) (92 / 375) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `3/1000*pi`, first used by `contact.coaxial.ba4affd70d`. -/
-theorem v_ba92ece28ea4 : Encloses (942477796076937971 / 100000000000000000000) (235619449019234493 / 25000000000000000000) (0) (3 / 1000) (0) :=
+/-- `14184 + 1257*pi + 45/2*pi^2`, first used by `chain.crown.fce65ea3fc`. -/
+theorem v_981923e56432 : Encloses (91775240322934403 / 5000000000000) (183550480645868807 / 10000000000000) (14184) (1257) (45 / 2) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `403164/7 + 4209/7*pi`, first used by `blend.fillet_variable.0ba4dea388`. -/
-theorem v_ba9c92e18380 : Encloses (297419259627828171 / 5000000000000) (594838519255656343 / 10000000000000) (403164 / 7) (4209 / 7) (0) :=
+/-- `1875`, first used by `sketch.offset.cd3e64aedf`. -/
+theorem v_98193f3c11f5 : Encloses (1875) (1875) (1875) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `249986/5`, first used by `edit.scale.2db5330040`. -/
-theorem v_ba9ff61ec879 : Encloses (249986 / 5) (249986 / 5) (249986 / 5) (0) (0) :=
+/-- `240726000000000`, first used by `angle.pad.0fd59ea82e`. -/
+theorem v_9844025e5533 : Encloses (240726000000000) (240726000000000) (240726000000000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `3232499998100000001/1250000000*pi`, first used by `chain.chamfer_cap.2fba0d6969`. -/
-theorem v_baa64fe023dd : Encloses (50775991233799903 / 6250000) (812415859740798449 / 100000000) (0) (3232499998100000001 / 1250000000) (0) :=
+/-- `4275/2*pi`, first used by `freeform.revolve.d3db105594`. -/
+theorem v_9845e4b92f77 : Encloses (5246214294568893 / 781250000000) (134303085940963661 / 20000000000000) (0) (4275 / 2) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `81/250000*pi^2`, first used by `bool.torus_half.0698359ac5`. -/
-theorem v_bac332b27523 : Encloses (319775182595295219 / 100000000000000000000) (15988759129764761 / 5000000000000000000) (0) (0) (81 / 250000) :=
+/-- `9800 + 432*pi`, first used by `asm.mate.dd3718473a`. -/
+theorem v_984b860c222f : Encloses (55785840131753953 / 5000000000000) (111571680263507907 / 10000000000000) (9800) (432) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `47224/5`, first used by `blend.chamfer_angle.623fd1eea2`. -/
-theorem v_bace6041e076 : Encloses (47224 / 5) (47224 / 5) (47224 / 5) (0) (0) :=
+/-- `3/50 - 49/32000*pi`, first used by `angle.cross.49402f8542`. -/
+theorem v_984bc8aa5e1f : Encloses (551894362491906291 / 10000000000000000000) (137973590622976573 / 2500000000000000000) (3 / 50) (-(49 / 32000)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `48300 - 161*pi`, first used by `direct.after_import.038be68a82`. -/
-theorem v_bad06d080652 : Encloses (29871377239232527 / 625000000000) (477942035827720433 / 10000000000000) (48300) (-(161)) (0) :=
+/-- `5776000000*pi + 960000000*pi^2`, first used by `isect.sphere_torus.2a428ed38b`. -/
+theorem v_984e39c38554 : Encloses (2762065939218043 / 100000) (276206593921804301 / 10000000) (0) (5776000000) (960000000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `546/15625 - 1701/1000000*pi`, first used by `chain.tray.4526dba4c8`. -/
-theorem v_bae1d57588f0 : Encloses (296001508962437617 / 10000000000000000000) (148000754481218809 / 5000000000000000000) (546 / 15625) (-(1701 / 1000000)) (0) :=
+/-- `119360 - 224*pi`, first used by `angle.face.d6a290090c`. -/
+theorem v_984fda4865aa : Encloses (59328141622797943 / 500000000000) (118656283245595887 / 1000000000000) (119360) (-(224)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `60000 + 1001/400*pi`, first used by `asm.pin.652bec2a8b`. -/
-theorem v_bae29a6814c6 : Encloses (150019654589039021 / 2500000000000) (120015723671231217 / 2000000000000) (60000) (1001 / 400) (0) :=
+/-- `100466125000000/3*pi - 2282812500000*pi^2`, first used by `blend.mixed_shaft.e08dc8779c`. -/
+theorem v_98513b5367f3 : Encloses (103346779726686859 / 1250) (826774237813494873 / 10000) (0) (100466125000000 / 3) (-(2282812500000)) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `2334333333000*pi`, first used by `blend.chamfer_rim.845b502942`. -/
-theorem v_baf97ec413e1 : Encloses (366676222499128823 / 50000) (733352444998257647 / 100000) (0) (2334333333000) (0) :=
+/-- `-12500004680243/62500000`, first used by `isect.cone_ball.d322f2fe66`. -/
+theorem v_9854790fcd1c : Encloses (-(12500004680243 / 62500000)) (-(12500004680243 / 62500000)) (-(12500004680243 / 62500000)) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `4000 + 85/2*pi`, first used by `mesh.solid.cbd57d22c7`. -/
-theorem v_bafd2170a495 : Encloses (413351768777756621 / 100000000000000) (206675884388878311 / 50000000000000) (4000) (85 / 2) (0) :=
+/-- `18800`, first used by `sketch.offset.aa9e3337c5`. -/
+theorem v_9859bd7fb7a4 : Encloses (18800) (18800) (18800) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `9800 + 1199999999999973/2000000000000*pi`, first used by `contact.apex.6edf100965`. -/
-theorem v_bb0d20b3d6c8 : Encloses (23369911184307667 / 2000000000000) (3651548622548073 / 312500000000) (9800) (1199999999999973 / 2000000000000) (0) :=
+/-- `1/4000`, first used by `prim.box.ba54832cdd`. -/
+theorem v_985ed4f79092 : Encloses (1 / 4000) (1 / 4000) (1 / 4000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `24308000000000/3*pi + 49500000000*pi^2`, first used by `chain.boss.d182ae528b`. -/
-theorem v_bb0e4e4065c0 : Encloses (64859558730852053 / 2500) (259438234923408213 / 10000) (0) (24308000000000 / 3) (49500000000) :=
+/-- `220525/24*pi - 1717/16*pi^2`, first used by `chain.boss.545a3a2ce2`. -/
+theorem v_986598ade8d8 : Encloses (278075230749118129 / 10000000000000) (27807523074911813 / 1000000000000) (0) (220525 / 24) (-(1717 / 16)) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1000/3*pi + 16*pi^2`, first used by `blend.fillet_rim.e25ce1fe19`. -/
-theorem v_bb200ee40b39 : Encloses (30127780540350687 / 25000000000000) (120511122161402749 / 100000000000000) (0) (1000 / 3) (16) :=
+/-- `3/20000`, first used by `blend.chamfer_edge.77a25a000f`. -/
+theorem v_9875ae191161 : Encloses (3 / 20000) (3 / 20000) (3 / 20000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1 - 1/32*pi`, first used by `io.step_inch.0a0b37e1fa`. -/
-theorem v_bb202b23250c : Encloses (901825229575318961 / 1000000000000000000) (450912614787659481 / 500000000000000000) (1) (-(1 / 32)) (0) :=
+/-- `130500 - 2250*pi`, first used by `blend.mixed_pocket.59ce617dcd`. -/
+theorem v_9884bf1dece7 : Encloses (24686283305884593 / 200000000000) (61715708264711483 / 500000000000) (130500) (-(2250)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `18708059999/1000000000000 + 899940001/4000000000000*pi`, first used by `chain.tray.4fb821630b`. -/
-theorem v_bb275610a02e : Encloses (194148712229532977 / 10000000000000000000) (97074356114766489 / 5000000000000000000) (18708059999 / 1000000000000) (899940001 / 4000000000000) (0) :=
+/-- `4050 + 359/2*pi`, first used by `config.table.952105055c`. -/
+theorem v_98897d53c64f : Encloses (115347897032984197 / 25000000000000) (461391588131936789 / 100000000000000) (4050) (359 / 2) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `64000 - 3999997001/3000000*pi`, first used by `contact.void.95e13e9754`. -/
-theorem v_bb3f96c794e6 : Encloses (11962242587151813 / 200000000000) (598112129357590651 / 10000000000000) (64000) (-(3999997001 / 3000000)) (0) :=
+/-- `5000000000000/3*pi`, first used by `edit.scale.34d2ddfe23`. -/
+theorem v_98958b946fd4 : Encloses (523598775598298873 / 100000) (261799387799149437 / 50000) (0) (5000000000000 / 3) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `50599999992/5`, first used by `contact.flush.5b4168fc1c`. -/
-theorem v_bb4139969abc : Encloses (50599999992 / 5) (50599999992 / 5) (50599999992 / 5) (0) (0) :=
+/-- `2961000000000*pi - 58500000000*pi^2`, first used by `blend.mixed_shaft.fc39b2fde1`. -/
+theorem v_98982ee49036 : Encloses (872488398981565029 / 100000) (87248839898156503 / 10000) (0) (2961000000000) (-(58500000000)) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `288*pi^2`, first used by `prim.torus.0c3af32200`. -/
-theorem v_bb45d6bfccc2 : Encloses (35530575843921691 / 12500000000000) (284244606751373529 / 100000000000000) (0) (0) (288) :=
+/-- `140713440000000 - 1133800000000/3*pi - 106000000*pi^2`, first used by `blend.mixed_pocket.4343ef4485`. -/
+theorem v_9898595379c8 : Encloses (69762540619193391 / 500) (139525081238386783 / 1000) (140713440000000) (-(1133800000000 / 3)) (-(106000000)) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `2/625`, first used by `sketch.loft.9db53a8691`. -/
-theorem v_bb53a775c626 : Encloses (2 / 625) (2 / 625) (2 / 625) (0) (0) :=
+/-- `14440007600001/2500000000*pi + 960*pi^2`, first used by `isect.sphere_torus.77710ee184`. -/
+theorem v_989ad5d1b048 : Encloses (55241337885246707 / 2000000000000) (4315729522284899 / 156250000000) (0) (14440007600001 / 2500000000) (960) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `9328*pi`, first used by `chain.boss.5ff3b3f0da`. -/
-theorem v_bb5e1f7806d9 : Encloses (293047762726855913 / 10000000000000) (146523881363427957 / 5000000000000) (0) (9328) (0) :=
+/-- `1569/52700*pi`, first used by `angle.ring.1ef03d165c`. -/
+theorem v_989b97deb409 : Encloses (935324264417909979 / 10000000000000000000) (46766213220895499 / 500000000000000000) (0) (1569 / 52700) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `7499/2499687500*pi`, first used by `bool.lens.9b9ba0fdd3`. -/
-theorem v_bb66211e937e : Encloses (942469941113433559 / 100000000000000000000000) (23561748527835839 / 2500000000000000000000) (0) (7499 / 2499687500) (0) :=
+/-- `-998233658399987/4991666667`, first used by `edit.vertex_chamfer.147be154de`. -/
+theorem v_989c549561a7 : Encloses (-(49995007929882821 / 250000000000)) (-(199980031719531283 / 1000000000000)) (-(998233658399987 / 4991666667)) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `600 + 99/2*pi`, first used by `io.iges.1127f4da9c`. -/
-theorem v_bb7776978f59 : Encloses (151101767270538953 / 200000000000000) (377754418176347383 / 500000000000000) (600) (99 / 2) (0) :=
+/-- `23000 - 250*pi`, first used by `config.table.47f35636e1`. -/
+theorem v_98a6d7e470af : Encloses (55536504591506379 / 2500000000000) (222146018366025517 / 10000000000000) (23000) (-(250)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `7811/750000*pi`, first used by `chain.boss.5c7782036d`. -/
-theorem v_bb7bebe4ac76 : Encloses (327186402895864999 / 10000000000000000000) (65437280579173 / 2000000000000000) (0) (7811 / 750000) (0) :=
+/-- `434000/3 - 4000*pi`, first used by `topo.cross_holes.9a1ea022e1`. -/
+theorem v_98abcc41d913 : Encloses (132100296052307493 / 1000000000000) (66050148026153747 / 500000000000) (434000 / 3) (-(4000)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `47739983/1250000000 + 330001441/600000000000*pi + 499/2000000000000*pi^2`, first used by `chain.crown.14875db94e`. -/
-theorem v_bb9934ff5b43 : Encloses (399198723669990407 / 10000000000000000000) (49899840458748801 / 1250000000000000000) (47739983 / 1250000000) (330001441 / 600000000000) (499 / 2000000000000) :=
+/-- `4499999999/1125000000000000*pi`, first used by `isect.cone_cyl.c13b3dbcb5`. -/
+theorem v_98ae67599ddb : Encloses (125663706115666461 / 10000000000000000000000) (62831853057833231 / 5000000000000000000000) (0) (4499999999 / 1125000000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `117/1000 - 3/62500*pi`, first used by `chain.pocket.c17374023c`. -/
-theorem v_bba8d33d26b7 : Encloses (116849203552627689 / 1000000000000000000) (11684920355262769 / 100000000000000000) (117 / 1000) (-(3 / 62500)) (0) :=
+/-- `20123/10000`, first used by `prim.box.f169149590`. -/
+theorem v_98bd346cded5 : Encloses (20123 / 10000) (20123 / 10000) (20123 / 10000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `3828473/50000000`, first used by `prim.box.5cc55967c1`. -/
-theorem v_bbaa54cf74f9 : Encloses (3828473 / 50000000) (3828473 / 50000000) (3828473 / 50000000) (0) (0) :=
+/-- `5909999399999/200000000 + 90000600001/800000000*pi`, first used by `chain.mirror_tray.3797c105ae`. -/
+theorem v_98bdc417fd05 : Encloses (299034285297222689 / 10000000000000) (29903428529722269 / 1000000000000) (5909999399999 / 200000000) (90000600001 / 800000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `37224690001/3000000`, first used by `chain.draft_tub.127705a943`. -/
-theorem v_bbb311e19b38 : Encloses (124082300003333333 / 10000000000000) (62041150001666667 / 5000000000000) (37224690001 / 3000000) (0) (0) :=
+/-- `14883756001/3125000000000*pi`, first used by `chain.cone_boss.9fc5c0069c`. -/
+theorem v_98bde0a638e1 : Encloses (149627835233806717 / 10000000000000000000) (74813917616903359 / 5000000000000000000) (0) (14883756001 / 3125000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `237/25`, first used by `sketch.taper.b9545c8ed6`. -/
-theorem v_bbb854c6ff5f : Encloses (237 / 25) (237 / 25) (237 / 25) (0) (0) :=
+/-- `19200 - 768*pi`, first used by `topo.holes.5fad0540f1`. -/
+theorem v_98be27a13227 : Encloses (167872568420430387 / 10000000000000) (41968142105107597 / 2500000000000) (19200) (-(768)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `5269374978962500021/1875000*pi`, first used by `chain.boss.e2b3d8dd6b`. -/
-theorem v_bbd9ad3aff8f : Encloses (176578450377796921 / 20000) (441446125944492303 / 50000) (0) (5269374978962500021 / 1875000) (0) :=
+/-- `9967500000013000/499166666667`, first used by `edit.vertex_chamfer.f25391fd04`. -/
+theorem v_98c643e44ea3 : Encloses (99841402337292259 / 5000000000000) (199682804674584519 / 10000000000000) (9967500000013000 / 499166666667) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `120000 - 2400*pi`, first used by `many.features.2c62d44101`. -/
-theorem v_bbe253ce7224 : Encloses (7028761101961531 / 62500000000) (112460177631384497 / 1000000000000) (120000) (-(2400)) (0) :=
+/-- `802/75`, first used by `mass.inertia.8881b5b99c`. -/
+theorem v_98d2bfbc24cf : Encloses (106933333333333333 / 10000000000000000) (53466666666666667 / 5000000000000000) (802 / 75) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `102600*pi + 10800*pi^2`, first used by `pipe.route.cb9681475c`. -/
-theorem v_bbfe03d3748e : Encloses (428919133790077859 / 1000000000000) (21445956689503893 / 50000000000) (0) (102600) (10800) :=
+/-- `144000000000000 - 120000000000*pi`, first used by `chain.pocket.fc15596279`. -/
+theorem v_98dd5dc8ea76 : Encloses (17952876110196153 / 125) (5744920355262769 / 40) (144000000000000) (-(120000000000)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `59999999994749999994999999999/1000000000000000`, first used by `offset.shell_box.adafb21b98`. -/
-theorem v_bc008af0ceec : Encloses (599999999947499999 / 10000) (59999999994750) (59999999994749999994999999999 / 1000000000000000) (0) (0) :=
+/-- `23000010499999/5000000000 + 25999989500001/20000000000*pi`, first used by `blend.fillet_edges.7a925570c2`. -/
+theorem v_98e0b6031e3a : Encloses (173681418006610903 / 20000000000000) (217101772508263629 / 25000000000000) (23000010499999 / 5000000000) (25999989500001 / 20000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `450000000000*pi`, first used by `bool.hole.454919309a`. -/
-theorem v_bc05440bc461 : Encloses (28274333882308139 / 20000) (17671458676442587 / 12500) (0) (450000000000) (0) :=
+/-- `117000 - 1079996400003/625000000*pi`, first used by `chain.pocket.08f9e3e1fd`. -/
+theorem v_98e2f5e4683c : Encloses (55785672995077721 / 500000000000) (111571345990155443 / 1000000000000) (117000) (-(1079996400003 / 625000000)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `64567/285000`, first used by `blend.chamfer_edge.54601d4a7c`. -/
-theorem v_bc0961da1b63 : Encloses (28318859649122807 / 125000000000000000) (226550877192982457 / 1000000000000000000) (64567 / 285000) (0) (0) :=
+/-- `5016975903/2000000000000*pi`, first used by `prim.sphere.1281d1f159`. -/
+theorem v_98e3c50e05ab : Encloses (197016183001272739 / 25000000000000000000) (788064732005090957 / 100000000000000000000) (0) (5016975903 / 2000000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `972*pi`, first used by `offset.shell_sphere.d8c2baadc3`. -/
-theorem v_bc0e61172832 : Encloses (152681402964463951 / 50000000000000) (305362805928927903 / 100000000000000) (0) (972) (0) :=
+/-- `8431/3*pi`, first used by `chain.boss.0c34eae806`. -/
+theorem v_98e6fe0f9dc4 : Encloses (882892255413851559 / 100000000000000) (22072306385346289 / 2500000000000) (0) (8431 / 3) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `6670`, first used by `sketch.pocket_floor.6082af0c20`. -/
-theorem v_bc1684c1f557 : Encloses (6670) (6670) (6670) (0) (0) :=
+/-- `119592000000000 - 2376000000000*pi`, first used by `chain.pocket.2949cf7617`. -/
+theorem v_98ea323f0ae0 : Encloses (112127575855070651 / 1000) (28031893963767663 / 250) (119592000000000) (-(2376000000000)) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `9800 + 250000035000001/500000000000*pi`, first used by `asm.pin.c90757efb7`. -/
-theorem v_bc17d22a55a6 : Encloses (56853982733531943 / 5000000000000) (113707965467063887 / 10000000000000) (9800) (250000035000001 / 500000000000) (0) :=
+/-- `26280*pi`, first used by `chain.cone_cap.debc96de1f`. -/
+theorem v_98f69b50f875 : Encloses (825610549363397663 / 10000000000000) (25800329667606177 / 312500000000) (0) (26280) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `59850000000000`, first used by `blend.chamfer_edge.370241f1d1`. -/
-theorem v_bc1c32dd2063 : Encloses (59850000000000) (59850000000000) (59850000000000) (0) (0) :=
+/-- `16000004000001/4000000000`, first used by `sketch.loft_top.afe88a712c`. -/
+theorem v_9901a9ba92e2 : Encloses (16000004000001 / 4000000000) (16000004000001 / 4000000000) (16000004000001 / 4000000000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `40000 - 10000*pi`, first used by `blend.fillet_edges.ecbd4f044d`. -/
-theorem v_bc1fc4dd3bd2 : Encloses (858407346410206761 / 100000000000000) (429203673205103381 / 50000000000000) (40000) (-(10000)) (0) :=
+/-- `800*pi^2`, first used by `io.iges.ccf9cbc1a2`. -/
+theorem v_990433e3cd17 : Encloses (789568352087148689 / 100000000000000) (78956835208714869 / 10000000000000) (0) (0) (800) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `1357488/25 - 68192/375*pi`, first used by `part.plate.405492ef28`. -/
-theorem v_bc21849dd2a1 : Encloses (4197518440368001 / 78125000000) (537282360367104129 / 10000000000000) (1357488 / 25) (-(68192 / 375)) (0) :=
+/-- `15088 + 150*pi`, first used by `angle.face.be375ab476`. -/
+theorem v_990ddcfb41a5 : Encloses (155592388980384689 / 10000000000000) (15559238898038469 / 1000000000000) (15088) (150) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `121200`, first used by `offset.face.0cd836972d`. -/
-theorem v_bc28ee878639 : Encloses (121200) (121200) (121200) (0) (0) :=
+/-- `958944027/16384`, first used by `chain.draft_tub.c9a739aa34`. -/
+theorem v_990f7ee657c0 : Encloses (585292985229492187 / 10000000000000) (146323246307373047 / 2500000000000) (958944027 / 16384) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `3250006499999/1250 + 8999993500001/5000*pi`, first used by `blend.fillet_edges.095e552450`. -/
-theorem v_bc29bb874f2f : Encloses (103185848654887581 / 12500000) (825486789239100649 / 100000000) (3250006499999 / 1250) (8999993500001 / 5000) (0) :=
+/-- `10991/3000000*pi + 2/15625*pi^2`, first used by `chain.cup.1c8e4fbcff`. -/
+theorem v_991e32a297bd : Encloses (127730576485412437 / 10000000000000000000) (63865288242706219 / 5000000000000000000) (0) (10991 / 3000000) (2 / 15625) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `237/2500`, first used by `sketch.taper.3b9a343152`. -/
-theorem v_bc2df7cad319 : Encloses (237 / 2500) (237 / 2500) (237 / 2500) (0) (0) :=
+/-- `135249999350000003/50000000*pi + 2550000154999999/50000000*pi^2`, first used by `chain.cup.49e6540ea9`. -/
+theorem v_992707c0ea3a : Encloses (900135794217101713 / 100000000) (450067897108550857 / 50000000) (0) (135249999350000003 / 50000000) (2550000154999999 / 50000000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `10000 - 2500*pi`, first used by `blend.fillet_edges.60a2e1b9bd`. -/
-theorem v_bc3038651f53 : Encloses (21460183660255169 / 10000000000000) (214601836602551691 / 100000000000000) (10000) (-(2500)) (0) :=
+/-- `8840*pi`, first used by `blend.mixed_shaft.edcc92816d`. -/
+theorem v_9927cb56dbd0 : Encloses (138858395288668861 / 5000000000000) (277716790577337723 / 10000000000000) (0) (8840) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `26280000000000*pi`, first used by `chain.cone_cap.c15c527612`. -/
-theorem v_bc30cc25b66e : Encloses (825610549363397663 / 10000) (51600659335212354 / 625) (0) (26280000000000) (0) :=
+/-- `31499991/156250000`, first used by `offset.face.57092cb303`. -/
+theorem v_992eb80871a5 : Encloses (31499991 / 156250000) (31499991 / 156250000) (31499991 / 156250000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `9600 + 499999000001/625000000*pi`, first used by `asm.socket.67b7880057`. -/
-theorem v_bc398e9defcf : Encloses (121132690963286153 / 10000000000000) (60566345481643077 / 5000000000000) (9600) (499999000001 / 625000000) (0) :=
+/-- `405/31`, first used by `sketch.extrude_on.b7258f07f9`. -/
+theorem v_993578d7a030 : Encloses (6532258064516129 / 500000000000000) (130645161290322581 / 10000000000000000) (405 / 31) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `352*pi`, first used by `isect.ball_bore.f9506e8c37`. -/
-theorem v_bc4299dc1c44 : Encloses (110584061406360721 / 100000000000000) (55292030703180361 / 50000000000000) (0) (352) (0) :=
+/-- `400000400*pi`, first used by `offset.shell_sphere.8c41a1756e`. -/
+theorem v_993a58b4a5eb : Encloses (125663831807297873 / 100000000) (62831915903648937 / 50000000) (0) (400000400) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `297499439991/12500000000000 + 116801200027/150000000000000*pi + 1/1250000000*pi^2`, first used by `chain.pocket.972b128824`. -/
-theorem v_bc476cd8db46 : Encloses (131231208539327443 / 5000000000000000000) (262462417078654887 / 10000000000000000000) (297499439991 / 12500000000000) (116801200027 / 150000000000000) (1 / 1250000000) :=
+/-- `4941/25000*pi`, first used by `surface.loft_tip.6b6df537ac`. -/
+theorem v_993dd2e55816 : Encloses (124180874411097347 / 200000000000000000) (38806523253467921 / 62500000000000000) (0) (4941 / 25000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `840000000000*pi`, first used by `prim.cone.5eac8d82a0`. -/
-theorem v_bc4af520d48a : Encloses (32986722862692829 / 12500) (263893782901542633 / 100000) (0) (840000000000) (0) :=
+/-- `68323655/1366`, first used by `mass.inertia.84cf24a6da`. -/
+theorem v_994256325009 : Encloses (500173169838945827 / 10000000000000) (125043292459736457 / 2500000000000) (68323655 / 1366) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `354396/25 + 12585309/10000*pi + 226047/10000*pi^2`, first used by `chain.crown.24c02f975d`. -/
-theorem v_bc4b0c745924 : Encloses (183527308763610553 / 10000000000000) (91763654381805277 / 5000000000000) (354396 / 25) (12585309 / 10000) (226047 / 10000) :=
+/-- `360000000000*pi`, first used by `surface.sweep.d91e18362c`. -/
+theorem v_994908156ea8 : Encloses (28274333882308139 / 25000) (113097335529232557 / 100000) (0) (360000000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `-479999999/125000`, first used by `pattern.mirror.a41909a93d`. -/
-theorem v_bc5498dd8b1d : Encloses (-(479999999 / 125000)) (-(479999999 / 125000)) (-(479999999 / 125000)) (0) (0) :=
+/-- `287999999880001/14399999997000`, first used by `blend.chamfer_edge.9562d3a7fe`. -/
+theorem v_9949aea6acd5 : Encloses (199999999958334027 / 10000000000000000) (49999999989583507 / 2500000000000000) (287999999880001 / 14399999997000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `105`, first used by `blend.chamfer_edge.2589747d7f`. -/
-theorem v_bc5c8ca76e12 : Encloses (105) (105) (105) (0) (0) :=
+/-- `10000015001/100000`, first used by `sketch.taper.4b46019ae7`. -/
+theorem v_994fcd442c16 : Encloses (10000015001 / 100000) (10000015001 / 100000) (10000015001 / 100000) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `14*pi^2`, first used by `bool.torus_half.3a945696da`. -/
-theorem v_bc5cd4f0404c : Encloses (6908723080762551 / 50000000000000) (138174461615251021 / 1000000000000000) (0) (0) (14) :=
+/-- `120600 - 641249928000003/250000000000*pi - 27/2*pi^2`, first used by `chain.pocket.632adb7225`. -/
+theorem v_995d76056242 : Encloses (2810214402222653 / 25000000000) (112408576088906121 / 1000000000000) (120600) (-(641249928000003 / 250000000000)) (-(27 / 2)) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `6000 + 165/4*pi`, first used by `link.follow.32680fa63d`. -/
-theorem v_bc5f7ec3c696 : Encloses (612959069696057897 / 100000000000000) (306479534848028949 / 50000000000000) (6000) (165 / 4) (0) :=
+/-- `33/2500`, first used by `freeform.cut.2d1a02b9e5`. -/
+theorem v_99622f117643 : Encloses (33 / 2500) (33 / 2500) (33 / 2500) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `28950 + 1125/2*pi`, first used by `config.table.8d52927b2e`. -/
-theorem v_bc697361280b : Encloses (153585729338221293 / 5000000000000) (307171458676442587 / 10000000000000) (28950) (1125 / 2) (0) :=
+/-- `46706000000000 + 3258250000000*pi + 15750000000*pi^2`, first used by `blend.mixed_block.22a9b315f2`. -/
+theorem v_99713e9b8c49 : Encloses (142743851332190253 / 2500) (570975405328761013 / 10000) (46706000000000) (3258250000000) (15750000000) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `2400 - 100*pi`, first used by `sketch.project.50bf347b47`. -/
-theorem v_bc6b71f42e27 : Encloses (208584073464102067 / 100000000000000) (52146018366025517 / 25000000000000) (2400) (-(100)) (0) :=
+/-- `-25000108/125`, first used by `surface.trim.0ceb73035b`. -/
+theorem v_99744ea3ee09 : Encloses (-(25000108 / 125)) (-(25000108 / 125)) (-(25000108 / 125)) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `3200*pi^2`, first used by `topo.torus.128525eb5e`. -/
-theorem v_bc70cfe965d1 : Encloses (12633093633394379 / 400000000000) (78956835208714869 / 2500000000000) (0) (0) (3200) :=
+/-- `9985833751667/199666800`, first used by `edit.vertex_chamfer.9b66662603`. -/
+theorem v_99896b86699c : Encloses (250062447829759379 / 5000000000000) (500124895659518759 / 10000000000000) (9985833751667 / 199666800) (0) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `467698499997/25000000 + 22501500003/100000000*pi`, first used by `chain.tray.6599d3733a`. -/
-theorem v_bc73be232434 : Encloses (194148454709217551 / 10000000000000) (12134278419326097 / 625000000000) (467698499997 / 25000000) (22501500003 / 100000000) (0) :=
+/-- `9600000000 + 499999999000000001/625000000*pi`, first used by `asm.socket.163054c770`. -/
+theorem v_998ec71e9033 : Encloses (121132741178452863 / 10000000) (946349540456663 / 78125) (9600000000) (499999999000000001 / 625000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `60000 + 2048/3*pi`, first used by `contact.ball.fc58d3b5b7`. -/
-theorem v_bc73fc4dce2d : Encloses (621446605848506321 / 10000000000000) (310723302924253161 / 5000000000000) (60000) (2048 / 3) (0) :=
+/-- `463024/75*pi - 432/125*pi^2`, first used by `blend.mixed_shaft.fdae9dbc97`. -/
+theorem v_9990ec0b5a8c : Encloses (193609946049999741 / 10000000000000) (96804973024999871 / 5000000000000) (0) (463024 / 75) (-(432 / 125)) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
-/-- `450*pi + 50001/2000*pi^2`, first used by `sketch.sweep_bend.6c6e8a4c9d`. -/
-theorem v_bc78e542efce : Encloses (83023086947242073 / 50000000000000) (166046173894484147 / 100000000000000) (0) (450) (50001 / 2000) :=
+/-- `799999288889/2133332000000*pi`, first used by `bool.lens.27d52368dd`. -/
+theorem v_9994da12c56f : Encloses (117809693420936877 / 100000000000000000) (58904846710468439 / 50000000000000000) (0) (799999288889 / 2133332000000) (0) :=
   encloses (by norm_num [lower, piLo, piHi]) (by norm_num [upper, piLo, piHi])
 
 end CadExact.Values

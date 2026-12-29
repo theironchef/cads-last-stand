@@ -1,5 +1,5 @@
 {
-  "core": 4773,
+  "core": 5238,
   "counts": {
     "class": {
       "convention": 182,
@@ -7,10 +7,18 @@
       "empty": 75,
       "invalid": 51,
       "nonmanifold": 205,
-      "regular": 8009,
+      "regular": 8513,
       "subtol": 2443
     },
     "family": {
+      "angle.blind": 39,
+      "angle.boss": 45,
+      "angle.cross": 33,
+      "angle.face": 45,
+      "angle.hole": 48,
+      "angle.pad": 42,
+      "angle.pocket": 42,
+      "angle.ring": 39,
       "asm.ball_plate": 25,
       "asm.balls": 26,
       "asm.links": 52,
@@ -28,6 +36,11 @@
       "blend.fillet_rim": 65,
       "blend.fillet_variable": 20,
       "blend.full_round": 20,
+      "blend.mixed_block": 39,
+      "blend.mixed_edges": 33,
+      "blend.mixed_pad": 33,
+      "blend.mixed_pocket": 33,
+      "blend.mixed_shaft": 33,
       "bool.blind": 24,
       "bool.boss": 24,
       "bool.cap": 56,
@@ -172,12 +185,13 @@
     },
     "label": {
       "application": 673,
-      "kernel": 10300,
-      "modeler": 689
+      "kernel": 10765,
+      "modeler": 728
     },
     "subsystem": {
+      "angled": 333,
       "assembly": 316,
-      "blend": 526,
+      "blend": 697,
       "boolean": 72,
       "chain": 2868,
       "check": 20,
@@ -215,15 +229,15 @@
       "validation": 20
     }
   },
-  "items": 11662,
+  "items": 12166,
   "relative_allowance": "0.000000001",
-  "scored": 11480,
-  "sha256": "f82044525c879bf561b14cf0d59300ffb836c76b76f4532c482af6944a7bd564",
+  "scored": 11984,
+  "sha256": "672720eb53525dff8d49cb1b02d37a2476167620876cff4495181baa911865cd",
   "size_box_mm": "500000",
-  "tier_A": 8984,
+  "tier_A": 9488,
   "tier_B": 1434,
   "tier_P": 1074,
   "tolerance_mm": "0.00001",
-  "version": "0.8.0",
-  "weak": 1218
+  "version": "0.9.0",
+  "weak": 1247
 }

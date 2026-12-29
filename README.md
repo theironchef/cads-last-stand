@@ -1,8 +1,8 @@
 # cads-last-stand
 
 **CAD's last stand.** A stress corpus for CAD programs in which every answer is known
-exactly: 11,662 items in 158 families, each with its volume as a closed form or between
-proven bounds. Nothing in it was produced by a CAD program. 4,773 of the items are the core
+exactly: 12,166 items in 171 families, each with its volume as a closed form or between
+proven bounds. Nothing in it was produced by a CAD program. 5,238 of the items are the core
 set: at most four of each design and 48 of each family, chosen by a fixed rule, never by
 results.
 
@@ -13,19 +13,20 @@ builds exactly right, averaged so that every kind of work counts the same. 100% 
 
 | program | corpus | Last Stand score |
 |---|---|---|
-| SolidCraft 0.75.0 | 0.8.0 | 97.5% |
-| MitCad 0.97.0 | 0.8.0 | 96.0% |
-| FreeCAD 26.3 | 0.8.0 | 87.1% |
-| Fusion 2707.1.23 | 0.8.0 | 97.8% |
+| SolidCraft 0.75.0 | 0.9.0 | 97.6% |
+| MitCad 0.97.0 | 0.9.0 | 96.1% |
+| FreeCAD 26.3 | 0.9.0 | 87.7% |
+| Fusion 2707.1.23 | 0.9.0 | 97.8% |
 | SOLIDWORKS 2027 SP0.0 | 0.7.0 | 94.7% |
 | CivilKit kernel 0.8.56 | 0.7.0 | 95.6% |
 | FerroCAD 0.1.7 | 0.7.0 | 93.2% |
 | Claude 3D Builds 62feb9d57f9f | 0.7.0 | 90.7% |
 
 A score covers only the shapes its program was asked, because an adapter leaves out what it has
-no command for. Corpus 0.8.0 has 3,514 such shapes and 0.7.0 had 3,336. Most programs were asked
+no command for. Corpus 0.9.0 has 3,979 such shapes, 0.8.0 had 3,514 and 0.7.0 had 3,336. Most programs were asked
 over 3,000; FerroCAD was asked 2,749 and Claude 3D Builds 2,317, so their scores say less. Scores
-on different corpora are not over the same shapes: 0.8.0 adds free-form outlines and large parts. This is not a ranking: every adapter
+on different corpora are not over the same shapes: 0.8.0 added free-form outlines and large
+parts, and 0.9.0 angled work and rounds of mixed sizes. This is not a ranking: every adapter
 was written by the corpus's author, and a weak adapter can look like a weak program.
 
 Wrong answers, refusals, results by kind of work and every release's history are detail behind the
