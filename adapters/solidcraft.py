@@ -1217,6 +1217,9 @@ def _one_reply(what, step, r):
     rows = [b for b in r.get("bodies") or [] if b.get("body", b.get("name")) == step["body"]]
     if len(rows) != 1:
         return {}, "no check of %s was reported" % step["body"]
+    skipped = rows[0].get("not_checked") or r.get("not_checked")
+    if skipped:
+        return {}, "the body check was not finished: %s" % skipped
     # the check lists its first 200 findings and gives the number of them all; that number
     # counts short edges only if nothing else was found
     found = rows[0].get("findings") or []

@@ -137,6 +137,7 @@ class SolidCraftExit(unittest.TestCase):
         edge, other = {"kind": "short_edge"}, {"kind": "sliver_face"}
         self.assertEqual(read({"bodies": [{"body": "A", "findings": [edge, edge, other]}]})[0], {"short_edges": 2})
         self.assertEqual(read({"bodies": [{"body": "A", "findings": []}]})[0], {"short_edges": 0})
+        self.assertEqual(read({"bodies": [{"body": "A", "findings": [], "not_checked": ["edges"]}]})[0], {})
         # a list cut off at 200 gives its full number, which is of short edges only if all are
         cut = {"body": "A", "findings": [edge] * 200, "findings_total": 720}
         self.assertEqual(read({"bodies": [cut]})[0], {"short_edges": 720})
