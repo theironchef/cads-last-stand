@@ -195,7 +195,7 @@ def _sweep(st, k):
     pa = "pa%d" % k
     cmds, ids = [_sketch(pa, path["plane"])], []
     at = [F(path["start"][0]), F(path["start"][1])]
-    first = None
+    first, splines = None, 0
     for j, seg in enumerate(path["segments"]):
         cid = "c%d_%d" % (k, j)
         to = [F(seg["to"][0]), F(seg["to"][1])]
@@ -203,8 +203,11 @@ def _sweep(st, k):
             cmds.append(("sketch.line", {"points": [at, to], "ids": [cid]}))
             tangent = [to[0] - at[0], to[1] - at[1]]
         elif seg["kind"] == "bezier":           # by its control points, as in an outline
+            # (the command takes no id: SolidCraft calls a sketch's splines s1, s2, ... in turn)
+            splines += 1
+            cid = "s%d" % splines
             pts = [at] + [[F(u), F(v)] for u, v in seg["control"]] + [to]
-            cmds.append(("sketch.spline.control_point", {"points": pts, "degree": len(pts) - 1, "id": cid}))
+            cmds.append(("sketch.spline.control_point", {"points": pts, "degree": len(pts) - 1}))
             tangent = [pts[1][0] - at[0], pts[1][1] - at[1]]
         else:
             c = [F(seg["center"][0]), F(seg["center"][1])]
